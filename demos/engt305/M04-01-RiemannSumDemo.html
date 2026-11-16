@@ -115,6 +115,25 @@ input[type=range] { width: 100%; accent-color: #2c5f8a; cursor: pointer; }
   .scenario-note { margin: 12px 12px 0; }
   .cascade-bar { padding: 11px 16px; }
 }
+
+/* ---- Wide layout: on a landscape frame the picture sits beside the controls, and both fit the frame height ---- */
+@media (min-width: 840px) {
+  body { padding: 8px; }
+  .card { max-width: 1500px; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); overflow: visible; }
+  .card-header { grid-column: 1 / -1; padding: 9px 18px 8px; border-radius: 10px 10px 0 0; }
+  .card-header h1 { margin-bottom: 1px; }
+  .stage { grid-column: 1; align-self: start; border-right: 1px solid #dde4ec; }
+  .scenario-note { grid-column: 1; margin: 10px 14px 0; align-self: start; }
+  .cascade-bar { grid-column: 1; align-self: start; margin-top: 12px; }
+  .bottom-panel { grid-column: 2; grid-row: 2 / span 3; grid-template-columns: 1fr; align-content: start; align-self: start;
+                  position: sticky; top: 8px; max-height: calc(100vh - var(--head-h, 80px) - 8px); overflow-y: auto; border-radius: 0 0 10px 0; }
+  .controls { border-right: none; border-bottom: 1px solid #e8ecf1; padding: 11px 16px 9px; }
+  .outputs { padding: 11px 16px; }
+  .panel-title { margin-bottom: 8px; padding-bottom: 4px; }
+  .slider-row { margin-bottom: 6px; }
+  fieldset { margin-bottom: 8px; }
+  .result-table td, .result-table th { padding: 4px 3px; }
+}
 </style>
 </head>
 <body>
@@ -426,6 +445,40 @@ if (typeof renderMathInElement === 'function') {
   document.querySelectorAll('.eqn-note').forEach(e => renderMathInElement(e, {
     delimiters: [{ left: '\\(', right: '\\)', display: false }], throwOnError: false }));
 }
+</script>
+<script>
+// ---- Wide layout fit: shrink the plots just enough that the picture fits the height of the frame it is shown in ----
+(function () {
+  const mq = window.matchMedia('(min-width: 840px)');
+  const card = document.querySelector('.card'), stage = document.querySelector('.stage'), head = document.querySelector('.card-header');
+  if (!card || !stage || !head) return;
+  let sig = '', queued = false;
+  function fit() {
+    queued = false;
+    const svgs = Array.prototype.slice.call(stage.querySelectorAll('svg'));
+    svgs.forEach(function (s) { s.style.maxHeight = ''; });
+    if (!mq.matches) { card.style.removeProperty('--head-h'); return; }
+    const top = Math.ceil(head.getBoundingClientRect().height) + 8;
+    card.style.setProperty('--head-h', top + 'px');
+    const avail = window.innerHeight - top - 8, stageH = stage.getBoundingClientRect().height;
+    if (avail < 300 || stageH <= avail) return;
+    const rows = {};                                   // plots that sit side by side share one row
+    svgs.forEach(function (s) { const r = s.getBoundingClientRect(); if (r.height > 0) { const k = Math.round(r.top / 12); rows[k] = Math.max(rows[k] || 0, r.height); } });
+    let plotH = 0; Object.keys(rows).forEach(function (k) { plotH += rows[k]; });
+    if (!plotH) return;
+    const scale = Math.max(0.6, (avail - (stageH - plotH)) / plotH);
+    if (scale < 1) svgs.forEach(function (s) { const h = s.getBoundingClientRect().height; if (h > 0) s.style.maxHeight = Math.floor(h * scale) + 'px'; });
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(fit); } }
+  function changed() {                                 // refit only when a plot's own height changes
+    const now = Array.prototype.map.call(stage.querySelectorAll('svg'), function (s) { return s.getAttribute('height') + '/' + s.getAttribute('viewBox'); }).join('|') + '@' + window.innerWidth + 'x' + window.innerHeight;
+    if (now !== sig) { sig = now; ask(); }
+  }
+  new MutationObserver(changed).observe(stage, { subtree: true, attributes: true, attributeFilter: ['height', 'viewBox'] });
+  window.addEventListener('resize', function () { setTimeout(changed, 120); });
+  window.addEventListener('load', function () { setTimeout(function () { sig = ''; changed(); }, 60); });
+  changed();
+})();
 </script>
 </body>
 </html>

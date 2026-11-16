@@ -128,6 +128,37 @@ const DEMO_COURSES = [
             name: 'Matrix Multiplication Visualizer',
             description: 'Build A x B one entry at a time; see the dimension rule and why order matters.',
           },
+          {
+            file: 'M02-02-LinearSystemSolverDemo.html',
+            name: 'Solving A x = b',
+            description: 'Two equations drawn as two lines; change the coefficients and see when a solution exists and what the determinant says.',
+          },
+          {
+            file: 'M02-03-FunctionFamiliesDemo.html',
+            name: 'Function Families Explorer',
+            description: 'Linear, power, exponential, logarithmic and more: see what each parameter controls, then test yourself.',
+          },
+        ],
+      },
+      {
+        number: 3,
+        title: 'Differential Calculus',
+        demos: [
+          {
+            file: 'M03-01-TangentLineDemo.html',
+            name: 'Tangent Line and the Derivative',
+            description: 'Slide a second point toward the first and watch the secant slope settle on the derivative.',
+          },
+          {
+            file: 'M03-02-SinusoidDemo.html',
+            name: 'Sinusoid Explorer',
+            description: 'Set amplitude, frequency, and phase; see the wave and its rate of change.',
+          },
+          {
+            file: 'M03-03-FiniteDifferenceDemo.html',
+            name: 'Finite Difference vs Exact',
+            description: 'Shrink the step size and see the derivative estimate improve, then fall apart from round-off.',
+          },
         ],
       },
       {
@@ -138,6 +169,11 @@ const DEMO_COURSES = [
             file: 'M04-01-RiemannSumDemo.html',
             name: 'Riemann Sum and Trapezoid Area',
             description: 'Add strips and watch the area approximation converge; left, right, mid, trapezoid.',
+          },
+          {
+            file: 'M04-02-AccumulationDemo.html',
+            name: 'Running Integral',
+            description: 'Sweep across time and watch the area under a rate curve build into a total.',
           },
         ],
       },
@@ -150,6 +186,16 @@ const DEMO_COURSES = [
             name: 'Dot and Cross Product',
             description: 'Drag two vectors; see the dot product, projection, and the cross product area.',
           },
+          {
+            file: 'M05-02-VectorComponentsDemo.html',
+            name: '3D Vector Components',
+            description: 'Set three components; see the magnitude, the unit vector, and the direction angles.',
+          },
+          {
+            file: 'M05-03-TorqueWorkDemo.html',
+            name: 'Torque and Work',
+            description: 'One force, two jobs: the cross product measures turning and the dot product measures moving.',
+          },
         ],
       },
       {
@@ -157,9 +203,50 @@ const DEMO_COURSES = [
         title: 'Differential Equations & System Response',
         demos: [
           {
+            file: 'M06-02-FirstOrderResponseDemo.html',
+            name: 'First-Order Response',
+            description: 'Set the time constant and the forcing; see the natural part fade and the forced part stay.',
+          },
+          {
             file: 'M06-01-DampingDemo.html',
             name: 'Second-Order Damping Explorer',
-            description: 'Vary the damping ratio and natural frequency; see under, critical, and overdamped response and the poles.',
+            description: 'Vary the damping ratio and natural frequency; see under, critical, and overdamped response and the roots of the characteristic equation.',
+          },
+          {
+            file: 'M06-03-IntegratorLoopDemo.html',
+            name: 'Integrator Loop Builder',
+            description: 'A block diagram is a differential equation drawn as a picture: set gains and initial conditions, follow the signal around the loop, and read the Scope.',
+          },
+        ],
+      },
+      {
+        number: 7,
+        title: 'Probability & Statistics',
+        demos: [
+          {
+            file: 'M07-05-DistributionExplorerDemo.html',
+            name: 'Distribution Explorer',
+            description: 'Binomial, Poisson, normal, and exponential: set the parameters, shade a probability, and watch the binomial approach the normal.',
+          },
+          {
+            file: 'M07-01-NormalToleranceDemo.html',
+            name: 'Normal Distribution and Tolerance',
+            description: 'Set the process mean and standard deviation; see the fraction of parts inside the tolerance.',
+          },
+          {
+            file: 'M07-02-SamplingDemo.html',
+            name: 'Sampling and Estimation',
+            description: 'Draw samples again and again; see how far a sample mean lands from the truth and how sample size changes that.',
+          },
+          {
+            file: 'M07-03-ReturnPeriodDemo.html',
+            name: 'Return Period and Flood Risk',
+            description: 'Estimate the yearly chance of a design storm from a record, then see how it adds up over a service life.',
+          },
+          {
+            file: 'M07-04-ProbabilitySimDemo.html',
+            name: 'Experimental vs Theoretical Probability',
+            description: 'Count outcomes or run the experiment many times, and watch the two answers come together.',
           },
         ],
       },
@@ -171,6 +258,16 @@ const DEMO_COURSES = [
             file: 'M08-01-RegressionDemo.html',
             name: 'Least Squares and Overfitting',
             description: 'Fit a line to draggable data, see residuals and R-squared, then overfit with degree.',
+          },
+          {
+            file: 'M08-02-LogLogFitDemo.html',
+            name: 'Log-Log Power-Law Fit',
+            description: 'Plot power-law data on log-log axes, where it becomes a straight line you can fit.',
+          },
+          {
+            file: 'M08-03-CorrelationDemo.html',
+            name: 'Correlation and Covariance',
+            description: 'See what each point contributes, why covariance depends on units, and where both can mislead.',
           },
         ],
       },
@@ -221,6 +318,36 @@ const DEMO_COURSES = [
             file: 'M02-03-BoilerPerformanceCalculator.html',
             name: 'Boiler Performance Calculator',
             description: 'Vary fuel rate, calorific value, steam rate, and enthalpies to see boiler efficiency and equivalent evaporation.',
+          },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'mfet410',
+    name: 'MFET 410: Computer Numerical Control in Production',
+    term: 'ODU',
+    index: '/demos/mfet410/index.html',
+    modules: [
+      {
+        number: 2,
+        title: 'Material Removal Physics',
+        demos: [
+          {
+            file: 'M02-03-SpindleFeasibilityDemo.html',
+            name: 'Spindle Curve Feasibility',
+            description: 'Place a turning or side-milling cut on the spindle torque and power curves and see which limit it reaches first.',
+          },
+        ]
+      },
+      {
+        number: 3,
+        title: 'Machining Economics and Optimization',
+        demos: [
+          {
+            file: 'M03-03-MachiningEconomicsDemo.html',
+            name: 'Machining Economics Explorer',
+            description: 'Plot cost per part and cycle time against cutting speed, find both optima, and see when a machine limit sets the best feasible speed.',
           },
         ]
       }

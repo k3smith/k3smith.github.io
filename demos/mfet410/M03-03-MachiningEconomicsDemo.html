@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machining Economics Explorer: MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #ecf1f6; padding: 16px; color: #222; min-height: 100vh;
+}
+.card {
+  max-width: 940px; margin: 0 auto; background: #fff; border-radius: 10px;
+  box-shadow: 0 3px 16px rgba(0,0,0,0.14); overflow: hidden;
+}
+.card-header {
+  background: linear-gradient(135deg, #1F3A5F 0%, #2c5f8a 100%);
+  color: white; padding: 18px 26px 14px;
+}
+.card-header h1 { font-size: 1.15em; font-weight: 600; margin-bottom: 4px; }
+.card-header p  { font-size: 0.8em; opacity: 0.9; line-height: 1.45; }
+
+.stage { background: #f7f9fc; border-bottom: 1px solid #dde4ec; padding-top: 8px; }
+.stage svg { display: block; width: 100%; }
+.verdict {
+  margin: 4px 14px 0; padding: 9px 14px; border-radius: 6px; font-size: 0.9em; line-height: 1.45;
+  border-left: 5px solid #2a7a3a; background: #eaf5ec; color: #1d4f27;
+}
+.verdict.warn { border-left-color: #b05a10; background: #fdf1e3; color: #6b3a0c; }
+.verdict.bad  { border-left-color: #b03030; background: #fbeaea; color: #7a1f1f; }
+.verdict b { font-weight: 700; }
+.legend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px;
+  padding: 9px 12px 11px; font-size: 0.76em; color: #5a6b80;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend svg { width: 30px; height: 10px; flex: none; }
+
+.scenario-note {
+  background: #fff8ec; border-left: 3px solid #D85A30;
+  padding: 9px 14px; font-size: 0.78em; color: #5a4a2a;
+  margin: 12px 22px; border-radius: 0 5px 5px 0; line-height: 1.55;
+}
+.bottom-panel { display: grid; grid-template-columns: 1fr 1fr; }
+.controls { padding: 18px 22px; border-right: 1px solid #e8ecf1; min-width: 0; }
+.outputs  { padding: 18px 22px; min-width: 0; }
+.panel-title {
+  font-size: 0.72em; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: #1F3A5F; margin-bottom: 13px;
+  padding-bottom: 6px; border-bottom: 2px solid #dde8f2;
+}
+.flabel { font-size: 0.82em; color: #555; margin: 12px 0 5px; display: block; }
+.seg { display: flex; gap: 6px; margin-bottom: 12px; }
+.seg button {
+  flex: 1; padding: 8px 4px; font: inherit; font-size: 0.8em; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #f4f7fb; color: #1F3A5F; cursor: pointer; line-height: 1.3;
+}
+.seg button[aria-pressed=true] { background: #1F3A5F; color: #fff; border-color: #1F3A5F; font-weight: 600; }
+.mat-row { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 12px; }
+.mat-row select {
+  width: 100%; font: inherit; font-size: 0.82em; padding: 6px; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #fff; color: #222;
+}
+.mat-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mat-nums label { font-size: 0.8em; color: #555; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.slider-row { margin-bottom: 10px; }
+.slider-row .lab {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 0.82em; color: #555; margin-bottom: 2px;
+}
+.slider-row .lab .u { color: #5a6b80; }
+input[type=number] {
+  width: 74px; font: inherit; font-size: 0.86em; font-weight: 700; color: #1F3A5F; text-align: right;
+  padding: 3px 5px; border: 1px solid #c0cad4; border-radius: 4px; background: #fff; flex: none;
+}
+input[type=range] { width: 100%; accent-color: #1F3A5F; cursor: pointer; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #D85A30; outline-offset: 1px; }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-row button {
+  flex: 1; min-width: 100px; padding: 7px 4px; font: inherit; font-size: 0.76em; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #f4f7fb; color: #1F3A5F; cursor: pointer;
+}
+.btn-row button:hover, .seg button:hover { background: #e2ecf6; }
+.seg button[aria-pressed=true]:hover { background: #1F3A5F; }
+.preset-note { font-size: 0.74em; color: #5a6b80; line-height: 1.5; margin-top: 8px; min-height: 3em; }
+.result-table { width: 100%; border-collapse: collapse; }
+.result-table tr { border-bottom: 1px solid #f0f3f7; }
+.result-table tr:last-child { border-bottom: none; }
+.result-table td { padding: 6px 3px; font-size: 0.82em; vertical-align: middle; }
+.result-table td:first-child { color: #555; }
+.result-table td:last-child { text-align: right; font-weight: 700; color: #1F3A5F; font-size: 0.88em; white-space: nowrap; }
+.result-table tr.ok td:last-child { color: #2a7a3a; }
+.result-table tr.warn td:last-child { color: #b05a10; }
+.result-table tr.bad td:last-child { color: #b03030; }
+.result-table tr.sub td { font-size: 0.76em; color: #5a6b80; padding-top: 2px; }
+.result-table tr.sub td:last-child { color: #5a6b80; font-weight: 600; }
+.live { margin-top: 12px; font-size: 0.84em; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 4px 0; }
+.live .katex { font-size: 1.05em; }
+.eqn { margin-top: 10px; padding: 6px; background: #f7f9fc; border-radius: 6px; overflow-x: auto; overflow-y: hidden; font-size: 0.8em; }
+.eqn .katex-display { margin: 0.45em 0; }
+.cascade-bar {
+  background: #E7EDF4; padding: 11px 22px; border-top: 1px solid #dde8f2;
+  font-size: 0.78em; color: #3d4c5e; line-height: 1.65;
+}
+.cascade-bar strong { color: #1F3A5F; }
+[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  body { padding: 8px; }
+  .card-header { padding: 14px 16px 12px; }
+  .bottom-panel { grid-template-columns: 1fr; }
+  .controls { border-right: none; border-bottom: 1px solid #e8ecf1; padding: 16px; }
+  .outputs { padding: 16px; }
+  .scenario-note { margin: 12px; }
+  .cascade-bar { padding: 11px 16px; }
+  .verdict { margin: 4px 8px 0; }
+}
+details { border: 1px solid #dde4ec; border-radius: 6px; margin: 12px 0 0; background: #fafcfe; }
+details summary { cursor: pointer; padding: 8px 10px; font-size: 0.8em; font-weight: 700; color: #1F3A5F; }
+details .dbody { padding: 4px 10px 10px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.grid2 label, .line label { font-size: 0.8em; color: #555; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.line { margin-bottom: 8px; }
+.line select { font: inherit; font-size: 0.82em; padding: 4px 6px; border: 1px solid #c0cad4; border-radius: 5px; background: #fff; color: #222; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 0.84em; color: #222; font-weight: 600; margin-bottom: 10px; cursor: pointer; }
+.check input, .radio input { width: 16px; height: 16px; accent-color: #1F3A5F; flex: none; }
+.radio { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8em; color: #555; margin: 4px 0 8px; }
+.radio label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.verdict.info { border-left-color: #1F3A5F; background: #E7EDF4; color: #1F3A5F; }
+.result-table tr.grp td { font-size: 0.7em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #5a6b80; padding-top: 10px; border-bottom: none; text-align: left !important; }
+.tornado-title { font-size: 0.78em; color: #555; margin: 14px 0 2px; }
+#tornado { display: block; width: 100%; }
+@media (max-width: 400px) { .grid2 { grid-template-columns: 1fr; } }
+
+
+/* ---- Landscape workbench: controls beside the plot, sized to fit one laptop screen ---- */
+.card { max-width: 1400px; }
+.card-header { padding: 12px 22px 10px; }
+.bench { display: grid; grid-template-columns: 400px minmax(0, 1fr) 330px; grid-template-areas: "c s o"; align-items: start; border-bottom: 1px solid #dde4ec; }
+.bench > .controls { grid-area: c; padding: 12px 16px; overflow-y: auto; border-right: 1px solid #e8ecf1; scrollbar-gutter: stable; }
+.bench > .stage { grid-area: s; border-bottom: none; padding-bottom: 2px; }
+.bench > .outputs { grid-area: o; padding: 12px 16px; overflow-y: auto; border-left: 1px solid #e8ecf1; scrollbar-gutter: stable; }
+.bench .slider-row { margin-bottom: 7px; }
+@media (min-width: 880px) { #rowsMain, #rowsT, #rowsM, #rowsSetup { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: end; } }
+.bench select { max-width: 100%; min-width: 0; }
+.bench .line label { flex-wrap: wrap; }
+.bench .preset-note { min-height: 0; }
+.bench .panel-title { margin-bottom: 9px; }
+.bench .legend { padding: 6px 10px 6px; gap: 2px 16px; }
+.scroll-hint { display: none; position: sticky; bottom: -12px; margin: 0 -16px -12px; padding: 14px 0 4px; text-align: center; font-size: 0.7em; color: #5a6b80; background: linear-gradient(rgba(255,255,255,0), #fff 55%); pointer-events: none; }
+.scrolls > .scroll-hint { display: block; }
+@media (max-width: 1179px) {
+  .bench { grid-template-columns: 400px minmax(0, 1fr); grid-template-areas: "c s" "o o"; }
+  .bench > .outputs { border-left: none; border-top: 1px solid #e8ecf1; max-height: none !important; display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; align-content: start; }
+  .bench > .outputs > .panel-title { grid-column: 1 / -1; }
+  .bench > .outputs > table { grid-column: 1; grid-row: 2 / span 6; align-self: start; }
+  .bench > .outputs > :not(.panel-title):not(table) { grid-column: 2; }
+  .bench > .outputs > .scroll-hint { display: none !important; }
+}
+@media (max-width: 879px) {
+  .bench { grid-template-columns: 1fr; grid-template-areas: "s" "c" "o"; }
+  .bench > .controls { max-height: none !important; border-right: none; border-top: 1px solid #e8ecf1; padding: 16px; }
+  .bench > .controls > .scroll-hint { display: none !important; }
+  .bench > .outputs { display: block; padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <h1>Machining Economics Explorer</h1>
+    <p>MFET 410 · Module 3 &nbsp;|&nbsp; The best cutting speed balances machine time against tool cost, and a machine limit can override both.</p>
+  </div>
+
+  <div class="bench">
+    <div class="controls">
+      <div class="panel-title">Job, Tool Life, and Costs</div>
+      <div class="btn-row" style="margin-bottom:12px">
+        <button type="button" data-p="shaft">Shaft job (4140)</button>
+        <button type="button" data-p="al">7075 roughing (WE 3.4-A)</button>
+      </div>
+      <p class="preset-note" id="presetNote" aria-live="polite" style="margin:0 0 8px;min-height:0"></p>
+      <div id="rowsMain"></div>
+
+      <details id="dSetup">
+        <summary>Setup and lot size</summary>
+        <div class="dbody" id="rowsSetup"></div>
+      </details>
+
+      <details id="dCon" open>
+        <summary>Machine limits (torque, power, maximum rpm)</summary>
+        <div class="dbody">
+          <label class="check"><input type="checkbox" id="cOn"> Apply machine limits</label>
+          <div class="line"><label for="selMach">Machine <select id="selMach"><option value="tc">TC-R1 lathe (11 kW, 105 N·m, 4,500 rpm)</option><option value="vmc">VMC-R1 mill (11 kW, 70 N·m, 12,000 rpm)</option></select></label></div>
+          <div class="grid2"><label for="q_D"><span>Diameter D <span class="u">(mm)</span></span><input type="number" id="q_D" min="5" max="300" step="1"></label></div>
+          <div class="radio" role="radiogroup" aria-label="Source of the cutting force">
+            <label><input type="radio" name="fm" id="fmCalc" value="calc"><span>Compute F<sub>c</sub> from the cut</span></label>
+            <label><input type="radio" name="fm" id="fmEnter" value="enter"><span>Enter F<sub>c</sub></span></label>
+          </div>
+          <div class="grid2" id="gCalc">
+            <label for="q_kc1"><span>k<sub>c1</sub> <span class="u">(N/mm&sup2;)</span></span><input type="number" id="q_kc1" min="200" max="4000" step="5"></label>
+            <label for="q_mc"><span>m<sub>c</sub></span><input type="number" id="q_mc" min="0.05" max="0.5" step="0.01"></label>
+            <label for="q_f"><span>Feed f <span class="u">(mm/rev)</span></span><input type="number" id="q_f" min="0.05" max="0.6" step="0.01"></label>
+            <label for="q_ap"><span>Depth a<sub>p</sub> <span class="u">(mm)</span></span><input type="number" id="q_ap" min="0.2" max="8" step="0.1"></label>
+            <label for="q_kr"><span>Entering angle &kappa;<sub>r</sub> <span class="u">(&deg;)</span></span><input type="number" id="q_kr" min="45" max="95" step="1"></label>
+          </div>
+          <div class="grid2" id="gEnter" hidden>
+            <label for="q_Fc"><span>Cutting force F<sub>c</sub> <span class="u">(N)</span></span><input type="number" id="q_Fc" min="50" max="10000" step="1"></label>
+          </div>
+        </div>
+      </details>
+      <div class="scroll-hint" aria-hidden="true">scroll for more</div>
+    </div>
+
+    <div class="stage">
+    <svg id="plot" role="img" aria-labelledby="plotDesc"><desc id="plotDesc"></desc><g id="plotG"></g></svg>
+    <div class="verdict info" id="verdict" aria-live="polite"></div>
+    <div class="legend" aria-hidden="true">
+      <span><svg viewBox="0 0 30 10"><circle cx="15" cy="5" r="4.5" fill="#D85A30" stroke="#fff"/></svg>Minimum cost</span>
+      <span><svg viewBox="0 0 30 10"><rect x="10.5" y="0.5" width="9" height="9" fill="#1F3A5F" stroke="#fff"/></svg>Maximum production rate</span>
+      <span><svg viewBox="0 0 30 10"><rect x="0" y="0" width="30" height="10" fill="#D85A30" opacity="0.18"/></svg>High-efficiency range</span>
+      <span><svg viewBox="0 0 30 10"><polygon points="15,0 20,5 15,10 10,5" fill="#2a7a3a" stroke="#fff"/></svg>Best feasible</span>
+      <span><svg viewBox="0 0 30 10"><rect x="0" y="0" width="30" height="10" fill="#8a94a0" opacity="0.4"/></svg>Infeasible</span>
+      <span><svg viewBox="0 0 30 10"><line x1="15" y1="0" x2="15" y2="10" stroke="#222" stroke-width="1.5" stroke-dasharray="3 2"/></svg>Your speed</span>
+    </div>
+  </div>
+
+    <div class="outputs">
+      <div class="panel-title">Live Readouts</div>
+      <table class="result-table">
+        <tr class="grp"><td colspan="2">Minimum cost</td></tr>
+        <tr><td>Tool life T, speed v</td><td id="rC1"></td></tr>
+        <tr><td>Cost per part, cycle time</td><td id="rC2"></td></tr>
+        <tr class="grp"><td colspan="2">Maximum production rate</td></tr>
+        <tr><td>Tool life T, speed v</td><td id="rR1"></td></tr>
+        <tr><td>Cost per part, cycle time</td><td id="rR2"></td></tr>
+        <tr class="grp"><td colspan="2" id="lV">At your speed</td></tr>
+        <tr><td>Machining time T<sub>m</sub>, tool life T</td><td id="rV1"></td></tr>
+        <tr><td>Cost per part, cycle time</td><td id="rV2"></td></tr>
+        <tr><td>Cost penalty against minimum cost</td><td id="rV3"></td></tr>
+        <tr class="sub"><td>Setup share per part, C<sub>o</sub>T<sub>s</sub>/N<sub>lot</sub></td><td id="rS1"></td></tr>
+        <tr class="sub"><td>Cost per part with setup, at your speed</td><td id="rS2"></td></tr>
+        <tbody id="conRows" hidden>
+          <tr class="grp"><td colspan="2" id="lCon">Machine limits</td></tr>
+          <tr><td>Cutting force F<sub>c</sub>; torque needed | available</td><td id="rK1"></td></tr>
+          <tr id="rowK2"><td>Power needed at the minimum-cost speed</td><td id="rK2"></td></tr>
+          <tr><td>Power-limited speed v<sub>P</sub></td><td id="rK3"></td></tr>
+          <tr><td>Maximum-rpm speed</td><td id="rK4"></td></tr>
+          <tr id="rowK5"><td>Best feasible speed</td><td id="rK5"></td></tr>
+          <tr id="rowK6"><td>Cost there; penalty; tool life</td><td id="rK6"></td></tr>
+        </tbody>
+      </table>
+      <div class="tornado-title">How far the minimum-cost speed moves when one input is 20% lower (light) or 20% higher (orange):</div>
+      <svg id="tornado" role="img" aria-labelledby="torDesc"><desc id="torDesc"></desc><g id="torG"></g></svg>
+      <div class="eqn" id="eqn">$$T_m=\frac{\lambda}{v} \qquad T=\left(\frac{C}{v}\right)^{1/n} \qquad T_c=T_h+T_m+T_t\,\frac{T_m}{T}$$ $$C_c=C_o\,(T_h+T_m)+(C_o T_t+C_t)\,\frac{T_m}{T}$$ $$T_{\max\,rate}=\left(\frac1n-1\right)T_t \qquad v=\frac{C}{T^{\,n}}$$ $$T_{\min\,cost}=\left(\frac1n-1\right)\!\left(T_t+\frac{C_t}{C_o}\right)$$</div>
+      <div class="scroll-hint" aria-hidden="true">scroll for more</div>
+    </div>
+  </div>
+
+  <div class="scenario-note">
+    <strong>Key idea:</strong> Raising the cutting speed shortens the <em>machining time</em> T<sub>m</sub> in proportion, but shortens the <em>tool life</em> T (Taylor: v&thinsp;T<sup>n</sup> = C) much faster, so more of each cycle goes to changing edges. Cost per part and cycle time each have a minimum, at two different speeds. The speeds between them form the <em>high-efficiency range</em>. A spindle limit can make the optimum unreachable; then the best feasible speed sits on that limit, the <em>binding constraint</em>. Costs here exclude material and, unless noted, setup. Tool-life and cost values are course data.
+  </div>
+
+  <div class="cascade-bar">
+    <strong>In practice:</strong> The optimum speed does not depend on path length, handling, or setup; only on the tool-life exponent, the tool-change time, and the ratio of tool cost to machine rate. Use minimum cost when the machine has spare capacity and maximum production rate when it is the bottleneck. The curves are flat near their minima, so getting within about 20% captures almost all of the savings. Then check the machine: below base speed the spindle torque is the limit, above it the power, and the maximum rpm caps both. Name the binding constraint and price it. You will do exactly this for your capstone roughing cut in Assignment 2.
+  </div>
+</div>
+
+<script>
+// ---- Course data (Reference Machines page). Continuous ratings, drive efficiency 0.85. ----
+const ETA = 0.85;
+const MACH = {
+  tc:  { name: 'TC-R1',  Tc: 105, Pc: 11, base: 1000, nmin: 50, nmax: 4500 },
+  vmc: { name: 'VMC-R1', Tc: 70,  Pc: 11, base: 1500, nmin: 60, nmax: 12000 }
+};
+const CTL = {
+  main: [
+    { k: 'v',   label: 'Your speed v', unit: 'm/min', min: 50, max: 400, step: 1, d: 0 },
+    { k: 'n',   label: 'Taylor exponent n', unit: '', min: 0.10, max: 0.50, step: 0.005, d: 3 },
+    { k: 'C',   label: 'Taylor constant C', unit: 'm/min', min: 50, max: 3000, step: 5, d: 0 },
+    { k: 'lam', label: 'Path constant &lambda;', unit: 'm', min: 50, max: 1000, step: 10, d: 0 },
+    { k: 'Th',  label: 'Handling time T<sub>h</sub>', unit: 'min', min: 0, max: 10, step: 0.1, d: 1 },
+    { k: 'Tt',  label: 'Tool change time T<sub>t</sub>', unit: 'min', min: 0.1, max: 5, step: 0.1, d: 1 },
+    { k: 'CoH', label: 'Machine rate C<sub>o</sub>', unit: '$/h', min: 30, max: 200, step: 1, d: 0 },
+    { k: 'Ct',  label: 'Tool cost per edge C<sub>t</sub>', unit: '$', min: 0.5, max: 20, step: 0.25, d: 2 }
+  ],
+  setup: [
+    { k: 'Ts',  label: 'Setup time T<sub>s</sub>', unit: 'min per lot', min: 0, max: 240, step: 5, d: 0 },
+    { k: 'lot', label: 'Lot size N<sub>lot</sub>', unit: 'parts', min: 1, max: 1000, step: 1, d: 0 }
+  ]
+};
+const QF = { D: [5, 300, 0], kc1: [200, 4000, 0], mc: [0.05, 0.5, 2], f: [0.05, 0.6, 2], ap: [0.2, 8, 1], kr: [45, 95, 0], Fc: [50, 10000, 0] };
+function shaft() {
+  return { v: 160, n: 0.235, C: 340, lam: 400, Th: 1.5, Tt: 1.2, CoH: 80, Ct: 3.00, Ts: 40, lot: 100,
+    con: { on: false, mach: 'tc', D: 60, mode: 'calc', kc1: 1775, mc: 0.24, f: 0.20, ap: 3.0, kr: 95, Fc: 1474 } };
+}
+function alum() {
+  return { v: 576, n: 0.30, C: 2000, lam: 300, Th: 1.5, Tt: 1.2, CoH: 80, Ct: 3.00, Ts: 40, lot: 100,
+    con: { on: false, mach: 'tc', D: 100, mode: 'calc', kc1: 800, mc: 0.25, f: 0.30, ap: 3.0, kr: 95, Fc: 974 } };
+}
+let S = shaft();
+
+// ---- Model (must match Pages 3.1 to 3.4) ----
+function at(s, v) {
+  const Co = s.CoH / 60, Tm = s.lam / v, T = Math.pow(s.C / v, 1 / s.n);
+  return { v: v, Tm: Tm, T: T, Tc: s.Th + Tm + s.Tt * Tm / T, Cc: Co * (s.Th + Tm) + (Co * s.Tt + s.Ct) * Tm / T };
+}
+function vMinCost(s) { const T = (1 / s.n - 1) * (s.Tt + s.Ct / (s.CoH / 60)); return s.C / Math.pow(T, s.n); }
+function compute(s) {
+  const o = {}, Co = s.CoH / 60, k = 1 / s.n - 1;
+  o.Tcost = k * (s.Tt + s.Ct / Co); o.vcost = s.C / Math.pow(o.Tcost, s.n);
+  o.Trate = k * s.Tt;               o.vrate = s.C / Math.pow(o.Trate, s.n);
+  o.cost = at(s, o.vcost); o.rate = at(s, o.vrate); o.you = at(s, s.v);
+  o.setup = Co * s.Ts / s.lot;
+  const c = s.con, m = MACH[c.mach]; o.m = m;
+  o.Fc = c.mode === 'calc' ? c.kc1 * Math.pow(c.f * Math.sin(c.kr * Math.PI / 180), -c.mc) * c.ap * c.f : c.Fc;
+  o.Treq = o.Fc * (c.D / 2) / (1000 * ETA);
+  o.vP = m.Pc * ETA * 60000 / o.Fc;
+  o.vrpm = m.nmax * Math.PI * c.D / 1000;
+  o.vlow = m.nmin * Math.PI * c.D / 1000;
+  o.Pstar = o.Fc * o.vcost / (60000 * ETA);
+  o.rpm = v => 1000 * v / (Math.PI * c.D);
+  o.torqueOK = o.Treq <= m.Tc;
+  o.vhi = Math.min(o.vP, o.vrpm);
+  o.hiName = o.vP <= o.vrpm ? 'power' : 'maximum rpm';
+  o.binding = null; o.best = null;
+  if (c.on) {
+    if (!o.torqueOK || o.vhi < o.vlow) o.binding = 'torque';
+    else {
+      const vb = Math.min(o.vhi, Math.max(o.vlow, o.vcost));
+      o.best = at(s, vb);
+      o.binding = o.vcost > o.vhi ? o.hiName : (o.vcost < o.vlow ? 'minimum rpm' : 'none');
+      o.penalty = o.best.Cc / o.cost.Cc - 1;
+    }
+  }
+  return o;
+}
+
+// ---- Helpers ----
+const $ = id => document.getElementById(id);
+const fx = (v, d) => (isFinite(v) ? v.toFixed(d) : 'n/a');
+const money = v => '$' + fx(v, 2);
+const life = T => (isFinite(T) ? (T >= 1000 ? '>999' : T >= 100 ? T.toFixed(0) : T >= 10 ? T.toFixed(1) : T.toFixed(2)) : 'n/a');
+const snap = (v, c) => { v = Math.min(c.max, Math.max(c.min, v)); return +(Math.round(v / c.step) * c.step).toFixed(c.d); };
+function niceStep(range, target) {
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function xRange(o) {
+  const lowRef = Math.min(o.vcost, o.best ? o.best.v : o.vcost);
+  const st = niceStep(1.35 * o.vrate - 0.5 * lowRef, 8);
+  return [Math.max(st, Math.floor(0.5 * lowRef / st) * st), Math.ceil(1.35 * o.vrate / st) * st];
+}
+
+function buildRows(hostId, grp) {
+  const host = $(hostId);
+  CTL[grp].forEach(c => {
+    const rid = 's_' + c.k, nid = 'n_' + c.k;
+    const plain = c.label.replace(/<[^>]+>/g, '').replace('&lambda;', 'lambda');
+    const row = document.createElement('div'); row.className = 'slider-row';
+    row.innerHTML = '<div class="lab"><label for="' + rid + '">' + c.label + (c.unit ? ' <span class="u">(' + c.unit + ')</span>' : '') + '</label>' +
+      '<input type="number" id="' + nid + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" aria-label="' + plain + ', type a value"></div>' +
+      '<input type="range" id="' + rid + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '">';
+    host.appendChild(row);
+    const set = raw => { if (raw === '' || isNaN(+raw)) return; S[c.k] = snap(+raw, c); clearNote(); update(); };
+    $(rid).addEventListener('input', e => set(e.target.value));
+    $(nid).addEventListener('change', e => set(e.target.value));
+    $(nid).addEventListener('keydown', e => { if (e.key === 'Enter') set(e.target.value); });
+  });
+}
+function syncInputs(o) {
+  const xr = xRange(o), cv = CTL.main[0];
+  cv.min = xr[0]; cv.max = xr[1];
+  if (S.v < cv.min || S.v > cv.max) { S.v = Math.min(cv.max, Math.max(cv.min, S.v)); o.you = at(S, S.v); }
+  ['main', 'setup'].forEach(grp => CTL[grp].forEach(c => {
+    const r = $('s_' + c.k), n = $('n_' + c.k);
+    r.min = c.min; r.max = c.max; n.min = c.min; n.max = c.max;
+    r.value = S[c.k];
+    if (document.activeElement !== n) n.value = S[c.k].toFixed(c.d);
+  }));
+  const c = S.con;
+  $('cOn').checked = c.on; $('selMach').value = c.mach;
+  $('fmCalc').checked = c.mode === 'calc'; $('fmEnter').checked = c.mode === 'enter';
+  $('gCalc').hidden = c.mode !== 'calc'; $('gEnter').hidden = c.mode !== 'enter';
+  Object.keys(QF).forEach(k => { const el = $('q_' + k); if (document.activeElement !== el) el.value = (+c[k]).toFixed(QF[k][2]); });
+  $('conRows').hidden = !c.on;
+}
+
+// ---- Headline ----
+function verdict(o) {
+  const c = S.con, m = o.m;
+  const two = 'Minimum cost at <b>' + fx(o.vcost, 0) + ' m/min</b> (' + money(o.cost.Cc) + ', ' + fx(o.cost.Tc, 2) + ' min). Maximum production rate at <b>' + fx(o.vrate, 0) + ' m/min</b> (' + money(o.rate.Cc) + ', ' + fx(o.rate.Tc, 2) + ' min).';
+  if (!c.on) return ['info', two + ' Machine limits are not applied.'];
+  if (o.binding === 'torque') return ['bad', '<b>No feasible speed: torque-limited.</b> The cut needs ' + fx(o.Treq, 1) + ' N·m and the ' + m.name + ' has ' + m.Tc + ' N·m continuous. Speed cannot fix this; reduce the cutting force (less depth or feed) or the diameter.'];
+  if (o.binding === 'none') return ['ok', two + ' <b>The minimum-cost speed is feasible</b> on the ' + m.name + ': ' + fx(o.Pstar, 1) + ' kW at ' + fx(o.rpm(o.vcost), 0) + ' rpm.'];
+  if (o.binding === 'power') return ['warn', '<b>Power-limited.</b> The minimum-cost speed of ' + fx(o.vcost, 0) + ' m/min needs ' + fx(o.Pstar, 1) + ' kW; the ' + m.name + ' has ' + m.Pc + ' kW. Best feasible speed: <b>' + fx(o.best.v, 0) + ' m/min</b> (' + fx(o.rpm(o.best.v), 0) + ' rpm), ' + money(o.best.Cc) + ' against ' + money(o.cost.Cc) + ', a ' + fx(o.penalty * 100, 0) + '% penalty.'];
+  if (o.binding === 'maximum rpm') return ['warn', '<b>Speed-limited.</b> The minimum-cost speed of ' + fx(o.vcost, 0) + ' m/min needs ' + fx(o.rpm(o.vcost), 0) + ' rpm; the ' + m.name + ' stops at ' + m.nmax + ' rpm. Best feasible speed: <b>' + fx(o.best.v, 0) + ' m/min</b>, ' + money(o.best.Cc) + ' against ' + money(o.cost.Cc) + ', a ' + fx(o.penalty * 100, 0) + '% penalty.'];
+  return ['warn', '<b>Speed-limited.</b> The minimum-cost speed is below the ' + m.name + ' minimum of ' + m.nmin + ' rpm at this diameter. Best feasible speed: <b>' + fx(o.best.v, 0) + ' m/min</b>.'];
+}
+
+// ---- Plots ----
+function draw(o) {
+  const svg = $('plot'), c = S.con;
+  const W = Math.max(300, svg.clientWidth || 900), small = W < 520;
+  const mL = small ? 46 : 58, mR = small ? 12 : 20, ph = small ? 150 : (benchMode() ? 148 : 170), top = 24, gap = 28, bot = 38;
+  const H = top + ph + gap + ph + bot, pw = W - mL - mR, fs = small ? 10 : 11;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('height', H);
+  const xr = xRange(o), x0 = xr[0], x1 = xr[1];
+  const X = v => mL + Math.min(1, Math.max(0, (v - x0) / (x1 - x0))) * pw;
+  const xStep = niceStep(x1 - x0, Math.max(3, Math.floor(pw / 75)));
+  let g = '<defs><clipPath id="clipA"><rect x="' + mL + '" y="' + top + '" width="' + pw + '" height="' + ph + '"/></clipPath><clipPath id="clipB"><rect x="' + mL + '" y="' + (top + ph + gap) + '" width="' + pw + '" height="' + ph + '"/></clipPath></defs>';
+  const lab = (x, y, t, col, anchor) => '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" font-size="' + (fs + 1) + '" font-weight="700" fill="' + col + '" paint-order="stroke" stroke="#fff" stroke-width="3">' + t + '</text>';
+  const anchorFor = x => (x < mL + 70 ? 'start' : x > mL + pw - 70 ? 'end' : 'middle');
+
+  function panel(y0, key, vmin, fmt, title, clip, which) {
+    const R = 0.22 * vmin, ylo = vmin - 0.32 * R, yhi = vmin + R;
+    const Y = val => y0 + ph - Math.min(1.05, Math.max(-0.05, (val - ylo) / (yhi - ylo))) * ph;
+    let s = '<rect x="' + mL + '" y="' + y0 + '" width="' + pw + '" height="' + ph + '" fill="#fff" stroke="#c9d3de"/>';
+    const yStep = niceStep(yhi - ylo, 4);
+    for (let val = Math.ceil(ylo / yStep) * yStep; val <= yhi + 1e-9; val += yStep)
+      s += '<line x1="' + mL + '" x2="' + (mL + pw) + '" y1="' + Y(val) + '" y2="' + Y(val) + '" stroke="#eef1f5"/><text x="' + (mL - 6) + '" y="' + (Y(val) + 4) + '" text-anchor="end" font-size="' + fs + '" fill="#5a6b80">' + fmt(val) + '</text>';
+    for (let v = Math.ceil(x0 / xStep) * xStep; v <= x1 + 1e-9; v += xStep) s += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + y0 + '" y2="' + (y0 + ph) + '" stroke="#eef1f5"/>';
+    // high-efficiency range
+    s += '<rect x="' + X(o.vcost) + '" y="' + y0 + '" width="' + (X(o.vrate) - X(o.vcost)) + '" height="' + ph + '" fill="#D85A30" opacity="0.13"/>';
+    // curve
+    const pts = []; for (let i = 0; i <= 200; i++) { const v = x0 + (x1 - x0) * i / 200; pts.push(X(v).toFixed(1) + ',' + Y(at(S, v)[key]).toFixed(1)); }
+    s += '<polyline clip-path="url(#' + clip + ')" points="' + pts.join(' ') + '" fill="none" stroke="#1F3A5F" stroke-width="2.5"/>';
+    // infeasible speeds
+    if (c.on) {
+      const grey = (xa, xb) => (xb > xa ? '<rect x="' + xa + '" y="' + y0 + '" width="' + (xb - xa) + '" height="' + ph + '" fill="#8a94a0" opacity="0.38"/>' : '');
+      if (o.binding === 'torque') s += grey(mL, mL + pw);
+      else { s += grey(X(o.vhi), mL + pw) + grey(mL, X(o.vlow)); if (o.vhi < x1) s += '<line x1="' + X(o.vhi) + '" x2="' + X(o.vhi) + '" y1="' + y0 + '" y2="' + (y0 + ph) + '" stroke="#5a6b80" stroke-width="1.5"/>'; }
+      if (which === 'cost') {
+        if (o.binding === 'torque') s += lab(mL + pw / 2, y0 + 18, 'infeasible at every speed: torque limit', '#3d4c5e');
+        else if (mL + pw - X(o.vhi) > 150) s += lab((X(o.vhi) + mL + pw) / 2, y0 + 18, 'infeasible: ' + o.hiName + ' limit', '#3d4c5e');
+      }
+    }
+    // your speed
+    s += '<line x1="' + X(S.v) + '" x2="' + X(S.v) + '" y1="' + y0 + '" y2="' + (y0 + ph) + '" stroke="#222" stroke-width="1.3" stroke-dasharray="4 3"/>';
+    s += '<circle clip-path="url(#' + clip + ')" cx="' + X(S.v) + '" cy="' + Y(o.you[key]) + '" r="4" fill="#fff" stroke="#222" stroke-width="2"/>';
+    // optima markers
+    const cx = X(o.vcost), cy = Y(o.cost[key]), rx = X(o.vrate), ry = Y(o.rate[key]);
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#D85A30" stroke="#fff" stroke-width="1.5"/>';
+    s += '<rect x="' + (rx - 5.5) + '" y="' + (ry - 5.5) + '" width="11" height="11" fill="#1F3A5F" stroke="#fff" stroke-width="1.5"/>';
+    if (which === 'cost') s += lab(cx, cy + 21, (small ? '' : 'min cost ') + fx(o.vcost, 0) + ' m/min, ' + money(o.cost.Cc), '#a8401c', anchorFor(cx));
+    else s += lab(rx, ry + 21, (small ? '' : 'max rate ') + fx(o.vrate, 0) + ' m/min, ' + fx(o.rate.Tc, 2) + ' min', '#1F3A5F', anchorFor(rx));
+    if (c.on && o.best && o.binding !== 'none') {
+      const bx = X(o.best.v), by = Y(o.best[key]);
+      s += '<polygon clip-path="url(#' + clip + ')" points="' + bx + ',' + (by - 7.5) + ' ' + (bx + 7.5) + ',' + by + ' ' + bx + ',' + (by + 7.5) + ' ' + (bx - 7.5) + ',' + by + '" fill="#2a7a3a" stroke="#fff" stroke-width="1.5"/>';
+      if (which === 'cost') { const lft = bx - 11 > mL + (small ? 110 : 210); s += lab(lft ? bx - 11 : bx + 11, Math.max(y0 + 14, by - 10), (small ? '' : 'best feasible ') + fx(o.best.v, 0) + ' m/min, ' + money(o.best.Cc), '#2a7a3a', lft ? 'end' : 'start'); }
+    }
+    s += '<text x="' + mL + '" y="' + (y0 - 7) + '" font-size="' + (fs + 1) + '" font-weight="700" fill="#1F3A5F">' + title + '</text>';
+    return s;
+  }
+  const y1 = top, y2 = top + ph + gap;
+  g += panel(y1, 'Cc', o.cost.Cc, v => '$' + v.toFixed(2), 'Cost per part (USD, excluding setup)', 'clipA', 'cost');
+  g += panel(y2, 'Tc', o.rate.Tc, v => v.toFixed(2), 'Cycle time (min per part)', 'clipB', 'cycle');
+  if (!small) g += '<text x="' + (mL + pw) + '" y="' + (y1 - 7) + '" text-anchor="end" font-size="' + fs + '" fill="#5a6b80">shaded band: high-efficiency range</text>';
+  for (let v = Math.ceil(x0 / xStep) * xStep; v <= x1 + 1e-9; v += xStep) g += '<text x="' + X(v) + '" y="' + (y2 + ph + 15) + '" text-anchor="middle" font-size="' + fs + '" fill="#5a6b80">' + v + '</text>';
+  g += '<text x="' + (mL + pw / 2) + '" y="' + (y2 + ph + 32) + '" text-anchor="middle" font-size="' + (fs + 1) + '" fill="#1F3A5F" font-weight="700">Cutting speed v (m/min)</text>';
+  $('plotG').innerHTML = g;
+}
+
+// ---- Tornado: minimum-cost speed for one input at 0.8 and 1.2 times its value ----
+function tornado(o) {
+  const items = [['n', 'n'], ['C', 'C'], ['Ct', 'C_t'], ['CoH', 'C_o'], ['Tt', 'T_t']].map(p => {
+    const lo = Object.assign({}, S), hi = Object.assign({}, S); lo[p[0]] = S[p[0]] * 0.8; hi[p[0]] = S[p[0]] * 1.2;
+    return { name: p[1], lo: vMinCost(lo), hi: vMinCost(hi) };
+  }).sort((a, b) => Math.abs(b.hi - b.lo) - Math.abs(a.hi - a.lo));
+  const svg = $('tornado'), W = Math.max(240, svg.clientWidth || 400), rh = 24, H = items.length * rh + 26, mL = 34, mR = 8, pw = W - mL - mR;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('height', H);
+  let a = o.vcost, b = o.vcost; items.forEach(it => { a = Math.min(a, it.lo, it.hi); b = Math.max(b, it.lo, it.hi); });
+  const pad = (b - a) * 0.22 + 1; a -= pad; b += pad;
+  const X = v => mL + (v - a) / (b - a) * pw, xb = X(o.vcost);
+  let g = '', desc = 'Minimum-cost speed now ' + fx(o.vcost, 0) + ' meters per minute. ';
+  items.forEach((it, i) => {
+    const y = 4 + i * rh, sub = it.name.split('_');
+    g += '<text x="2" y="' + (y + 14) + '" font-size="12" font-style="italic" fill="#222">' + sub[0] + (sub[1] ? '<tspan baseline-shift="sub" font-size="9">' + sub[1] + '</tspan>' : '') + '</text>';
+    g += '<rect x="' + Math.min(xb, X(it.lo)) + '" y="' + y + '" width="' + Math.abs(X(it.lo) - xb) + '" height="' + (rh - 8) + '" fill="#9fb3c8"/>';
+    g += '<rect x="' + Math.min(xb, X(it.hi)) + '" y="' + y + '" width="' + Math.abs(X(it.hi) - xb) + '" height="' + (rh - 8) + '" fill="#D85A30"/>';
+    const tl = (v, left) => '<text x="' + (X(v) + (left ? -4 : 4)) + '" y="' + (y + 12) + '" text-anchor="' + (left ? 'end' : 'start') + '" font-size="10.5" fill="#3d4c5e">' + fx(v, 0) + '</text>';
+    g += tl(it.lo, it.lo < o.vcost) + tl(it.hi, it.hi < o.vcost);
+    desc += it.name.replace('_', ' ') + ': ' + fx(it.lo, 0) + ' at 20 percent lower, ' + fx(it.hi, 0) + ' at 20 percent higher. ';
+  });
+  g += '<line x1="' + xb + '" x2="' + xb + '" y1="0" y2="' + (items.length * rh) + '" stroke="#222" stroke-width="1.2"/>';
+  g += '<text x="' + xb + '" y="' + (items.length * rh + 14) + '" text-anchor="middle" font-size="10.5" fill="#222">now ' + fx(o.vcost, 0) + ' m/min</text>';
+  $('torG').innerHTML = g; $('torDesc').textContent = desc;
+}
+
+// ---- Update everything ----
+function update() {
+  let o = compute(S); syncInputs(o); o = compute(S);
+  const c = S.con, m = o.m;
+  $('rC1').textContent = life(o.Tcost) + ' min, ' + fx(o.vcost, 0) + ' m/min';
+  $('rC2').textContent = money(o.cost.Cc) + ', ' + fx(o.cost.Tc, 2) + ' min';
+  $('rR1').textContent = life(o.Trate) + ' min, ' + fx(o.vrate, 0) + ' m/min';
+  $('rR2').textContent = money(o.rate.Cc) + ', ' + fx(o.rate.Tc, 2) + ' min';
+  $('lV').textContent = 'At your speed, ' + fx(S.v, 0) + ' m/min';
+  $('rV1').textContent = fx(o.you.Tm, 2) + ' min, ' + life(o.you.T) + ' min';
+  $('rV2').textContent = money(o.you.Cc) + ', ' + fx(o.you.Tc, 2) + ' min';
+  $('rV3').textContent = '+' + fx((o.you.Cc / o.cost.Cc - 1) * 100, 1) + '%';
+  $('rS1').textContent = money(o.setup);
+  $('rS2').textContent = money(o.you.Cc + o.setup);
+  if (c.on) {
+    $('lCon').textContent = 'Machine limits, ' + m.name + ' at Ø' + c.D + ' mm';
+    $('rK1').textContent = fx(o.Fc, 0) + ' N; ' + fx(o.Treq, 1) + ' | ' + m.Tc + ' N·m';
+    $('rK2').textContent = fx(o.Pstar, 1) + ' kW (limit ' + m.Pc + ' kW)';
+    $('rowK2').className = o.Pstar > m.Pc ? 'warn' : 'ok';
+    $('rK3').textContent = fx(o.vP, 0) + ' m/min (' + fx(o.rpm(o.vP), 0) + ' rpm)';
+    $('rK4').textContent = fx(o.vrpm, 0) + ' m/min (' + m.nmax + ' rpm)';
+    if (o.best) {
+      $('rK5').textContent = fx(o.best.v, 0) + ' m/min' + (o.binding === 'none' ? ' (no limit binds)' : ', ' + o.binding + ' binds');
+      $('rK6').textContent = money(o.best.Cc) + '; +' + fx(o.penalty * 100, 0) + '%; ' + life(o.best.T) + ' min';
+      $('rowK5').className = $('rowK6').className = o.binding === 'none' ? 'ok' : 'warn';
+    } else { $('rK5').textContent = 'none (torque-limited)'; $('rK6').textContent = 'n/a'; $('rowK5').className = $('rowK6').className = 'bad'; }
+  }
+  const v = verdict(o);
+  $('verdict').className = 'verdict' + (v[0] === 'ok' ? '' : ' ' + v[0]);
+  $('verdict').innerHTML = v[1];
+  $('plotDesc').textContent = 'Cost per part and cycle time against cutting speed. ' + $('verdict').textContent + ' At your speed of ' + fx(S.v, 0) + ' meters per minute the cost is ' + money(o.you.Cc) + ' and the cycle time is ' + fx(o.you.Tc, 2) + ' minutes.';
+  draw(o); tornado(o);
+  syncBench();
+}
+
+// ---- Presets and wiring ----
+const PRESETS = {
+  shaft() { S = shaft(); return 'Shaft job from the Module 3 worked examples: 4140 on the TC-R1 at $80/h.'; },
+  al() { S = alum(); return 'Worked Example 3.4-A: 7075 rough turning at Ø100 on the TC-R1. Switch on "Apply machine limits" to see which constraint binds.'; }
+};
+function clearNote() { $('presetNote').textContent = ''; }
+buildRows('rowsMain', 'main'); buildRows('rowsSetup', 'setup');
+document.querySelectorAll('button[data-p]').forEach(b => b.addEventListener('click', () => { const note = PRESETS[b.dataset.p](); update(); $('presetNote').textContent = note; }));
+$('cOn').addEventListener('change', e => { S.con.on = e.target.checked; update(); });
+$('selMach').addEventListener('change', e => { S.con.mach = e.target.value; update(); });
+['fmCalc', 'fmEnter'].forEach(id => $(id).addEventListener('change', e => { if (e.target.checked) { S.con.mode = e.target.value; update(); } }));
+Object.keys(QF).forEach(k => {
+  const h = e => { const v = +e.target.value; if (e.target.value === '' || isNaN(v)) return; S.con[k] = +Math.min(QF[k][1], Math.max(QF[k][0], v)).toFixed(QF[k][2]); update(); };
+  $('q_' + k).addEventListener('change', h);
+  $('q_' + k).addEventListener('keydown', e => { if (e.key === 'Enter') h(e); });
+});
+window.addEventListener('resize', () => { const o = compute(S); draw(o); tornado(o); });
+if (typeof renderMathInElement === 'function') renderMathInElement($('eqn'), { delimiters: [{ left: '$$', right: '$$', display: true }], throwOnError: false });
+// ---- Workbench sizing: side panes take the plot's height and scroll inside it ----
+function benchMode() { return window.innerWidth >= 880; }
+function syncBench() {
+  var st = document.querySelector('.bench > .stage'), c = document.querySelector('.bench > .controls'), o = document.querySelector('.bench > .outputs');
+  var h = st.offsetHeight;
+  c.style.maxHeight = window.innerWidth >= 880 ? h + 'px' : '';
+  o.style.maxHeight = window.innerWidth >= 1180 ? h + 'px' : '';
+  [c, o].forEach(function (p) { p.classList.toggle('scrolls', p.scrollHeight > p.clientHeight + 4 && p.scrollTop + p.clientHeight < p.scrollHeight - 4); });
+}
+document.querySelectorAll('.bench > .controls, .bench > .outputs').forEach(function (p) { p.addEventListener('scroll', syncBench); });
+update();
+syncBench();
+window.addEventListener('resize', syncBench);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncBench);
+</script>
+</body>
+</html>

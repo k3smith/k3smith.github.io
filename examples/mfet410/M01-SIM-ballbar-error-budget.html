@@ -1,165 +1,359 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Module 1 Simulator: Ballbar and Error Budget | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <style>
-  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; --ok:#2e7d4f; --bad:#b3261e; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
-  .wrap { max-width:960px; margin:0 auto; padding:14px; }
-  h1 { color:var(--navy); font-size:1.25rem; margin:0 0 4px; }
-  .sub { color:var(--muted); font-size:.88rem; margin:0 0 12px; }
-  .tabs { display:flex; gap:6px; border-bottom:2px solid var(--navy); margin-bottom:12px; flex-wrap:wrap; }
-  .tab { background:#eef3f9; color:var(--navy); border:1px solid #cfe0f2; border-bottom:none; border-radius:6px 6px 0 0; padding:8px 14px; cursor:pointer; font-size:.92rem; }
-  .tab.active { background:var(--navy); color:#fff; }
-  .panel { display:none; } .panel.active { display:block; }
-  .grid { display:grid; grid-template-columns: 300px 1fr; gap:14px; }
-  @media (max-width:760px){ .grid { grid-template-columns:1fr; } }
-  .box { border:1px solid #cfe0f2; border-radius:8px; padding:10px 12px; background:#fbfcfe; }
-  .box h3 { margin:0 0 8px; font-size:.95rem; color:var(--navy); }
-  .ctl { margin:6px 0 10px; font-size:.84rem; }
-  .ctl label { display:flex; justify-content:space-between; gap:6px; }
-  .ctl .val { font-weight:bold; color:var(--navy); white-space:nowrap; }
-  input[type=range] { width:100%; }
-  .row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:6px 0; }
-  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:7px 12px; cursor:pointer; font-size:.84rem; }
-  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
-  button.sel { background:var(--accent); }
-  select, input[type=number], input[type=text] { font-size:.85rem; padding:4px 6px; border:1px solid #9cb8d6; border-radius:4px; }
-  .readout { display:grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap:8px; margin-top:8px; }
-  .stat { background:#fff; border:1px solid #dbe6f2; border-radius:6px; padding:6px 8px; }
-  .stat .k { font-size:.74rem; color:var(--muted); }
-  .stat .v { font-size:1.05rem; font-weight:bold; color:var(--navy); }
-  .plotbox { text-align:center; }
-  svg { max-width:100%; height:auto; }
-  .note { font-size:.82rem; color:var(--muted); }
-  .mystery { border:2px dashed var(--accent); background:#fdf4f0; border-radius:8px; padding:8px 10px; margin:8px 0; font-size:.86rem; }
-  table.bud { width:100%; border-collapse:collapse; font-size:.86rem; }
-  table.bud th, table.bud td { border:1px solid #cfe0f2; padding:5px 6px; }
-  table.bud th { background:var(--navy); color:#fff; text-align:left; }
-  table.bud td input[type=text] { width:100%; min-width:16rem; }
-  table.bud td input[type=number] { width:80px; }
-  .bar { height:14px; background:var(--navy); border-radius:2px; }
-  .bar.sys { background:var(--accent); }
-  .verdict { font-weight:bold; padding:8px 10px; border-radius:6px; margin-top:8px; }
-  .verdict.ok { background:#e7f4ec; color:var(--ok); border:1px solid #9fd0b2; }
-  .verdict.bad { background:#fbe9e7; color:var(--bad); border:1px solid #efb3ab; }
-  .legend span { display:inline-block; margin-right:12px; font-size:.82rem; }
-  .sw { display:inline-block; width:18px; height:3px; vertical-align:middle; margin-right:4px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #ecf1f6; padding: 16px; color: #222; min-height: 100vh;
+}
+.card {
+  max-width: 940px; margin: 0 auto; background: #fff; border-radius: 10px;
+  box-shadow: 0 3px 16px rgba(0,0,0,0.14); overflow: hidden;
+}
+.card-header {
+  background: linear-gradient(135deg, #1F3A5F 0%, #2c5f8a 100%);
+  color: white; padding: 18px 26px 14px;
+}
+.card-header h1 { font-size: 1.15em; font-weight: 600; margin-bottom: 4px; }
+.card-header p  { font-size: 0.8em; opacity: 0.9; line-height: 1.45; }
+
+.stage { background: #f7f9fc; border-bottom: 1px solid #dde4ec; padding-top: 8px; }
+.stage svg { display: block; width: 100%; }
+.verdict {
+  margin: 4px 14px 0; padding: 9px 14px; border-radius: 6px; font-size: 0.9em; line-height: 1.45;
+  border-left: 5px solid #2a7a3a; background: #eaf5ec; color: #1d4f27;
+}
+.verdict.warn { border-left-color: #b05a10; background: #fdf1e3; color: #6b3a0c; }
+.verdict.bad  { border-left-color: #b03030; background: #fbeaea; color: #7a1f1f; }
+.verdict b { font-weight: 700; }
+.legend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px;
+  padding: 9px 12px 11px; font-size: 0.76em; color: #5a6b80;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend svg { width: 30px; height: 10px; flex: none; }
+
+.scenario-note {
+  background: #fff8ec; border-left: 3px solid #D85A30;
+  padding: 9px 14px; font-size: 0.78em; color: #5a4a2a;
+  margin: 12px 22px 0; border-radius: 0 5px 5px 0; line-height: 1.55;
+}
+.bottom-panel { display: grid; grid-template-columns: 1fr 1fr; }
+.controls { padding: 18px 22px; border-right: 1px solid #e8ecf1; min-width: 0; }
+.outputs  { padding: 18px 22px; min-width: 0; }
+.panel-title {
+  font-size: 0.72em; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: #1F3A5F; margin-bottom: 13px;
+  padding-bottom: 6px; border-bottom: 2px solid #dde8f2;
+}
+.flabel { font-size: 0.82em; color: #555; margin: 12px 0 5px; display: block; }
+.seg { display: flex; gap: 6px; margin-bottom: 12px; }
+.seg button {
+  flex: 1; padding: 8px 4px; font: inherit; font-size: 0.8em; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #f4f7fb; color: #1F3A5F; cursor: pointer; line-height: 1.3;
+}
+.seg button[aria-pressed=true] { background: #1F3A5F; color: #fff; border-color: #1F3A5F; font-weight: 600; }
+.mat-row { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 12px; }
+.mat-row select {
+  width: 100%; font: inherit; font-size: 0.82em; padding: 6px; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #fff; color: #222;
+}
+.mat-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mat-nums label { font-size: 0.8em; color: #555; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.slider-row { margin-bottom: 10px; }
+.slider-row .lab {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 0.82em; color: #555; margin-bottom: 2px;
+}
+.slider-row .lab .u { color: #5a6b80; }
+input[type=number] {
+  width: 74px; font: inherit; font-size: 0.86em; font-weight: 700; color: #1F3A5F; text-align: right;
+  padding: 3px 5px; border: 1px solid #c0cad4; border-radius: 4px; background: #fff; flex: none;
+}
+input[type=range] { width: 100%; accent-color: #1F3A5F; cursor: pointer; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #D85A30; outline-offset: 1px; }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-row button {
+  flex: 1; min-width: 100px; padding: 7px 4px; font: inherit; font-size: 0.76em; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #f4f7fb; color: #1F3A5F; cursor: pointer;
+}
+.btn-row button:hover, .seg button:hover { background: #e2ecf6; }
+.seg button[aria-pressed=true]:hover { background: #1F3A5F; }
+.preset-note { font-size: 0.74em; color: #5a6b80; line-height: 1.5; margin-top: 8px; min-height: 3em; }
+.result-table { width: 100%; border-collapse: collapse; }
+.result-table tr { border-bottom: 1px solid #f0f3f7; }
+.result-table tr:last-child { border-bottom: none; }
+.result-table td { padding: 6px 3px; font-size: 0.82em; vertical-align: middle; }
+.result-table td:first-child { color: #555; }
+.result-table td:last-child { text-align: right; font-weight: 700; color: #1F3A5F; font-size: 0.88em; white-space: nowrap; }
+.result-table tr.ok td:last-child { color: #2a7a3a; }
+.result-table tr.warn td:last-child { color: #b05a10; }
+.result-table tr.bad td:last-child { color: #b03030; }
+.result-table tr.sub td { font-size: 0.76em; color: #5a6b80; padding-top: 2px; }
+.result-table tr.sub td:last-child { color: #5a6b80; font-weight: 600; }
+.live { margin-top: 12px; font-size: 0.84em; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 4px 0; }
+.live .katex { font-size: 1.05em; }
+.eqn { margin-top: 10px; padding: 6px; background: #f7f9fc; border-radius: 6px; overflow-x: auto; overflow-y: hidden; font-size: 0.8em; }
+.eqn .katex-display { margin: 0.45em 0; }
+.cascade-bar {
+  background: #E7EDF4; padding: 11px 22px; border-top: 1px solid #dde8f2;
+  font-size: 0.78em; color: #3d4c5e; line-height: 1.65;
+}
+.cascade-bar strong { color: #1F3A5F; }
+[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  body { padding: 8px; }
+  .card-header { padding: 14px 16px 12px; }
+  .bottom-panel { grid-template-columns: 1fr; }
+  .controls { border-right: none; border-bottom: 1px solid #e8ecf1; padding: 16px; }
+  .outputs { padding: 16px; }
+  .scenario-note { margin: 12px 12px 0; }
+  .cascade-bar { padding: 11px 16px; }
+  .verdict { margin: 4px 8px 0; }
+}
+
+.tabs { display: flex; gap: 6px; padding: 12px 22px 0; background: #f7f9fc; border-bottom: 2px solid #1F3A5F; flex-wrap: wrap; }
+.tab { background: #eef3f9; color: #1F3A5F; border: 1px solid #c0cad4; border-bottom: none; border-radius: 6px 6px 0 0; padding: 9px 16px; cursor: pointer; font: inherit; font-size: 0.88em; }
+.tab[aria-selected=true] { background: #1F3A5F; color: #fff; border-color: #1F3A5F; font-weight: 600; }
+.panel { display: none; } .panel.active { display: block; }
+.bb-grid { display: grid; grid-template-columns: 330px 1fr; }
+.bb-left { padding: 16px 20px; border-right: 1px solid #e8ecf1; min-width: 0; }
+.bb-right { padding: 14px 18px 16px; min-width: 0; background: #f7f9fc; }
+.bb-sticky { position: sticky; top: 8px; }
+.group { margin-bottom: 16px; }
+.mode-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.mode-row button, .pre-row button, .btn {
+  padding: 7px 11px; font: inherit; font-size: 0.8em; border: 1px solid #1F3A5F; border-radius: 5px;
+  background: #fff; color: #1F3A5F; cursor: pointer;
+}
+.mode-row button[aria-pressed=true] { background: #D85A30; border-color: #D85A30; color: #fff; font-weight: 600; }
+.btn.solid { background: #1F3A5F; color: #fff; }
+.mystery { border: 2px dashed #D85A30; background: #fdf4f0; border-radius: 8px; padding: 8px 10px; margin-top: 10px; font-size: 0.8em; line-height: 1.45; color: #5a3320; }
+.inline { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82em; color: #555; margin-bottom: 10px; }
+.inline select { font: inherit; font-size: 0.95em; padding: 4px 6px; border: 1px solid #c0cad4; border-radius: 5px; background: #fff; color: #222; }
+.checks { display: flex; gap: 18px; font-size: 0.84em; color: #222; }
+.checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.checks input, td.inc input { width: 16px; height: 16px; accent-color: #1F3A5F; }
+.slider-row .val { font-weight: 700; color: #1F3A5F; font-size: 0.95em; white-space: nowrap; }
+.slider-row.active .lab label { color: #a8401c; font-weight: 600; }
+#plot svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
+.stat { background: #fff; border: 1px solid #dbe6f2; border-radius: 6px; padding: 6px 9px; }
+.stat .k { font-size: 0.72em; color: #5a6b80; }
+.stat .v { font-size: 1.02em; font-weight: 700; color: #1F3A5F; }
+.seeing { margin-top: 10px; background: #fff; border: 1px solid #dbe6f2; border-left: 4px solid #D85A30; border-radius: 0 6px 6px 0; padding: 9px 12px; font-size: 0.82em; line-height: 1.5; color: #333; }
+.seeing .ttl { font-size: 0.86em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #1F3A5F; margin-bottom: 3px; }
+.seeing .eq { overflow-x: auto; overflow-y: hidden; padding: 6px 0 2px; }
+.seeing .sym { font-size: 0.92em; color: #5a6b80; }
+.offscale { margin-top: 8px; font-size: 0.8em; font-weight: 600; color: #b03030; }
+.note { font-size: 0.76em; color: #5a6b80; line-height: 1.5; margin-top: 10px; }
+.eb { padding: 16px 22px; }
+.eb-top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 0.84em; color: #555; margin-bottom: 10px; }
+.eb-top input[type=text] { font: inherit; padding: 4px 6px; border: 1px solid #c0cad4; border-radius: 4px; width: 300px; max-width: 100%; }
+.eb-top label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pre-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 1em; margin-bottom: 14px; }
+.pre-row .lbl { font-size: 0.8em; color: #5a6b80; }
+table.bud { width: 100%; border-collapse: collapse; font-size: 0.84em; }
+table.bud th { background: #1F3A5F; color: #fff; text-align: left; padding: 6px 8px; font-weight: 600; }
+table.bud td { border-bottom: 1px solid #e3e9f0; padding: 5px 8px; vertical-align: middle; }
+table.bud td input[type=text] { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid #c0cad4; border-radius: 4px; }
+table.bud td input[type=number] { width: 78px; }
+table.bud td select { font: inherit; padding: 4px; border: 1px solid #c0cad4; border-radius: 4px; background: #fff; }
+.bar { height: 13px; background: #1F3A5F; border-radius: 2px; min-width: 1px; }
+.bar.sys { background: #D85A30; }
+.pct { font-size: 0.86em; color: #5a6b80; }
+.del { border: 1px solid #c0cad4; background: #fff; color: #7a1f1f; border-radius: 4px; cursor: pointer; padding: 3px 8px; font: inherit; }
+.verdict { margin: 12px 0 0; font-weight: 600; }
+@media (max-width: 760px) {
+  .tabs { padding: 10px 12px 0; }
+  .eb { padding: 16px; }
+}
+@media (max-width: 640px) {
+  table.bud thead { position: absolute; left: -9999px; }
+  table.bud, table.bud tbody, table.bud tr, table.bud td { display: block; width: 100%; }
+  table.bud tr { border: 1px solid #dbe6f2; border-radius: 6px; padding: 8px; margin-bottom: 8px; display: grid; grid-template-columns: auto 1fr auto; gap: 6px 8px; align-items: center; }
+  table.bud td { border: none; padding: 0; width: auto; }
+  table.bud td.nmc { grid-column: 2 / 4; }
+  table.bud td.shr { grid-column: 1 / 4; }
+  table.bud td.inc { grid-row: 1; }
+}
+
+/* ---- Landscape workbench ---- */
+.card { max-width: 1400px; }
+.card-header { padding: 12px 22px 10px; }
+.tabs { padding-top: 8px; }
+.scenario-note { margin: 12px 22px; }
+.bb-grid { grid-template-columns: 410px minmax(0, 1fr) 300px; align-items: start; border-bottom: 1px solid #dde4ec; }
+.bb-left { padding: 12px 16px; overflow-y: auto; scrollbar-gutter: stable; }
+.bb-left .group { margin-bottom: 12px; } .bb-left .slider-row { margin-bottom: 6px; } .bb-left .panel-title { margin-bottom: 8px; }
+.bb-mid { padding: 10px 14px 12px; min-width: 0; background: #f7f9fc; }
+.bb-info { padding: 12px 16px; min-width: 0; border-left: 1px solid #e8ecf1; }
+.bb-info .seeing { margin-top: 0; }
+#plot svg { max-width: min(400px, calc(100vh - 260px)); min-width: 260px; }
+.bb-mid .stats { grid-template-columns: repeat(3, 1fr); }
+.bb-mid .stat .k { font-size: 0.68em; } 
+.scroll-hint { display: none; position: sticky; bottom: -12px; margin: 0 -16px -12px; padding: 14px 0 4px; text-align: center; font-size: 0.7em; color: #5a6b80; background: linear-gradient(rgba(255,255,255,0), #fff 55%); pointer-events: none; }
+.scrolls > .scroll-hint { display: block; }
+.sgrid .slider-row[data-k=kv] { grid-column: 1 / -1; }
+@media (min-width: 880px) { .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: end; } }
+@media (max-width: 1179px) {
+  .bb-grid { grid-template-columns: 410px minmax(0, 1fr); }
+  .bb-info { grid-column: 1 / -1; border-left: none; border-top: 1px solid #e8ecf1; }
+}
+@media (max-width: 879px) {
+  .bb-grid { grid-template-columns: 1fr; }
+  .bb-mid { order: -1; border-bottom: 1px solid #e8ecf1; }
+  .bb-left { max-height: none !important; border-right: none; padding: 16px; }
+  .bb-left > .scroll-hint { display: none !important; }
+  .bb-mid .stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  .scenario-note { margin: 12px; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Module 1 Simulator: Ballbar Diagnosis and Error Budget</h1>
-  <p class="sub">MFET 410 · Machine: VMC-R1 course reference machine · Use with the Module 1 Simulator Activity page.</p>
-  <div class="tabs" role="tablist">
-    <button class="tab active" data-tab="bb" role="tab" type="button">A. Ballbar test</button>
-    <button class="tab" data-tab="eb" role="tab" type="button">B. Error budget</button>
+<div class="card">
+  <div class="card-header">
+    <h1>Module 1 Simulator: Ballbar Diagnosis and Error Budget</h1>
+    <p>MFET 410 · Module 1 &nbsp;|&nbsp; Machine: VMC-R1 course reference machine. Each machine fault leaves a shape on the ballbar plot, and an error budget turns the faults into a yes or no on a tolerance.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Simulator sections">
+    <button class="tab" id="tab-bb" data-tab="bb" role="tab" type="button" aria-selected="true" aria-controls="bb">A. Ballbar test</button>
+    <button class="tab" id="tab-eb" data-tab="eb" role="tab" type="button" aria-selected="false" aria-controls="eb" tabindex="-1">B. Error budget</button>
   </div>
 
   <!-- ===================== BALLBAR ===================== -->
-  <div class="panel active" id="bb">
-    <div class="grid">
-      <div>
-        <div class="box">
-          <h3>Mode</h3>
-          <div class="row">
-            <button type="button" id="m-free" class="sel">Explore</button>
-            <button type="button" class="ghost mbtn" data-m="A">Mystery A</button>
-            <button type="button" class="ghost mbtn" data-m="B">Mystery B</button>
-            <button type="button" class="ghost mbtn" data-m="C">Mystery C</button>
+  <div class="panel active" id="bb" role="tabpanel" aria-labelledby="tab-bb">
+    <div class="bb-grid">
+      <div class="bb-left">
+        <div class="group">
+          <div class="panel-title">Mode</div>
+          <div class="mode-row" role="group" aria-label="Mode">
+            <button type="button" id="m-free" aria-pressed="true">Explore</button>
+            <button type="button" class="mbtn" data-m="A" aria-pressed="false">Mystery A</button>
+            <button type="button" class="mbtn" data-m="B" aria-pressed="false">Mystery B</button>
+            <button type="button" class="mbtn" data-m="C" aria-pressed="false">Mystery C</button>
           </div>
-          <div class="mystery" id="mys-msg" style="display:none"></div>
+          <div class="mystery" id="mys-msg" hidden aria-live="polite"></div>
         </div>
-        <div class="box" style="margin-top:10px">
-          <h3>Test settings</h3>
-          <div class="ctl"><label>Radius R <span class="val" id="v-R"></span></label><select id="R"><option>50</option><option selected>100</option><option>150</option></select> mm</div>
-          <div class="ctl"><label>Feed F <span class="val" id="v-F"></span></label><input type="range" id="F" min="250" max="5000" step="250" value="1000"></div>
-          <div class="ctl"><label>Plot scale <span class="val" id="v-sc"></span></label><select id="sc"><option value="2">2 µm/div</option><option value="5" selected>5 µm/div</option><option value="10">10 µm/div</option><option value="20">20 µm/div</option></select></div>
-          <div class="row"><label><input type="checkbox" id="showccw" checked> CCW</label><label><input type="checkbox" id="showcw" checked> CW</label></div>
+        <div class="group">
+          <div class="panel-title">Test settings</div>
+          <div class="sgrid">
+            <div class="inline"><label for="R">Radius R</label><span><select id="R"><option>50</option><option selected>100</option><option>150</option></select> mm</span></div>
+            <div class="inline"><label for="sc">Plot scale</label><select id="sc"><option value="2">2 µm/div</option><option value="5" selected>5 µm/div</option><option value="10">10 µm/div</option><option value="20">20 µm/div</option></select></div>
+            <div class="slider-row"><div class="lab"><label for="F">Feed F</label><span class="val" id="v-F"></span></div><input type="range" id="F" min="250" max="5000" step="250" value="1000"></div>
+            <div class="checks" style="align-self:center"><label><input type="checkbox" id="showccw" checked> CCW</label><label><input type="checkbox" id="showcw" checked> CW</label></div>
+          </div>
         </div>
-        <div class="box" style="margin-top:10px">
-          <h3 id="err-h">Machine errors</h3>
-          <div class="ctl"><label>Squareness S <span class="val" id="v-S"></span></label><input type="range" id="S" min="-200" max="200" step="5" value="0"></div>
-          <div class="ctl"><label>Scale mismatch, X <span class="val" id="v-ex"></span></label><input type="range" id="ex" min="-60" max="60" step="2" value="0"></div>
-          <div class="ctl"><label>Scale mismatch, Y <span class="val" id="v-ey"></span></label><input type="range" id="ey" min="-60" max="60" step="2" value="0"></div>
-          <div class="ctl"><label>Backlash, X <span class="val" id="v-bx"></span></label><input type="range" id="bx" min="0" max="12" step="0.5" value="0"></div>
-          <div class="ctl"><label>Backlash, Y <span class="val" id="v-by"></span></label><input type="range" id="by" min="0" max="12" step="0.5" value="0"></div>
-          <div class="ctl"><label>Servo mismatch Δt (X lags Y) <span class="val" id="v-dt"></span></label><input type="range" id="dt" min="-2" max="2" step="0.05" value="0"></div>
-          <div class="ctl"><label>Reversal spike, X <span class="val" id="v-px"></span></label><input type="range" id="px" min="0" max="10" step="0.5" value="0"></div>
-          <div class="ctl"><label>Reversal spike, Y <span class="val" id="v-py"></span></label><input type="range" id="py" min="0" max="10" step="0.5" value="0"></div>
-          <div class="ctl"><label>Position loop gain Kv (both axes) <span class="val" id="v-kv"></span></label><input type="range" id="kv" min="10" max="100" step="5" value="100"></div>
-          <div class="row"><button type="button" class="ghost" id="reset">Reset errors to zero</button></div>
+        <div class="group">
+          <div class="panel-title" id="err-h">Machine errors</div>
+          <div class="sgrid">
+          <div class="slider-row" data-k="S"><div class="lab"><label for="S">Squareness S</label><span class="val" id="v-S"></span></div><input type="range" id="S" min="-200" max="200" step="5" value="0"></div>
+          <div class="slider-row" data-k="ex"><div class="lab"><label for="ex">Scale mismatch, X</label><span class="val" id="v-ex"></span></div><input type="range" id="ex" min="-60" max="60" step="2" value="0"></div>
+          <div class="slider-row" data-k="ey"><div class="lab"><label for="ey">Scale mismatch, Y</label><span class="val" id="v-ey"></span></div><input type="range" id="ey" min="-60" max="60" step="2" value="0"></div>
+          <div class="slider-row" data-k="bx"><div class="lab"><label for="bx">Backlash, X</label><span class="val" id="v-bx"></span></div><input type="range" id="bx" min="0" max="12" step="0.5" value="0"></div>
+          <div class="slider-row" data-k="by"><div class="lab"><label for="by">Backlash, Y</label><span class="val" id="v-by"></span></div><input type="range" id="by" min="0" max="12" step="0.5" value="0"></div>
+          <div class="slider-row" data-k="dt"><div class="lab"><label for="dt">Servo mismatch &Delta;t (X lags Y)</label><span class="val" id="v-dt"></span></div><input type="range" id="dt" min="-2" max="2" step="0.05" value="0"></div>
+          <div class="slider-row" data-k="px"><div class="lab"><label for="px">Reversal spike, X</label><span class="val" id="v-px"></span></div><input type="range" id="px" min="0" max="10" step="0.5" value="0"></div>
+          <div class="slider-row" data-k="py"><div class="lab"><label for="py">Reversal spike, Y</label><span class="val" id="v-py"></span></div><input type="range" id="py" min="0" max="10" step="0.5" value="0"></div>
+          <div class="slider-row" data-k="kv"><div class="lab"><label for="kv">Position loop gain K<sub>v</sub> (both axes)</label><span class="val" id="v-kv"></span></div><input type="range" id="kv" min="10" max="100" step="5" value="100"></div>
+          </div>
+          <button type="button" class="btn" id="reset">Reset errors to zero</button>
         </div>
+        <div class="scroll-hint" aria-hidden="true">scroll for more</div>
       </div>
-      <div>
-        <div class="box plotbox">
-          <div class="legend" id="legend"></div>
-          <div id="plot"></div>
-          <div class="readout" id="readout"></div>
-          <p class="note" id="plotnote">Radial deviation from the nominal circle, magnified. Dashed rings are one division apart. X reverses at 0° and 180°; Y reverses at 90° and 270°. With every slider at zero, G is still about 0.8 µm because the trace includes a little measurement noise. A mystery match leaves a small RMS for the same reason.</p>
-        </div>
+      <div class="bb-mid">
+        <div class="legend" id="legend" style="padding:0 0 4px"></div>
+        <div id="plot"></div>
+        <div class="offscale" id="offscale" hidden aria-live="polite">Part of the trace is off the plot. Choose a larger plot scale to see all of it.</div>
+        <div class="stats" id="readout" aria-live="polite"></div>
       </div>
+      <div class="bb-info">
+        <div class="seeing" id="seeing">
+          <div class="ttl" id="see-ttl">What you are seeing</div>
+          <div id="see-txt"></div>
+          <div class="eq" id="see-eq"></div>
+          <div class="sym" id="see-sym"></div>
+        </div>
+        <p class="note" id="plotnote">Radial deviation from the nominal circle, magnified. Dashed rings are one division apart. X reverses at 0° and 180°; Y reverses at 90° and 270°. With every slider at zero, G is still about 0.8 µm because the trace includes a little measurement noise. A mystery match leaves a small RMS for the same reason.</p>
+      </div>
+    </div>
+    <div class="scenario-note">
+      <strong>Key idea:</strong> A <em>ballbar</em> measures how far the spindle strays from a programmed circle around a ball on the table. The plot shows that <em>radial deviation</em>, magnified, for a counterclockwise (CCW) and a clockwise (CW) pass. The largest minus the smallest deviation is the <em>circular deviation G</em> (ISO 230-4). Geometric errors look the same in both directions; servo errors flip or grow with feed.
     </div>
   </div>
 
   <!-- ===================== ERROR BUDGET ===================== -->
-  <div class="panel" id="eb">
-    <div class="box">
-      <h3>Feature and tolerance</h3>
-      <div class="row">
-        <label>Feature: <input type="text" id="feat" value="Bore center distance, 240 mm along X" style="width:300px"></label>
-        <label>Tolerance ± <input type="number" id="tol" value="10" step="0.5" min="0.5"> µm</label>
-      </div>
-      <div class="row">
-        <span class="note">Load a preset:</span>
-        <button type="button" class="ghost pre" data-p="p1">WE 1.4-A, pass 1 (as run)</button>
-        <button type="button" class="ghost pre" data-p="p2">WE 1.4-A, pass 2 (corrected)</button>
-        <button type="button" class="ghost pre" data-p="p3">Pass 2 + linear scales</button>
-        <button type="button" class="ghost pre" data-p="blank">Blank</button>
-      </div>
+  <div class="panel" id="eb" role="tabpanel" aria-labelledby="tab-eb" hidden>
+    <div class="scenario-note" style="margin-bottom:4px">
+      <strong>Key idea:</strong> An <em>error budget</em> lists every error source that lands on one feature. <em>Systematic</em> errors keep their sign and repeat, so they add directly. <em>Random</em> errors vary independently, so they combine as a <em>root sum square</em> (RSS). The predicted total is compared with the tolerance.
     </div>
-    <div class="box" style="margin-top:10px; overflow-x:auto">
-      <h3>Contributors (state every value as ± at about 2σ, in µm)</h3>
+    <div class="eb">
+      <div class="panel-title">Feature and tolerance</div>
+      <div class="eb-top">
+        <label for="feat">Feature: <input type="text" id="feat" value="Bore center distance, 240 mm along X"></label>
+        <label for="tol">Tolerance ± <input type="number" id="tol" value="10" step="0.5" min="0.5"> µm</label>
+      </div>
+      <div class="pre-row">
+        <span class="lbl">Load a preset:</span>
+        <button type="button" class="pre" data-p="p1">WE 1.4-A, pass 1 (as run)</button>
+        <button type="button" class="pre" data-p="p2">WE 1.4-A, pass 2 (corrected)</button>
+        <button type="button" class="pre" data-p="p3">Pass 2 + linear scales</button>
+        <button type="button" class="pre" data-p="blank">Blank</button>
+      </div>
+      <div class="panel-title" style="text-transform:none;letter-spacing:0.02em;font-size:0.8em">Contributors (state every value as ± at about 2&sigma;, in µm)</div>
       <table class="bud" id="budtbl">
-        <thead><tr><th>Include</th><th>Contributor</th><th>± µm</th><th>Type</th><th style="width:28%">Share of total</th><th></th></tr></thead>
+        <thead><tr><th>Include</th><th>Contributor</th><th>± µm</th><th>Type</th><th style="width:28%">Share of total</th><th><span style="position:absolute;left:-9999px">Remove</span></th></tr></thead>
         <tbody></tbody>
       </table>
-      <div class="row"><button type="button" id="addrow">Add contributor</button></div>
+      <div style="margin-top:10px"><button type="button" class="btn solid" id="addrow">Add contributor</button></div>
+      <div class="panel-title" style="margin-top:18px">Result</div>
+      <div class="stats" id="budout" aria-live="polite"></div>
+      <div id="verdict" class="verdict" aria-live="polite"></div>
+      <div class="eqn" id="eb-eqn"></div>
+      <p class="note">Worst case is the sum of all lines. Bar shares: systematic lines by value, random lines by their share of the RSS (variance fraction × RSS). The C<sub>p</sub> line is a Module 8 preview and assumes the total is a 2&sigma; bound on a centered process.</p>
     </div>
-    <div class="box" style="margin-top:10px">
-      <h3>Result</h3>
-      <div class="readout" id="budout"></div>
-      <div id="verdict"></div>
-      <p class="note">Total = Σ systematic + √(Σ random²). Worst case = Σ of all lines. Bar shares: systematic lines by value, random lines by their share of the RSS (variance fraction × RSS). The C<sub>p</sub> line is a Module 8 preview and assumes the total is a 2σ bound on a centered process.</p>
-    </div>
+  </div>
+
+  <div class="cascade-bar">
+    <strong>In practice:</strong> A ballbar test takes about ten minutes and finds two-axis problems that a single-axis test cannot see. Run it at two feeds to separate geometric errors from servo errors. It covers one plane and one small circle with no cutting load, so it does not replace ISO 230-2 over the full stroke. The error budget is where those test results, the thermal terms, and the tool terms meet the drawing tolerance. You will write one for your capstone feature in Assignment 1.
   </div>
 </div>
 
 <script>
-(function(){
-  // ---------- tabs ----------
-  document.querySelectorAll('.tab').forEach(function(t){
-    t.addEventListener('click',function(){
-      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
-      document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active');});
-      t.classList.add('active'); document.getElementById(t.getAttribute('data-tab')).classList.add('active');
-    });
+// ---------- tabs ----------
+var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+function showTab(t, focus) {
+  tabs.forEach(function (x) {
+    var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+    var p = document.getElementById(x.getAttribute('data-tab')); p.classList.toggle('active', on); p.hidden = !on;
   });
+  if (focus) t.focus();
+}
+tabs.forEach(function (t, i) {
+  t.addEventListener('click', function () { showTab(t); });
+  t.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true); }
+  });
+});
 
-  // ---------- ballbar model ----------
-  var ids=['S','ex','ey','bx','by','dt','px','py','kv'];
-  var units={S:' µm/m',ex:' µm/m',ey:' µm/m',bx:' µm',by:' µm',dt:' ms',px:' µm',py:' µm',kv:' 1/s'};
-  var el=function(i){return document.getElementById(i);};
+// ---------- ballbar model: DO NOT CHANGE. Problem Set 1 is graded on it. ----------
+var ids=['S','ex','ey','bx','by','dt','px','py','kv'];
+var units={S:' µm/m',ex:' µm/m',ey:' µm/m',bx:' µm',by:' µm',dt:' ms',px:' µm',py:' µm',kv:' 1/s'};
+var el=function(i){return document.getElementById(i);};
   var MYS={
     A:{F:2000,R:100,p:{S:0,ex:0,ey:0,bx:1.0,by:1.0,dt:0.6,px:0,py:0,kv:100},msg:'Mystery A was recorded at R = 100 mm, F = 2000 mm/min. The grey trace is the machine. Adjust the error sliders until your model (colored) matches it, then record your values.'},
     B:{F:1000,R:100,p:{S:0,ex:0,ey:40,bx:0,by:5,dt:0,px:0,py:0,kv:100},msg:'Mystery B was recorded at R = 100 mm, F = 1000 mm/min. Match the grey trace with your model, then record your values.'},
     C:{F:1000,R:150,p:{S:-80,ex:0,ey:0,bx:0,by:0,dt:0,px:5,py:0,kv:100},msg:'Mystery C was recorded at R = 150 mm, F = 1000 mm/min. Match the grey trace with your model, then record your values.'}
   };
-  var mode='free';
-  function P(){ var o={}; ids.forEach(function(i){o[i]=parseFloat(el(i).value);}); return o; }
+var mode='free';
+function P(){ var o={}; ids.forEach(function(i){o[i]=parseFloat(el(i).value);}); return o; }
   function hash(n){ var x=Math.sin(n*12.9898+78.233)*43758.5453; return x-Math.floor(x); }
   // At the exact reversal sample the axis velocity is zero. Take the sign just after the reversal so the step is the full backlash, not a one-sample hole.
   function velSign(component, th, dir, axis){
@@ -193,114 +387,171 @@
     return out;
   }
   function G(tr){ var mn=1e9,mx=-1e9; tr.forEach(function(q){mn=Math.min(mn,q[1]);mx=Math.max(mx,q[1]);}); return mx-mn; }
-  function draw(){
-    var p=P(), R=parseFloat(el('R').value), F=parseFloat(el('F').value), sc=parseFloat(el('sc').value);
-    ids.forEach(function(i){ el('v-'+i).textContent=(i==='kv'&&p.kv>=100?'∞ (feedforward on)':p[i]+units[i]); });
-    el('v-R').textContent=R+' mm'; el('v-F').textContent=F+' mm/min'; el('v-sc').textContent='';
-    var size=520, c=260, base=132, div=26, pxPerUm=div/sc; // one division = 26 px, with room for labels
-    var svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" role="img" aria-label="Ballbar polar plot">'];
-    for(var r=-3;r<=3;r++){
-      var rr=base+r*div;
-      svg.push('<circle cx="'+c+'" cy="'+c+'" r="'+rr+'" fill="none" stroke="'+(r===0?'#1F3A5F':'#cfd8e3')+'" stroke-width="'+(r===0?1.2:0.8)+'"'+(r===0?'':' stroke-dasharray="3 3"')+'/>');
-    }
-    var outer=base+3*div, inner=base-3*div;
-    svg.push('<text x="'+(c+8)+'" y="'+(c-outer-2)+'" font-size="11" fill="#5a6b80">+'+(3*sc)+' µm</text>');
-    svg.push('<text x="'+(c+8)+'" y="'+(c-inner-2)+'" font-size="11" fill="#5a6b80">−'+(3*sc)+' µm</text>');
-    var labelR=outer+22;
-    for(var a=0;a<360;a+=45){
-      var rad=a*Math.PI/180, x2=c+(outer+6)*Math.cos(rad), y2=c-(outer+6)*Math.sin(rad);
-      svg.push('<line x1="'+c+'" y1="'+c+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#e3e9f0"/>');
-      var lx=c+labelR*Math.cos(rad), ly=c-labelR*Math.sin(rad)+4;
-      svg.push('<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="12" text-anchor="middle" fill="#1F3A5F">'+a+'°</text>');
-    }
-    function poly(tr,col,dash,wid){
-      var pts=tr.map(function(q){ var rr=base+Math.max(-4*div,Math.min(4*div,q[1]*pxPerUm)); return (c+rr*Math.cos(q[0])).toFixed(1)+','+(c-rr*Math.sin(q[0])).toFixed(1); }).join(' ');
-      return '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+wid+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
-    }
-    var out=[], leg=[];
-    if(mode!=='free'){
-      var m=MYS[mode];
-      var mccw=traceDev(m.p,m.R,m.F,1,3), mcw=traceDev(m.p,m.R,m.F,-1,5);
-      if(el('showccw').checked) svg.push(poly(mccw,'#9aa5b1','',3.2));
-      if(el('showcw').checked) svg.push(poly(mcw,'#c3cad2','',3.2));
-      leg.push('<span><span class="sw" style="background:#9aa5b1"></span>Machine CCW</span><span><span class="sw" style="background:#c3cad2"></span>Machine CW</span>');
-      var accw=traceDev(p,R,F,1,0), acw=traceDev(p,R,F,-1,0);
-      var rms=0,n=0; for(var k=0;k<accw.length;k++){ rms+=Math.pow(accw[k][1]-mccw[k][1],2)+Math.pow(acw[k][1]-mcw[k][1],2); n+=2; }
-      rms=Math.sqrt(rms/n);
-      out.push(['Machine G (CCW)',G(mccw).toFixed(1)+' µm'],['Machine G (CW)',G(mcw).toFixed(1)+' µm'],['Model vs machine, RMS',rms.toFixed(2)+' µm']);
-      if(el('showccw').checked) svg.push(poly(accw,'#1F3A5F','',1.4));
-      if(el('showcw').checked) svg.push(poly(acw,'#D85A30','4 2',1.4));
-      leg.push('<span><span class="sw" style="background:#1F3A5F"></span>Your model CCW</span><span><span class="sw" style="background:#D85A30"></span>Your model CW</span>');
-    } else {
-      var tccw=traceDev(p,R,F,1,3), tcw=traceDev(p,R,F,-1,5);
-      if(el('showccw').checked) svg.push(poly(tccw,'#1F3A5F','',1.6));
-      if(el('showcw').checked) svg.push(poly(tcw,'#D85A30','4 2',1.6));
-      leg.push('<span><span class="sw" style="background:#1F3A5F"></span>CCW</span><span><span class="sw" style="background:#D85A30"></span>CW</span>');
-      out.push(['Circular deviation G (CCW)',G(tccw).toFixed(1)+' µm'],['Circular deviation G (CW)',G(tcw).toFixed(1)+' µm'],['Bidirectional G',G(tccw.concat(tcw)).toFixed(1)+' µm']);
-    }
-    svg.push('</svg>');
-    el('plot').innerHTML=svg.join('');
-    el('legend').innerHTML=leg.join('');
-    el('readout').innerHTML=out.map(function(o){return '<div class="stat"><div class="k">'+o[0]+'</div><div class="v">'+o[1]+'</div></div>';}).join('');
-  }
-  ids.concat(['R','F','sc','showccw','showcw']).forEach(function(i){ el(i).addEventListener('input',draw); el(i).addEventListener('change',draw); });
-  el('reset').addEventListener('click',function(){ ids.forEach(function(i){ el(i).value=(i==='kv'?100:0); }); draw(); });
-  function setMode(m){
-    mode=m;
-    el('m-free').className=(m==='free'?'sel':'ghost');
-    document.querySelectorAll('.mbtn').forEach(function(b){ b.className='mbtn '+(b.getAttribute('data-m')===m?'sel':'ghost'); });
-    if(m==='free'){ el('mys-msg').style.display='none'; el('R').disabled=false; el('F').disabled=false; el('err-h').textContent='Machine errors'; }
-    else { var M=MYS[m]; el('mys-msg').style.display='block'; el('mys-msg').textContent=M.msg; el('R').value=M.R; el('F').value=M.F; el('R').disabled=true; el('F').disabled=true; ids.forEach(function(i){ el(i).value=(i==='kv'?100:0); }); el('err-h').textContent='Your model of the machine'; }
-    draw();
-  }
-  el('m-free').addEventListener('click',function(){ setMode('free'); });
-  document.querySelectorAll('.mbtn').forEach(function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-m')); }); });
-  draw();
+// ---------- end of protected model ----------
 
-  // ---------- error budget ----------
+// ---------- signature explanations ----------
+var active = null;
+var f1 = function (v) { return (Math.round(v * 10) / 10).toFixed(1); };
+var SIG = {
+  S: { eq: '\\Delta r=\\frac{R\\,S}{2}\\,\\sin 2\\theta', sym: 'R is the test radius, S the squareness error, and θ the angle around the circle. With R in metres and S in µm/m the result is in µm.',
+    say: function (p, R, F) { return p.S === 0 ? 'Squareness is zero, so there is no diagonal ellipse from this source.' :
+      'Squareness error: an ellipse on the diagonals with its long axis at ' + (p.S > 0 ? '45°' : '135°') + ', the same in CCW and CW. Peak deviation RS/2 = ' + f1(Math.abs(R * p.S / 2000)) + ' µm. It does not change with feed.'; } },
+  sc: { eq: '\\Delta r=R\\left(e_x\\cos^{2}\\theta+e_y\\sin^{2}\\theta\\right)', sym: 'e_x and e_y are the scale errors of the two axes in µm/m, with R in metres.',
+    say: function (p, R) { return (p.ex === 0 && p.ey === 0) ? 'Both scale errors are zero, so there is no ellipse along the axes.' :
+      'Scale mismatch: an ellipse along 0° and 90°, the same in CCW and CW. The radius changes by ' + f1(R * p.ex / 1000) + ' µm along X and ' + f1(R * p.ey / 1000) + ' µm along Y. It does not change with feed.'; } },
+  bl: { eq: '\\Delta r=\\frac{b_x}{2}\\,\\mathrm{sgn}(v_x)\\cos\\theta+\\frac{b_y}{2}\\,\\mathrm{sgn}(v_y)\\sin\\theta', sym: 'b_x and b_y are the backlash of each axis; sgn(v) is the sign of that axis velocity, which changes at a reversal.',
+    say: function (p) { return (p.bx === 0 && p.by === 0) ? 'Backlash is zero on both axes, so the trace has no steps.' :
+      'Backlash: the trace steps where an axis reverses, X at 0° and 180°, Y at 90° and 270°. Each step equals the backlash (X ' + p.bx + ' µm, Y ' + p.by + ' µm). CCW and CW step in opposite directions.'; } },
+  dt: { eq: '\\Delta r=\\pm\\frac{R\\,\\varphi}{2}\\,\\sin 2\\theta,\\qquad \\varphi=\\frac{v}{R}\\,\\Delta t', sym: 'v is the feed in mm/s, Δt the time by which X lags Y, and φ the resulting phase lag in radians. Plus for CCW, minus for CW.',
+    say: function (p, R, F) { return p.dt === 0 ? 'Servo mismatch is zero: neither axis lags the other.' :
+      'Servo mismatch: an ellipse on the diagonals whose long axis flips between CCW and CW. Peak deviation vΔt/2 = ' + f1(Math.abs(F / 60 * p.dt / 2)) + ' µm at this feed. It grows in proportion to feed.'; } },
+  sp: { eq: '\\Delta r=p_x\\,e^{-\\Delta\\theta/0.05}\\,|\\cos\\theta|+p_y\\,e^{-\\Delta\\theta/0.05}\\,|\\sin\\theta|', sym: 'p_x and p_y are the spike heights; Δθ is the angle travelled since that axis last reversed, in radians.',
+    say: function (p) { return (p.px === 0 && p.py === 0) ? 'Reversal spikes are zero on both axes.' :
+      'Reversal spike: a short spike just after an axis reverses (X at 0° and 180°, Y at 90° and 270°), in the direction of travel, so the CCW and CW spikes sit on opposite sides of the reversal point. Heights: X ' + p.px + ' µm, Y ' + p.py + ' µm. It dies away within a few degrees.'; } },
+  kv: { eq: '\\Delta r=-\\frac{v^{2}}{2\\,R\\,K_v^{2}}', sym: 'v is the feed in mm/s, R the radius in mm, and K_v the position loop gain in 1/s. The slider at maximum means feedforward is on.',
+    say: function (p, R, F) { var v = F / 60; return p.kv >= 100 ? 'Feedforward on: the servo lag is cancelled and the radius is not reduced.' :
+      'Radius reduction from servo lag (feedforward off): the whole trace sits inside the nominal circle by v²/(2RKv²) = ' + f1(v * v / (2 * R * p.kv * p.kv) * 1000) + ' µm. The shape stays round, and the loss grows with the square of the feed.'; } }
+};
+var SIGOF = { S: 'S', ex: 'sc', ey: 'sc', bx: 'bl', by: 'bl', dt: 'dt', px: 'sp', py: 'sp', kv: 'kv' };
+function seeing(p, R, F) {
+  var s = active ? SIG[SIGOF[active]] : null;
+  document.querySelectorAll('.slider-row[data-k]').forEach(function (r) { r.classList.toggle('active', !!active && SIGOF[r.getAttribute('data-k')] === SIGOF[active]); });
+  el('see-ttl').textContent = mode === 'free' ? 'What you are seeing' : 'Equation for the slider you are moving';
+  if (!s) {
+    el('see-txt').textContent = mode === 'free' ? 'Move an error slider. This line names the shape that error leaves on the plot and shows its equation.' : 'Move an error slider to see its equation.';
+    el('see-eq').innerHTML = ''; el('see-sym').textContent = ''; return;
+  }
+  el('see-txt').textContent = mode === 'free' ? s.say(p, R, F) : '';
+  if (window.katex) { try { katex.render(s.eq, el('see-eq'), { throwOnError: false, displayMode: true }); } catch (e) { el('see-eq').textContent = ''; } }
+  el('see-sym').textContent = s.sym;
+}
+
+// ---------- drawing ----------
+function draw(){
+  var p=P(), R=parseFloat(el('R').value), F=parseFloat(el('F').value), sc=parseFloat(el('sc').value);
+  ids.forEach(function(i){ var t=(i==='kv'&&p.kv>=100?'∞ (feedforward on)':p[i]+units[i]); el('v-'+i).textContent=t; el(i).setAttribute('aria-valuetext', i==='kv'&&p.kv>=100?'feedforward on':t); });
+  el('v-F').textContent=F+' mm/min'; el('F').setAttribute('aria-valuetext', F+' millimeters per minute');
+  var size=520, c=260, base=132, div=26, pxPerUm=div/sc; // one division = 26 px, with room for labels
+  var svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="Ballbar polar plot of radial deviation, magnified">'];
+  for(var r=-3;r<=3;r++){
+    var rr=base+r*div;
+    svg.push('<circle cx="'+c+'" cy="'+c+'" r="'+rr+'" fill="none" stroke="'+(r===0?'#1F3A5F':'#cfd8e3')+'" stroke-width="'+(r===0?1.2:0.8)+'"'+(r===0?'':' stroke-dasharray="3 3"')+'/>');
+  }
+  var outer=base+3*div, inner=base-3*div;
+  svg.push('<text x="'+(c+8)+'" y="'+(c-outer-2)+'" font-size="11" fill="#5a6b80">+'+(3*sc)+' µm</text>');
+  svg.push('<text x="'+(c+8)+'" y="'+(c-inner-2)+'" font-size="11" fill="#5a6b80">−'+(3*sc)+' µm</text>');
+  var labelR=outer+22;
+  for(var a=0;a<360;a+=45){
+    var rad=a*Math.PI/180, x2=c+(outer+6)*Math.cos(rad), y2=c-(outer+6)*Math.sin(rad);
+    svg.push('<line x1="'+c+'" y1="'+c+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#e3e9f0"/>');
+    var lx=c+labelR*Math.cos(rad), ly=c-labelR*Math.sin(rad)+4;
+    svg.push('<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="12" text-anchor="middle" fill="#1F3A5F">'+a+'°</text>');
+  }
+  var clipped=false;
+  function poly(tr,col,dash,wid){
+    var pts=tr.map(function(q){ var raw=q[1]*pxPerUm; if(Math.abs(raw)>4*div) clipped=true; var rr=base+Math.max(-4*div,Math.min(4*div,raw)); return (c+rr*Math.cos(q[0])).toFixed(1)+','+(c-rr*Math.sin(q[0])).toFixed(1); }).join(' ');
+    return '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+wid+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  }
+  var sw=function(col,dash,w){ return '<svg viewBox="0 0 30 10"><line x1="0" y1="5" x2="30" y2="5" stroke="'+col+'" stroke-width="'+w+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/></svg>'; };
+  var out=[], leg=[];
+  if(mode!=='free'){
+    var m=MYS[mode];
+    var mccw=traceDev(m.p,m.R,m.F,1,3), mcw=traceDev(m.p,m.R,m.F,-1,5);
+    if(el('showccw').checked) svg.push(poly(mccw,'#8a96a3','',3.2));
+    if(el('showcw').checked) svg.push(poly(mcw,'#b9c1ca','7 3',3.2));
+    leg.push('<span>'+sw('#8a96a3','',3.2)+'Machine CCW</span><span>'+sw('#b9c1ca','7 3',3.2)+'Machine CW</span>');
+    var accw=traceDev(p,R,F,1,0), acw=traceDev(p,R,F,-1,0);
+    var rms=0,n=0; for(var k=0;k<accw.length;k++){ rms+=Math.pow(accw[k][1]-mccw[k][1],2)+Math.pow(acw[k][1]-mcw[k][1],2); n+=2; }
+    rms=Math.sqrt(rms/n);
+    out.push(['Machine G (CCW)',G(mccw).toFixed(1)+' µm'],['Machine G (CW)',G(mcw).toFixed(1)+' µm'],['Model vs machine, RMS',rms.toFixed(2)+' µm']);
+    if(el('showccw').checked) svg.push(poly(accw,'#1F3A5F','',1.4));
+    if(el('showcw').checked) svg.push(poly(acw,'#D85A30','4 2',1.4));
+    leg.push('<span>'+sw('#1F3A5F','',1.6)+'Your model CCW</span><span>'+sw('#D85A30','4 2',1.6)+'Your model CW</span>');
+  } else {
+    var tccw=traceDev(p,R,F,1,3), tcw=traceDev(p,R,F,-1,5);
+    if(el('showccw').checked) svg.push(poly(tccw,'#1F3A5F','',1.6));
+    if(el('showcw').checked) svg.push(poly(tcw,'#D85A30','4 2',1.6));
+    leg.push('<span>'+sw('#1F3A5F','',1.6)+'CCW</span><span>'+sw('#D85A30','4 2',1.6)+'CW</span>');
+    out.push(['Circular deviation G (CCW)',G(tccw).toFixed(1)+' µm'],['Circular deviation G (CW)',G(tcw).toFixed(1)+' µm'],['Bidirectional G',G(tccw.concat(tcw)).toFixed(1)+' µm']);
+  }
+  svg.push('</svg>');
+  el('plot').innerHTML=svg.join('');
+  el('legend').innerHTML=leg.join('');
+  el('offscale').hidden=!clipped;
+  el('readout').innerHTML=out.map(function(o){return '<div class="stat"><div class="k">'+o[0]+'</div><div class="v">'+o[1]+'</div></div>';}).join('');
+  seeing(p,R,F);
+  syncBench();
+}
+ids.forEach(function(i){ var h=function(){ active=i; draw(); }; el(i).addEventListener('input',h); el(i).addEventListener('change',h); });
+['R','F','sc','showccw','showcw'].forEach(function(i){ el(i).addEventListener('input',draw); el(i).addEventListener('change',draw); });
+el('reset').addEventListener('click',function(){ ids.forEach(function(i){ el(i).value=(i==='kv'?100:0); }); active=null; draw(); });
+function setMode(m){
+  mode=m; active=null;
+  el('m-free').setAttribute('aria-pressed', m==='free');
+  document.querySelectorAll('.mbtn').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-m')===m); });
+  if(m==='free'){ el('mys-msg').hidden=true; el('R').disabled=false; el('F').disabled=false; el('err-h').textContent='Machine errors'; }
+  else { var M=MYS[m]; el('mys-msg').hidden=false; el('mys-msg').textContent=M.msg; el('R').value=M.R; el('F').value=M.F; el('R').disabled=true; el('F').disabled=true; ids.forEach(function(i){ el(i).value=(i==='kv'?100:0); }); el('err-h').textContent='Your model of the machine'; }
+  draw();
+}
+el('m-free').addEventListener('click',function(){ setMode('free'); });
+document.querySelectorAll('.mbtn').forEach(function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-m')); }); });
+draw();
+
+// ---------- workbench sizing: the controls pane takes the plot's height and scrolls inside it ----------
+function syncBench() {
+  var l = document.querySelector('.bb-left'), m = document.querySelector('.bb-mid');
+  l.style.maxHeight = window.innerWidth >= 880 ? Math.max(360, m.offsetHeight) + 'px' : '';
+  l.classList.toggle('scrolls', l.scrollHeight > l.clientHeight + 4 && l.scrollTop + l.clientHeight < l.scrollHeight - 4);
+}
+document.querySelector('.bb-left').addEventListener('scroll', syncBench);
+window.addEventListener('resize', syncBench);
+syncBench();
+
+// ---------- error budget. Presets: DO NOT CHANGE (Worked Example 1.4-A). ----------
   var PRE={
     p1:{tol:10,rows:[['Linear positioning error, 6.7 µm/m × 0.24 m',1.6,'sys'],['Differential thermal, part 24 °C vs inspection 20 °C',11.6,'sys'],['Abbe change between the bores, 120 mm × 3″',1.7,'sys']]},
     p2:{tol:10,rows:[['Pitch compensation residual',0.5,'sys'],['Abbe change between the bores, 120 mm × 3″',1.7,'sys'],['Repeatability of the distance, (R↑/2)√2',1.1,'rand'],['Ballscrew temperature, ±2 °C',5.5,'rand'],['Part temperature uncertainty, ±1 °C',2.9,'rand'],['Boring tool / bore center variation',1.5,'rand']]},
     p3:{tol:10,rows:[['Pitch compensation residual',0.5,'sys'],['Abbe change between the bores, 120 mm × 3″',1.7,'sys'],['Repeatability of the distance, (R↑/2)√2',1.1,'rand'],['Linear scale accuracy, ±3 µm/m × 0.24 m',0.7,'rand'],['Part temperature uncertainty, ±1 °C',2.9,'rand'],['Boring tool / bore center variation',1.5,'rand']]},
     blank:{tol:10,rows:[['New contributor',1.0,'rand']]}
   };
-  var tbody=document.querySelector('#budtbl tbody');
-  function addRow(name,val,type,inc){
-    var tr=document.createElement('tr');
-    tr.innerHTML='<td style="text-align:center"><input type="checkbox" class="inc"'+(inc===false?'':' checked')+'></td>'+
-      '<td><input type="text" class="nm"></td>'+
-      '<td><input type="number" class="vl" step="0.1" min="0"></td>'+
-      '<td><select class="tp"><option value="rand">Random</option><option value="sys">Systematic</option></select></td>'+
-      '<td><div class="bar"></div><span class="note pct"></span></td>'+
-      '<td><button type="button" class="ghost del" aria-label="Remove row">✕</button></td>';
-    tr.querySelector('.nm').value=name; tr.querySelector('.vl').value=val; tr.querySelector('.tp').value=type;
-    tr.querySelectorAll('input,select').forEach(function(x){ x.addEventListener('input',calc); x.addEventListener('change',calc); });
-    tr.querySelector('.del').addEventListener('click',function(){ tr.remove(); calc(); });
-    tbody.appendChild(tr);
-  }
-  function load(k){ tbody.innerHTML=''; el('tol').value=PRE[k].tol; PRE[k].rows.forEach(function(r){ addRow(r[0],r[1],r[2]); }); calc(); }
-  function calc(){
-    var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));
-    var sys=0, v2=0, wc=0;
-    rows.forEach(function(tr){ var on=tr.querySelector('.inc').checked, v=Math.abs(parseFloat(tr.querySelector('.vl').value)||0), t=tr.querySelector('.tp').value; if(!on) return; wc+=v; if(t==='sys') sys+=v; else v2+=v*v; });
-    var rss=Math.sqrt(v2), tot=sys+rss, tol=parseFloat(el('tol').value)||1;
-    rows.forEach(function(tr){ var on=tr.querySelector('.inc').checked, v=Math.abs(parseFloat(tr.querySelector('.vl').value)||0), t=tr.querySelector('.tp').value;
-      var share = !on?0:(t==='sys'? v : (v2>0? (v*v/v2)*rss : 0));
-      var b=tr.querySelector('.bar'); b.style.width=Math.min(100,100*share/Math.max(tot,1e-9))+'%'; b.className='bar'+(t==='sys'?' sys':'');
-      tr.querySelector('.pct').textContent= on ? (t==='sys'? 'adds '+v.toFixed(1)+' µm' : (v2>0? (100*v*v/v2).toFixed(0)+'% of variance':'')) : 'excluded';
-    });
-    var sigma=tot/2, cp= sigma>0 ? (2*tol)/(6*sigma) : 0;
-    var stats=[['Σ systematic',sys.toFixed(1)+' µm'],['RSS of random',rss.toFixed(1)+' µm'],['Predicted total ±',tot.toFixed(1)+' µm'],['Worst-case sum ±',wc.toFixed(1)+' µm'],['Total / tolerance',(100*tot/tol).toFixed(0)+'%'],['Preview: C_p ≈',cp.toFixed(2)]];
-    el('budout').innerHTML=stats.map(function(o){return '<div class="stat"><div class="k">'+o[0]+'</div><div class="v">'+o[1]+'</div></div>';}).join('');
-    var ok=tot<=tol;
-    el('verdict').className='verdict '+(ok?'ok':'bad');
-    el('verdict').textContent= ok ? ('Predicted ±'+tot.toFixed(1)+' µm fits inside ±'+tol+' µm ('+(100*tot/tol).toFixed(0)+'% of tolerance). State the conditions that make this budget true.') : ('Predicted ±'+tot.toFixed(1)+' µm exceeds ±'+tol+' µm. Find the dominant term and decide what would have to change.');
-  }
-  el('tol').addEventListener('input',calc);
-  el('addrow').addEventListener('click',function(){ addRow('New contributor',1.0,'rand'); calc(); });
-  document.querySelectorAll('.pre').forEach(function(b){ b.addEventListener('click',function(){ load(b.getAttribute('data-p')); }); });
-  load('p2');
-})();
+var tbody=document.querySelector('#budtbl tbody');
+function addRow(name,val,type,inc){
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td class="inc" style="text-align:center"><input type="checkbox" class="inc" aria-label="Include this contributor"'+(inc===false?'':' checked')+'></td>'+
+    '<td class="nmc"><input type="text" class="nm" aria-label="Contributor name"></td>'+
+    '<td><input type="number" class="vl" step="0.1" min="0" aria-label="Value, plus or minus micrometers"></td>'+
+    '<td><select class="tp" aria-label="Type"><option value="rand">Random</option><option value="sys">Systematic</option></select></td>'+
+    '<td class="shr"><div class="bar"></div><span class="pct"></span></td>'+
+    '<td><button type="button" class="del" aria-label="Remove this contributor">✕</button></td>';
+  tr.querySelector('.nm').value=name; tr.querySelector('.vl').value=val; tr.querySelector('.tp').value=type;
+  tr.querySelectorAll('input,select').forEach(function(x){ x.addEventListener('input',calc); x.addEventListener('change',calc); });
+  tr.querySelector('.del').addEventListener('click',function(){ tr.remove(); calc(); });
+  tbody.appendChild(tr);
+}
+function load(k){ tbody.innerHTML=''; el('tol').value=PRE[k].tol; PRE[k].rows.forEach(function(r){ addRow(r[0],r[1],r[2]); }); calc(); }
+function calc(){
+  var rows=Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+  var sys=0, v2=0, wc=0;
+  rows.forEach(function(tr){ var on=tr.querySelector('input.inc').checked, v=Math.abs(parseFloat(tr.querySelector('.vl').value)||0), t=tr.querySelector('.tp').value; if(!on) return; wc+=v; if(t==='sys') sys+=v; else v2+=v*v; });
+  var rss=Math.sqrt(v2), tot=sys+rss, tol=parseFloat(el('tol').value)||1;
+  rows.forEach(function(tr){ var on=tr.querySelector('input.inc').checked, v=Math.abs(parseFloat(tr.querySelector('.vl').value)||0), t=tr.querySelector('.tp').value;
+    var share = !on?0:(t==='sys'? v : (v2>0? (v*v/v2)*rss : 0));
+    var b=tr.querySelector('.bar'); b.style.width=Math.min(100,100*share/Math.max(tot,1e-9))+'%'; b.className='bar'+(t==='sys'?' sys':'');
+    tr.querySelector('.pct').textContent= on ? (t==='sys'? 'adds '+v.toFixed(1)+' µm' : (v2>0? (100*v*v/v2).toFixed(0)+'% of variance':'')) : 'excluded';
+  });
+  var sigma=tot/2, cp= sigma>0 ? (2*tol)/(6*sigma) : 0;
+  var stats=[['Σ systematic',sys.toFixed(1)+' µm'],['RSS of random',rss.toFixed(1)+' µm'],['Predicted total ±',tot.toFixed(1)+' µm'],['Worst-case sum ±',wc.toFixed(1)+' µm'],['Total / tolerance',(100*tot/tol).toFixed(0)+'%'],['Preview: C<sub>p</sub> ≈',cp.toFixed(2)]];
+  el('budout').innerHTML=stats.map(function(o){return '<div class="stat"><div class="k">'+o[0]+'</div><div class="v">'+o[1]+'</div></div>';}).join('');
+  var ok=tot<=tol;
+  el('verdict').className='verdict'+(ok?'':' bad');
+  el('verdict').textContent= ok ? ('Predicted ±'+tot.toFixed(1)+' µm fits inside ±'+tol+' µm ('+(100*tot/tol).toFixed(0)+'% of tolerance). State the conditions that make this budget true.') : ('Predicted ±'+tot.toFixed(1)+' µm exceeds ±'+tol+' µm. Find the dominant term and decide what would have to change.');
+}
+el('tol').addEventListener('input',calc);
+el('addrow').addEventListener('click',function(){ addRow('New contributor',1.0,'rand'); calc(); });
+document.querySelectorAll('.pre').forEach(function(b){ b.addEventListener('click',function(){ load(b.getAttribute('data-p')); }); });
+load('p2');
+if (window.katex) { try { katex.render('\\delta_{total}=\\sum\\delta_{sys}+\\sqrt{\\sum\\delta_{rand}^{2}}', el('eb-eqn'), { throwOnError: false, displayMode: true }); } catch (e) {} }
+else el('eb-eqn').textContent = 'Total = Σ systematic + √(Σ random²)';
 </script>
 </body>
 </html>

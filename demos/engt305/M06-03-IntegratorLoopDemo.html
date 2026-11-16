@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrator Loop Builder: ENGT 305</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #ecf1f6; padding: 16px; color: #333; min-height: 100vh; }
+.card { max-width: 940px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 3px 16px rgba(0,0,0,0.14); overflow: hidden; }
+.card-header { background: linear-gradient(135deg, #1a3f5c 0%, #2c5f8a 100%); color: white; padding: 18px 26px 14px; }
+.card-header h1 { font-size: 1.15em; font-weight: 600; margin-bottom: 4px; }
+.card-header p  { font-size: 0.8em; opacity: 0.88; }
+.stage { background: #f7f9fc; border-bottom: 1px solid #dde4ec; }
+.stage.pad { padding: 12px 12px 10px; }
+.stage > svg, .view > svg { display: block; width: 100%; }
+.hint { font-size: 0.74em; color: #5a6b80; padding: 8px 14px 0; line-height: 1.45; }
+.ptitle { font-size: 0.72em; font-weight: 700; color: #2c5f8a; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 14px 0; }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+.view { background: #fff; border: 1px solid #dde4ec; border-radius: 8px; overflow: hidden; min-width: 0; }
+.view h2 { font-size: 0.74em; font-weight: 700; color: #2c5f8a; padding: 7px 10px 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.view p.cap { font-size: 0.72em; color: #5a6b80; padding: 1px 10px 0; line-height: 1.4; }
+.view > svg { height: auto; }
+.handle { cursor: grab; touch-action: none; outline: none; }
+.handle:active { cursor: grabbing; }
+.handle .ring { fill: transparent; stroke: transparent; stroke-width: 2.5; }
+.handle:focus-visible .ring { stroke: #e67300; }
+.headline { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; padding: 6px 12px 12px; font-size: 0.86em; color: #444; }
+.headline b { color: #1a3f5c; }
+.state-note { text-align: center; font-size: 0.78em; color: #4a5a6a; padding: 0 14px 12px; line-height: 1.5; }
+.scenario-note { background: #fff8ec; border-left: 3px solid #e67300; padding: 9px 14px; font-size: 0.78em; color: #5a4a2a; margin: 12px 22px 0; border-radius: 0 5px 5px 0; line-height: 1.5; }
+.bottom-panel { display: grid; grid-template-columns: 1fr 1fr; }
+.controls { padding: 18px 22px; border-right: 1px solid #e8ecf1; min-width: 0; }
+.outputs  { padding: 18px 22px; min-width: 0; }
+.panel-title { font-size: 0.72em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #2c5f8a; margin-bottom: 13px; padding-bottom: 6px; border-bottom: 2px solid #dde8f2; }
+fieldset { border: none; margin-bottom: 12px; }
+legend, .flabel { font-size: 0.82em; color: #555; margin-bottom: 5px; display: block; }
+.flabel { margin-top: 10px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg label { flex: 1; min-width: 80px; text-align: center; padding: 6px 4px; font-size: 0.78em; border: 1px solid #c0cad4; border-radius: 5px; background: #f4f7fb; color: #2c5f8a; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label.on { background: #2c5f8a; color: #fff; border-color: #2c5f8a; font-weight: 700; }
+.seg label:focus-within, input[type=range]:focus-visible, .btn-row button:focus-visible, input[type=checkbox]:focus-visible, .ctl:focus-visible { outline: 2px solid #e67300; outline-offset: 1px; }
+.ctl { font: inherit; font-size: 0.86em; padding: 5px 6px; border: 1px solid #c0cad4; border-radius: 5px; background: #fff; color: #1a3f5c; font-weight: 700; width: 100%; margin-bottom: 4px; }
+.slider-row { margin-bottom: 10px; }
+.slider-row label { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82em; color: #555; margin-bottom: 3px; }
+.slider-row .val { font-weight: 700; color: #2c5f8a; font-size: 0.9em; white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: #2c5f8a; cursor: pointer; }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-row button { flex: 1; min-width: 86px; padding: 7px 4px; font: inherit; font-size: 0.76em; border: 1px solid #c0cad4; border-radius: 5px; background: #f4f7fb; color: #2c5f8a; cursor: pointer; }
+.btn-row button:hover:not(:disabled) { background: #e2ecf6; }
+.btn-row button:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-row button.primary { background: #2c5f8a; color: #fff; border-color: #2c5f8a; font-weight: 700; }
+.btn-row button.primary:hover:not(:disabled) { background: #1a3f5c; }
+.note { font-size: 0.74em; color: #5a6b80; line-height: 1.5; margin-top: 8px; }
+.preset-note { min-height: 3em; }
+.check { display: flex; align-items: flex-start; gap: 7px; font-size: 0.82em; color: #555; margin-top: 7px; cursor: pointer; line-height: 1.35; }
+.check input { width: 16px; height: 16px; accent-color: #2c5f8a; flex: none; margin-top: 1px; }
+.result-table { width: 100%; border-collapse: collapse; }
+.result-table tr { border-bottom: 1px solid #f0f3f7; }
+.result-table tr:last-child { border-bottom: none; }
+.result-table td, .result-table th { padding: 6px 3px; font-size: 0.82em; vertical-align: middle; }
+.result-table td:first-child { color: #666; }
+.result-table td:last-child { text-align: right; font-weight: 700; color: #2c5f8a; font-size: 0.88em; }
+.result-table tr.a td:last-child { color: #b05a10; }
+.result-table tr.g td:last-child { color: #2a7a3a; }
+.result-table tr.r td:last-child { color: #b03030; }
+.result-table tr.p td:last-child { color: #7a3fa0; }
+.result-table tr.sep td { border-top: 2px solid #dde8f2; }
+.live { margin-top: 12px; font-size: 0.86em; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 2px 0; }
+.eqn { margin-top: 10px; padding: 6px; background: #f7f9fc; border-radius: 6px; overflow-x: auto; overflow-y: hidden; font-size: 0.84em; }
+.eqn .katex-display { margin: 0.45em 0; }
+.cascade-bar { background: #eef4fa; padding: 11px 22px; border-top: 1px solid #dde8f2; font-size: 0.78em; color: #4a5a6a; line-height: 1.65; }
+.cascade-bar strong { color: #2c5f8a; }
+.cascade-bar code { background: #dde8f2; padding: 0 4px; border-radius: 3px; color: #1a3f5c; }
+@media (max-width: 640px) {
+  body { padding: 8px; }
+  .card-header { padding: 14px 16px 12px; }
+  .stage.pad { padding: 8px; }
+  .views, .bottom-panel { grid-template-columns: 1fr; }
+  .controls { border-right: none; border-bottom: 1px solid #e8ecf1; padding: 16px; }
+  .outputs { padding: 16px; }
+  .scenario-note { margin: 12px 12px 0; }
+  .cascade-bar { padding: 11px 16px; }
+}
+
+#diagram text { font-family: inherit; }
+
+/* ---- Wide layout: on a landscape frame the picture sits beside the controls, and both fit the frame height ---- */
+@media (min-width: 840px) {
+  body { padding: 8px; }
+  .card { max-width: 1500px; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); overflow: visible; }
+  .card-header { grid-column: 1 / -1; padding: 9px 18px 8px; border-radius: 10px 10px 0 0; }
+  .card-header h1 { margin-bottom: 1px; }
+  .stage { grid-column: 1; align-self: start; border-right: 1px solid #dde4ec; }
+  .scenario-note { grid-column: 1; margin: 10px 14px 0; align-self: start; }
+  .cascade-bar { grid-column: 1; align-self: start; margin-top: 12px; }
+  .bottom-panel { grid-column: 2; grid-row: 2 / span 3; grid-template-columns: 1fr; align-content: start; align-self: start;
+                  position: sticky; top: 8px; max-height: calc(100vh - var(--head-h, 80px) - 8px); overflow-y: auto; border-radius: 0 0 10px 0; }
+  .controls { border-right: none; border-bottom: 1px solid #e8ecf1; padding: 11px 16px 9px; }
+  .outputs { padding: 11px 16px; }
+  .panel-title { margin-bottom: 8px; padding-bottom: 4px; }
+  .slider-row { margin-bottom: 6px; }
+  fieldset { margin-bottom: 8px; }
+  .result-table td, .result-table th { padding: 4px 3px; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <h1>Integrator Loop Builder</h1>
+    <p>ENGT 305 · Module 6 &nbsp;|&nbsp; A block diagram is a differential equation drawn as a picture. Set the gains and the starting value, then follow the signal around the loop and watch the output it produces.</p>
+  </div>
+
+  <div class="stage pad">
+    <div class="views">
+      <div class="view">
+        <h2>Block diagram</h2>
+        <p class="cap" id="capDiagram"></p>
+        <svg id="diagram" role="img" aria-labelledby="diagDesc"><desc id="diagDesc"></desc><g id="gDiag"></g></svg>
+      </div>
+      <div class="view">
+        <h2>Scope</h2>
+        <p class="cap">The output plotted against time. Drag across the plot to move the time cursor.</p>
+        <svg id="scope" role="img" aria-labelledby="scopeDesc" style="touch-action:pan-y;cursor:col-resize"><desc id="scopeDesc"></desc><g id="gScope"></g></svg>
+      </div>
+    </div>
+    <div class="headline" aria-live="polite">
+      <span>time t = <b id="hT"></b></span>
+      <span>output = <b id="hY"></b></span>
+      <span id="hNoteWrap"><b id="hNote" style="color:#b05a10"></b></span>
+    </div>
+  </div>
+
+  <div class="scenario-note">
+    <strong>Key idea:</strong> An <em>integrator</em> block (labeled 1/s in Simulink) turns a rate of change into the quantity itself, starting from an <em>initial condition</em> you set inside the block. A <em>gain</em> block multiplies its input by a constant, and a <em>sum</em> block adds or subtracts signals. To model an equation, solve it for its highest derivative, let a sum block build that derivative, and integrate until you reach the output. Then feed the output (and, for a second-order equation, its first derivative) back into the sum. That return path is called <em>feedback</em>, and the loop it closes is the differential equation.
+  </div>
+
+  <div class="bottom-panel">
+    <div class="controls">
+      <div class="panel-title">Controls</div>
+      <fieldset>
+        <legend>Model</legend>
+        <div class="seg" id="mSeg">
+          <label><input type="radio" name="m" value="first" checked>First order (one integrator)</label>
+          <label><input type="radio" name="m" value="second">Second order (two integrators)</label>
+        </div>
+      </fieldset>
+      <p class="note" id="mNote" style="margin:0 0 12px"></p>
+      <div class="slider-row"><label for="sU"><span>Step input u</span> <span class="val" id="vU"></span></label><input type="range" id="sU"></div>
+      <div class="slider-row"><label for="sG1"><span id="lG1"></span> <span class="val" id="vG1"></span></label><input type="range" id="sG1"></div>
+      <div class="slider-row" id="rowG2"><label for="sG2"><span id="lG2"></span> <span class="val" id="vG2"></span></label><input type="range" id="sG2"></div>
+      <div class="slider-row"><label for="sIC"><span id="lIC"></span> <span class="val" id="vIC"></span></label><input type="range" id="sIC"></div>
+      <div class="slider-row"><label for="sT"><span>Time cursor t</span> <span class="val" id="vT"></span></label><input type="range" id="sT" min="0" max="1" step="0.002" value="0.15"></div>
+      <div class="btn-row"><button type="button" id="bPlay" class="primary">Run</button><button type="button" id="bReset">Reset to the page example</button></div>
+      <label class="check"><input type="checkbox" id="cFb" checked> Feedback connected (clear this to see what the loop is doing)</label>
+    </div>
+    <div class="outputs">
+      <div class="panel-title">Signals at the Time Cursor</div>
+      <table class="result-table" id="tbl"></table>
+      <div class="live" id="live"></div>
+      <div class="eqn" id="eqn"></div>
+    </div>
+  </div>
+
+  <div class="cascade-bar">
+    <strong>In practice:</strong> In Simulink the blocks are named Step, Sum, Gain, Integrator and Scope, and the starting value goes in the Integrator's <em>Initial condition</em> field. The first-order preset is the RC circuit charging from a 12 V source with R C = 0.1 s, so the gain is 1/(R C) = 10 per second. The second-order preset is a quarter-car suspension with m = 250 kg, c = 2000 N·s/m and k = 20000 N/m, so the two feedback gains are c/m = 8 and k/m = 80. Simulink integrates numerically with the same family of solvers as <code>ode45</code>, so its Scope should match the curve here and your hand solution.
+  </div>
+</div>
+
+<script>
+
+// ---- Shared helpers ----
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+const hasKatex = () => typeof window.katex !== 'undefined';
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+// Number to text with up to d decimals, no trailing zeros, no negative zero.
+function fmt(v, d) {
+  const r = parseFloat(v.toFixed(d === undefined ? 3 : d));
+  return String(r === 0 ? 0 : r);
+}
+const uni = s => String(s).replace(/-/g, '−');
+function tex(elm, src, plain) {
+  if (hasKatex()) { try { katex.render(src, elm, { throwOnError: false }); return; } catch (e) {} }
+  elm.textContent = plain;
+}
+function niceStep(range, target) {
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+}
+function tickLabel(v, step) { return uni(v.toFixed(Math.max(0, -Math.floor(Math.log10(step) + 1e-9)))); }
+// Pointer position in the SVG's own coordinates.
+function svgPoint(svg, ev) {
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+// A plot frame with linear axes, redrawn at the container's real pixel width so text stays readable on a phone.
+function plotFrame(svg, g, o) {
+  const W = Math.max(260, Math.round(svg.getBoundingClientRect().width));
+  const small = W < 520, H = small ? o.H[1] : o.H[0];
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('height', H);
+  g.textContent = '';
+  const mL = small ? 42 : 56, mR = small ? 10 : 20, mT = o.mT || 10, mB = o.xName ? (small ? 38 : 42) : 22, fs = small ? 10 : 11.5;
+  const X = v => mL + (v - o.x0) / (o.x1 - o.x0) * (W - mL - mR);
+  const Y = v => H - mB - (v - o.y0) / (o.y1 - o.y0) * (H - mT - mB);
+  el(g, 'rect', { x: mL, y: mT, width: W - mL - mR, height: H - mT - mB, fill: '#fff' });
+  const xs = o.xStep || niceStep(o.x1 - o.x0, small ? 5 : 8), ys = o.yStep || niceStep(o.y1 - o.y0, H < 200 ? 4 : 6);
+  for (let v = Math.ceil(o.x0 / xs - 1e-9) * xs; v <= o.x1 + 1e-9; v += xs) {
+    el(g, 'line', { x1: X(v), x2: X(v), y1: mT, y2: H - mB, stroke: Math.abs(v) < 1e-9 && o.x0 < 0 ? '#8a97a6' : '#e8edf3', 'stroke-width': 1 });
+    el(g, 'text', { x: X(v), y: H - mB + 15, 'text-anchor': 'middle', 'font-size': fs, fill: '#5a6b80' }, tickLabel(v, xs));
+  }
+  for (let v = Math.ceil(o.y0 / ys - 1e-9) * ys; v <= o.y1 + 1e-9; v += ys) {
+    el(g, 'line', { x1: mL, x2: W - mR, y1: Y(v), y2: Y(v), stroke: Math.abs(v) < 1e-9 && o.y0 < 0 ? '#8a97a6' : '#e8edf3', 'stroke-width': 1 });
+    el(g, 'text', { x: mL - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': fs, fill: '#5a6b80' }, tickLabel(v, ys));
+  }
+  el(g, 'rect', { x: mL, y: mT, width: W - mL - mR, height: H - mT - mB, fill: 'none', stroke: '#8a97a6', 'stroke-width': 1 });
+  if (o.xName) el(g, 'text', { x: (mL + W - mR) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': fs + 0.5, fill: '#444' }, o.xName);
+  if (o.yName) el(g, 'text', { x: 12, y: (mT + H - mB) / 2, 'text-anchor': 'middle', 'font-size': fs + 0.5, fill: '#444',
+    transform: 'rotate(-90 12 ' + (mT + H - mB) / 2 + ')' }, o.yName);
+  const defs = el(g, 'defs', {}), id = 'clip_' + svg.id, cp = el(defs, 'clipPath', { id });
+  el(cp, 'rect', { x: mL, y: mT, width: W - mL - mR, height: H - mT - mB });
+  return { W, H, mL, mR, mT, mB, X, Y, fs, small, inner: el(g, 'g', { 'clip-path': 'url(#' + id + ')' }),
+    toX: px => o.x0 + (px - mL) / (W - mL - mR) * (o.x1 - o.x0), toY: py => o.y0 + (H - mB - py) / (H - mT - mB) * (o.y1 - o.y0) };
+}
+function fnPath(f, a, b, X, Y, n) {
+  let d = '';
+  n = n || 400;
+  for (let i = 0; i <= n; i++) { const v = a + (b - a) * i / n; d += (i ? 'L' : 'M') + X(v).toFixed(2) + ' ' + Y(f(v)).toFixed(2); }
+  return d;
+}
+// Small legend box: items are [color, dash, label].
+function legend(g, x, y, items, fs, w) {
+  el(g, 'rect', { x: x - 5, y: y - 10, width: w, height: items.length * 15 + 6, fill: '#fff', opacity: 0.88 });
+  items.forEach((it, i) => {
+    const a = { x1: x, x2: x + 20, y1: y + i * 15, y2: y + i * 15, stroke: it[0], 'stroke-width': 2.4 };
+    if (it[1]) a['stroke-dasharray'] = it[1];
+    el(g, 'line', a);
+    el(g, 'text', { x: x + 26, y: y + i * 15 + 4, 'font-size': fs, fill: '#333' }, it[2]);
+  });
+}
+function arrow(g, p0, p1, color, w, dash) {
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy);
+  if (L < 1.5) return;
+  const ux = dx / L, uy = dy / L, hl = Math.min(11, L * 0.6), hw = hl * 0.42, bx = p1[0] - ux * hl, by = p1[1] - uy * hl;
+  const a = { x1: p0[0], y1: p0[1], x2: bx, y2: by, stroke: color, 'stroke-width': w, 'stroke-linecap': 'round' };
+  if (dash) a['stroke-dasharray'] = dash;
+  el(g, 'line', a);
+  el(g, 'polygon', { points: p1[0] + ',' + p1[1] + ' ' + (bx - uy * hw) + ',' + (by + ux * hw) + ' ' + (bx + uy * hw) + ',' + (by - ux * hw), fill: color });
+}
+function halo(g, x, y, text, color, size, anchor) {
+  return el(g, 'text', { x, y, 'text-anchor': anchor || 'middle', 'font-size': size || 12, 'font-weight': 700, fill: color, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 3 }, text);
+}
+// Make an SVG handle draggable and keyboard movable. onMove gets the pointer position in SVG units; onKey gets (dx, dy) steps.
+function makeDraggable(hd, svg, onMove, onKey) {
+  let on = false;
+  hd.addEventListener('pointerdown', ev => { on = true; hd.setPointerCapture(ev.pointerId); hd.focus(); ev.preventDefault(); });
+  hd.addEventListener('pointermove', ev => { if (on) onMove(svgPoint(svg, ev)); });
+  const end = () => { on = false; };
+  hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
+  hd.addEventListener('keydown', ev => {
+    const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];
+    if (!m) return;
+    ev.preventDefault(); onKey(m[0], m[1], ev.shiftKey);
+  });
+}
+function syncSeg() { document.querySelectorAll('.seg label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); }
+function renderStatic(ids) {
+  if (typeof renderMathInElement !== 'function') return;
+  ids.forEach(id => renderMathInElement($(id), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }));
+}
+
+
+
+// ---- Pure math (kept free of the DOM so it can be checked independently) ----
+/*MATH-START*/
+// First order:  y' = K (u - fb*y),  y(0) = y0.   fb = 1 with the feedback connected, 0 with it removed.
+function first(K, u, y0, fb, t) {
+  if (!fb) return y0 + K * u * t;
+  return u + (y0 - u) * Math.exp(-K * t);
+}
+// Second order:  x'' = -a fb x' - b fb x + b u,  x(0) = x0, x'(0) = 0.  Returns [x, x'] at time t (exact).
+function second(a, b, u, x0, fb, t) {
+  if (!fb) return [x0 + b * u * t * t / 2, b * u * t];
+  const d0 = x0 - u, disc = a * a - 4 * b;           // deviation from the steady value u obeys the unforced equation
+  if (Math.abs(disc) < 1e-9) {
+    const p = -a / 2, e = Math.exp(p * t);
+    return [u + d0 * (1 - p * t) * e, d0 * (-p * p * t) * e];
+  }
+  if (disc > 0) {
+    const r = Math.sqrt(disc), p1 = (-a + r) / 2, p2 = (-a - r) / 2;
+    const A = -p2 * d0 / (p1 - p2), B = p1 * d0 / (p1 - p2);
+    return [u + A * Math.exp(p1 * t) + B * Math.exp(p2 * t), A * p1 * Math.exp(p1 * t) + B * p2 * Math.exp(p2 * t)];
+  }
+  const al = -a / 2, w = Math.sqrt(-disc) / 2, e = Math.exp(al * t), c = Math.cos(w * t), s = Math.sin(w * t);
+  const C2 = d0, C1 = -al * d0 / w;                    // deviation = e^(al t) [C1 sin(wt) + C2 cos(wt)]
+  return [u + e * (C1 * s + C2 * c), e * ((al * C1 - w * C2) * s + (al * C2 + w * C1) * c)];
+}
+function natFreq(b) { return Math.sqrt(b); }
+function dampRatio(a, b) { return a / (2 * Math.sqrt(b)); }
+// A time window long enough to show the response settle (or several cycles if it never does).
+function windowFor(model, g1, g2, fb) {
+  let T;
+  if (model === 'first') T = 6 / g1;
+  else {
+    const a = g1, b = g2, disc = a * a - 4 * b;
+    const slow = disc < 0 ? a / 2 : (a - Math.sqrt(Math.max(disc, 0))) / 2;
+    T = slow > 1e-6 ? Math.min(6 / slow, 14 * 2 * Math.PI / Math.sqrt(b)) : 6 * 2 * Math.PI / Math.sqrt(b);
+  }
+  const p = Math.pow(10, Math.floor(Math.log10(T))), m = T / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+}
+/*MATH-END*/
+
+const PRE = {
+  first:  { u: 12, g1: 10, ic: 0, uR: [0, 20, 0.5], g1R: [0.5, 20, 0.5], icR: [0, 20, 0.5], uU: ' V', yU: ' V', yName: 'capacitor voltage (V)',
+    l1: 'Gain K = 1/(R C), per second', lic: 'Integrator initial condition y(0)',
+    note: 'Page 6.5 example: an RC circuit charging. The equation dy/dt = K (u − y) says the voltage changes at a rate proportional to how far it still is from the source voltage.' },
+  second: { u: 0.1, g1: 8, g2: 80, ic: 0, uR: [0, 0.2, 0.01], g1R: [0, 30, 0.5], g2R: [10, 400, 5], icR: [-0.1, 0.2, 0.01], uU: ' m', yU: ' m', yName: 'position x (m)',
+    l1: 'Velocity feedback gain c/m, per second', l2: 'Position gain k/m, per second squared', lic: 'Second integrator initial condition x(0)',
+    note: 'Page 6.5 example: a quarter-car suspension riding over a step in the road. The first integrator starts from rest, x′(0) = 0.' },
+};
+let model = 'first', P = PRE.first, u = 12, g1 = 10, g2 = 80, ic = 0, fb = true, frac = 0.15, Tmax = 1, GS = null, raf = 0;
+
+function sig(t) {                       // every signal in the diagram at time t
+  if (model === 'first') {
+    const y = first(g1, u, ic, fb, t), e = u - (fb ? y : 0);
+    return { u, e, d: g1 * e, y };
+  }
+  const [x, v] = second(g1, g2, u, ic, fb, t), bu = g2 * u, av = fb ? g1 * v : 0, bx = fb ? g2 * x : 0;
+  return { u, bu, av, bx, dd: bu - av - bx, v, y: x };
+}
+const sg = (v, d) => uni(fmt(v, d === undefined ? 3 : d));
+
+// ---- Block diagram, laid out at the real pixel width so the labels stay readable on a phone ----
+function drawDiagram() {
+  const svg = $('diagram'), g = $('gDiag'), W = Math.max(260, Math.round(svg.getBoundingClientRect().width));
+  const small = W < 470, s = sig(frac * Tmax), two = model === 'second';
+  const H = two ? (small ? 260 : 270) : (small ? 180 : 190), fs = small ? 10 : 12, bw = small ? 38 : 52, bh = small ? 28 : 34, r = small ? 11 : 13;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('height', H);
+  g.textContent = '';
+  const names = two ? ['step', 'gainU', 'sum', 'int1', 'int2', 'scope'] : ['step', 'sum', 'gain', 'int1', 'scope'];
+  const n = names.length, mx = small ? 6 : 14, span = (W - 2 * mx - bw) / (n - 1), cx = {}, y0 = small ? 58 : 54;
+  names.forEach((nm, i) => { cx[nm] = mx + bw / 2 + i * span; });
+  const half = nm => nm === 'sum' ? r : bw / 2;
+  const wireCol = '#1a3f5c', fbCol = fb ? '#b05a10' : '#b9c2cc';
+  // wires between neighbours, each carrying a name and (when there is room) its value
+  const lab = two ? [['u', s.u], ['b·u', s.bu], ['x″', s.dd], ['x′', s.v], ['x', s.y]] : [['u', s.u], ['u − y', s.e], ['dy/dt', s.d], ['y', s.y]];
+  if (!two && !fb) lab[1][0] = 'u';
+  for (let i = 0; i < n - 1; i++) {
+    const a = cx[names[i]] + half(names[i]), b = cx[names[i + 1]] - half(names[i + 1]);
+    arrow(g, [a, y0], [b, y0], wireCol, 2);
+    const room = b - a, mid = (a + b) / 2;
+    halo(g, mid, room < 30 ? y0 - bh / 2 - 17 : y0 - 8, lab[i][0], wireCol, fs, 'middle');
+    if (room > 44) el(g, 'text', { x: mid, y: y0 + fs + 5, 'text-anchor': 'middle', 'font-size': fs - 0.5, fill: '#2c5f8a', 'font-weight': 700 }, sg(lab[i][1], 3));
+  }
+  const block = (nm, text, sub) => {
+    el(g, 'rect', { x: cx[nm] - bw / 2, y: y0 - bh / 2, width: bw, height: bh, rx: 5, fill: '#fff', stroke: '#2c5f8a', 'stroke-width': 2 });
+    el(g, 'text', { x: cx[nm], y: y0 + 4, 'text-anchor': 'middle', 'font-size': fs + 0.5, 'font-weight': 700, fill: '#1a3f5c' }, text);
+    if (sub) el(g, 'text', { x: cx[nm], y: y0 - bh / 2 - 6, 'text-anchor': 'middle', 'font-size': fs - 1.5, fill: '#5a6b80' }, sub);
+  };
+  block('step', small ? 'Step' : 'Step u');
+  block('scope', 'Scope');
+  block('int1', '1/s', two ? (small ? 'x′(0)=0' : 'IC: x′(0) = 0') : (small ? 'IC ' + sg(ic, 2) : 'IC: y(0) = ' + sg(ic, 2)));
+  if (two) { block('int2', '1/s', small ? 'IC ' + sg(ic, 2) : 'IC: x(0) = ' + sg(ic, 2)); block('gainU', sg(g2, 1), small ? 'k/m' : 'Gain k/m'); }
+  else block('gain', sg(g1, 1), small ? 'K' : 'Gain K');
+  // the sum block: a circle with its signs
+  el(g, 'circle', { cx: cx.sum, cy: y0, r, fill: '#fff', stroke: '#2c5f8a', 'stroke-width': 2 });
+  el(g, 'text', { x: cx.sum - r - 5, y: y0 - 6, 'text-anchor': 'end', 'font-size': fs + 1, 'font-weight': 700, fill: wireCol }, '+');
+  el(g, 'text', { x: cx.sum, y: y0 + 4, 'text-anchor': 'middle', 'font-size': fs, fill: '#1a3f5c' }, 'Σ');
+  // feedback paths: tap a point on the forward wire, run below, return to the bottom of the sum
+  const fbPath = (tapX, depth, off, gainText, gainName, value) => {
+    const yb = y0 + depth, sx = cx.sum + off;
+    el(g, 'circle', { cx: tapX, cy: y0, r: 3.2, fill: wireCol });
+    const d = 'M' + tapX + ' ' + y0 + 'V' + yb + 'H' + sx;
+    const a = { d, fill: 'none', stroke: fbCol, 'stroke-width': 2 };
+    if (!fb) a['stroke-dasharray'] = '5 5';
+    el(g, 'path', a);
+    arrow(g, [sx, yb], [sx, y0 + r + 1], fbCol, 2, fb ? null : '5 5');
+    el(g, 'text', { x: sx + (off < 0 ? -5 : 5), y: y0 + r + 13, 'text-anchor': off < 0 ? 'end' : 'start', 'font-size': fs + 2, 'font-weight': 700, fill: fbCol }, '−');
+    const gx = (tapX + sx) / 2;
+    if (gainText) {
+      el(g, 'rect', { x: gx - bw / 2, y: yb - bh / 2 + 2, width: bw, height: bh - 4, rx: 5, fill: '#fff', stroke: fbCol, 'stroke-width': 2 });
+      el(g, 'text', { x: gx, y: yb + 4, 'text-anchor': 'middle', 'font-size': fs + 0.5, 'font-weight': 700, fill: fb ? '#8a4408' : '#9aa4af' }, gainText);
+      el(g, 'text', { x: gx + bw / 2 + 6, y: yb - 6, 'font-size': fs - 1.5, fill: '#5a6b80' }, gainName);
+    }
+    el(g, 'text', { x: gx + (gainText ? bw / 2 + 6 : 0), y: gainText ? yb + fs + 4 : yb - 6, 'text-anchor': gainText ? 'start' : 'middle', 'font-size': fs - 0.5, 'font-weight': 700, fill: fbCol },
+      fb ? sg(value, 3) : 'open');
+  };
+  if (two) {
+    const tap1 = (cx.int1 + cx.int2) / 2, tap2 = (cx.int2 + cx.scope) / 2;
+    fbPath(tap1, small ? 70 : 76, 0, sg(g1, 1), small ? 'c/m' : 'Gain c/m', s.av);
+    fbPath(tap2, small ? 138 : 150, -r * 0.55, sg(g2, 1), small ? 'k/m' : 'Gain k/m', s.bx);
+  } else {
+    fbPath((cx.int1 + cx.scope) / 2, small ? 74 : 84, 0, null, '', s.y);
+  }
+  $('capDiagram').textContent = fb ? 'Orange paths are feedback. Numbers are the signal values at the time cursor.' : 'Feedback removed: the sum block now sees only the input, so nothing holds the output back.';
+  $('diagDesc').textContent = (two ? 'Second-order' : 'First-order') + ' block diagram with the output equal to ' + sg(s.y, 3) + ' at the time cursor.';
+}
+
+// ---- Scope ----
+function drawScope() {
+  const N = 240, ys = [];
+  for (let i = 0; i <= N; i++) ys.push(sig(Tmax * i / N).y);
+  let lo = Math.min(0, u, ic, ...ys), hi = Math.max(u, ic, ...ys);
+  if (hi - lo < 1e-9) hi = lo + 1;
+  const pad = (hi - lo) * 0.1;
+  GS = plotFrame($('scope'), $('gScope'), { H: [model === 'second' ? 270 : 190, 200], x0: 0, x1: Tmax, y0: lo - pad, y1: hi + pad, xName: 'time t (s)', yName: P.yName });
+  const g = GS.inner, X = GS.X, Y = GS.Y, t = frac * Tmax, s = sig(t);
+  el(g, 'line', { x1: X(0), x2: X(Tmax), y1: Y(u), y2: Y(u), stroke: '#2a7a3a', 'stroke-width': 1.8, 'stroke-dasharray': '6 4' });
+  let d = '';
+  ys.forEach((v, i) => { d += (i ? 'L' : 'M') + X(Tmax * i / N).toFixed(2) + ' ' + Y(v).toFixed(2); });
+  el(g, 'path', { d, fill: 'none', stroke: '#2c5f8a', 'stroke-width': 2.6 });
+  el(g, 'line', { x1: X(t), x2: X(t), y1: GS.mT, y2: GS.H - GS.mB, stroke: '#b05a10', 'stroke-width': 1.5 });
+  el(g, 'circle', { cx: X(t), cy: Y(s.y), r: 5.5, fill: '#b05a10', stroke: '#fff', 'stroke-width': 1.5 });
+  legend($('gScope'), GS.W - GS.mR - (GS.small ? 104 : 118), GS.H - GS.mB - 30, [['#2c5f8a', '', 'output'], ['#2a7a3a', '6 4', 'input u']], GS.fs, GS.small ? 100 : 114);
+  $('scopeDesc').textContent = 'Output against time over ' + fmt(Tmax) + ' seconds; at the cursor the output is ' + sg(s.y, 3) + '.';
+}
+
+// ---- Readouts ----
+function row(cls, a, b) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + a + '</td><td>' + b + '</td></tr>'; }
+function update(keepWindow) {
+  if (!keepWindow) Tmax = windowFor(model, g1, g2, fb);
+  const t = frac * Tmax, s = sig(t), U = P.yU, two = model === 'second';
+  $('vU').textContent = sg(u, 2) + P.uU; $('vIC').textContent = sg(ic, 2) + U; $('vT').textContent = fmt(t, 3) + ' s';
+  $('vG1').textContent = sg(g1, 1); if (two) $('vG2').textContent = sg(g2, 0);
+  $('hT').textContent = fmt(t, 3) + ' s'; $('hY').textContent = sg(s.y, 3) + U;
+  let h = '', note = '', eq = '', eqT = '';
+  if (!two) {
+    h += row('', 'Input u', sg(s.u, 2) + ' V');
+    h += row('a', fb ? 'Sum output, u − y' : 'Sum output (no feedback), u', sg(s.e, 3) + ' V');
+    h += row('', 'Gain output, dy/dt', sg(s.d, 3) + ' V/s');
+    h += row('hl', 'Integrator output, y', sg(s.y, 3) + ' V');
+    h += row('g', 'Steady value', fb ? sg(u, 2) + ' V (equal to the input)' : 'none');
+    h += row('', 'Time constant, 1/K', fb ? fmt(1 / g1, 3) + ' s' : 'not defined');
+    note = fb ? (t >= 5 / g1 ? 'settled' : 'still changing') : 'no feedback: the output is a ramp';
+    eq = fb ? '\\frac{dy}{dt} = K\\,(u - y) = ' + fmt(g1, 1) + '\\,(' + fmt(u, 2) + ' - y)' : '\\frac{dy}{dt} = K\\,u = ' + fmt(g1 * u, 2);
+    eqT = fb ? 'dy/dt = K (u − y) = ' + fmt(g1, 1) + ' (' + fmt(u, 2) + ' − y)' : 'dy/dt = K u = ' + fmt(g1 * u, 2);
+  } else {
+    const wn = natFreq(g2), z = dampRatio(g1, g2);
+    const reg = z < 1e-9 ? 'undamped' : z < 1 - 1e-9 ? 'underdamped' : z <= 1 + 1e-9 ? 'critically damped' : 'overdamped';
+    h += row('', 'Input term, (k/m) u', sg(s.bu, 3) + ' m/s²');
+    h += row('a', 'Velocity feedback, (c/m) x′', fb ? sg(s.av, 3) + ' m/s²' : 'open');
+    h += row('a', 'Position feedback, (k/m) x', fb ? sg(s.bx, 3) + ' m/s²' : 'open');
+    h += row('', 'Sum output, x″', sg(s.dd, 3) + ' m/s²');
+    h += row('', 'First integrator output, x′', sg(s.v, 3) + ' m/s');
+    h += row('hl', 'Second integrator output, x', sg(s.y, 4) + ' m');
+    h += row('g', 'Natural frequency ωn = √(k/m)', fmt(wn, 2) + ' rad/s');
+    h += row('g', 'Damping ratio ζ = (c/m) / (2 ωn)', fb ? fmt(z, 3) + ' (' + reg + ')' : 'no feedback');
+    note = fb ? reg : 'no feedback: the output keeps accelerating';
+    eq = fb ? "x'' = -" + fmt(g1, 1) + "\\,x' - " + fmt(g2, 0) + '\\,x + ' + fmt(g2, 0) + '\\,u' : "x'' = " + fmt(g2, 0) + '\\,u = ' + fmt(g2 * u, 2);
+    eqT = fb ? 'x″ = −' + fmt(g1, 1) + ' x′ − ' + fmt(g2, 0) + ' x + ' + fmt(g2, 0) + ' u' : 'x″ = ' + fmt(g2, 0) + ' u = ' + fmt(g2 * u, 2);
+  }
+  $('tbl').innerHTML = h; $('hNote').textContent = note;
+  const e = $('eqn');
+  if (hasKatex()) { try { katex.render(eq, e, { displayMode: true, throwOnError: false }); } catch (err) { e.textContent = eqT; } } else e.textContent = eqT;
+  $('live').textContent = '';
+  drawDiagram(); drawScope();
+}
+
+// ---- Wiring ----
+function setRange(id, r, v) { const s = $(id); s.min = r[0]; s.max = r[1]; s.step = r[2]; s.value = v; }
+function loadModel(m, reset) {
+  model = m; P = PRE[m];
+  if (reset) { u = P.u; g1 = P.g1; g2 = P.g2 || g2; ic = P.ic; fb = true; frac = 0.15; $('cFb').checked = true; $('sT').value = frac; }
+  setRange('sU', P.uR, u); setRange('sG1', P.g1R, g1); setRange('sIC', P.icR, ic);
+  $('rowG2').style.display = m === 'second' ? '' : 'none';
+  if (m === 'second') { setRange('sG2', P.g2R, g2); $('lG2').textContent = P.l2; }
+  $('lG1').textContent = P.l1; $('lIC').textContent = P.lic; $('mNote').textContent = P.note;
+  syncSeg(); update();
+}
+function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; $('bPlay').textContent = 'Run'; }
+document.querySelectorAll('input[name=m]').forEach(rb => rb.addEventListener('change', () => { stop(); loadModel(rb.value, true); }));
+$('sU').addEventListener('input', () => { u = +$('sU').value; update(); });
+$('sG1').addEventListener('input', () => { g1 = +$('sG1').value; update(); });
+$('sG2').addEventListener('input', () => { g2 = +$('sG2').value; update(); });
+$('sIC').addEventListener('input', () => { ic = +$('sIC').value; update(); });
+$('sT').addEventListener('input', () => { stop(); frac = +$('sT').value; update(true); });
+$('cFb').addEventListener('change', () => { fb = $('cFb').checked; update(); });
+$('bReset').addEventListener('click', () => { stop(); loadModel(model, true); });
+$('bPlay').addEventListener('click', () => {
+  if (raf) { stop(); return; }
+  $('bPlay').textContent = 'Pause';
+  let start = null; const from = frac >= 0.999 ? 0 : frac;
+  const step = ts => {
+    if (start === null) start = ts;
+    frac = Math.min(1, from + (ts - start) / 7000);
+    $('sT').value = frac; update(true);
+    if (frac < 1) raf = requestAnimationFrame(step); else stop();
+  };
+  raf = requestAnimationFrame(step);
+});
+(function () {                                    // drag across the scope to move the time cursor
+  const svg = $('scope'); let on = false;
+  const set = ev => { if (!GS) return; const x = svgPoint(svg, ev).x; frac = Math.max(0, Math.min(1, GS.toX(x) / Tmax)); $('sT').value = frac; update(true); };
+  svg.addEventListener('pointerdown', ev => { stop(); on = true; svg.setPointerCapture(ev.pointerId); set(ev); });
+  svg.addEventListener('pointermove', ev => { if (on) set(ev); });
+  svg.addEventListener('pointerup', () => { on = false; }); svg.addEventListener('pointercancel', () => { on = false; });
+})();
+let rz = 0;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => update(true), 80); });
+window.addEventListener('load', () => loadModel('first', true));
+loadModel('first', true);
+</script>
+<script>
+// ---- Wide layout fit: shrink the plots just enough that the picture fits the height of the frame it is shown in ----
+(function () {
+  const mq = window.matchMedia('(min-width: 840px)');
+  const card = document.querySelector('.card'), stage = document.querySelector('.stage'), head = document.querySelector('.card-header');
+  if (!card || !stage || !head) return;
+  let sig = '', queued = false;
+  function fit() {
+    queued = false;
+    const svgs = Array.prototype.slice.call(stage.querySelectorAll('svg'));
+    svgs.forEach(function (s) { s.style.maxHeight = ''; });
+    if (!mq.matches) { card.style.removeProperty('--head-h'); return; }
+    const top = Math.ceil(head.getBoundingClientRect().height) + 8;
+    card.style.setProperty('--head-h', top + 'px');
+    const avail = window.innerHeight - top - 8, stageH = stage.getBoundingClientRect().height;
+    if (avail < 300 || stageH <= avail) return;
+    const rows = {};                                   // plots that sit side by side share one row
+    svgs.forEach(function (s) { const r = s.getBoundingClientRect(); if (r.height > 0) { const k = Math.round(r.top / 12); rows[k] = Math.max(rows[k] || 0, r.height); } });
+    let plotH = 0; Object.keys(rows).forEach(function (k) { plotH += rows[k]; });
+    if (!plotH) return;
+    const scale = Math.max(0.6, (avail - (stageH - plotH)) / plotH);
+    if (scale < 1) svgs.forEach(function (s) { const h = s.getBoundingClientRect().height; if (h > 0) s.style.maxHeight = Math.floor(h * scale) + 'px'; });
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(fit); } }
+  function changed() {                                 // refit only when a plot's own height changes
+    const now = Array.prototype.map.call(stage.querySelectorAll('svg'), function (s) { return s.getAttribute('height') + '/' + s.getAttribute('viewBox'); }).join('|') + '@' + window.innerWidth + 'x' + window.innerHeight;
+    if (now !== sig) { sig = now; ask(); }
+  }
+  new MutationObserver(changed).observe(stage, { subtree: true, attributes: true, attributeFilter: ['height', 'viewBox'] });
+  window.addEventListener('resize', function () { setTimeout(changed, 120); });
+  window.addEventListener('load', function () { setTimeout(function () { sig = ''; changed(); }, 60); });
+  changed();
+})();
+</script>
+</body>
+</html>

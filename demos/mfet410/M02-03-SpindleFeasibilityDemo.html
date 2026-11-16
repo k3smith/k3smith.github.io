@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spindle Curve Feasibility: MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #ecf1f6; padding: 16px; color: #222; min-height: 100vh;
+}
+.card {
+  max-width: 940px; margin: 0 auto; background: #fff; border-radius: 10px;
+  box-shadow: 0 3px 16px rgba(0,0,0,0.14); overflow: hidden;
+}
+.card-header {
+  background: linear-gradient(135deg, #1F3A5F 0%, #2c5f8a 100%);
+  color: white; padding: 18px 26px 14px;
+}
+.card-header h1 { font-size: 1.15em; font-weight: 600; margin-bottom: 4px; }
+.card-header p  { font-size: 0.8em; opacity: 0.9; line-height: 1.45; }
+
+.stage { background: #f7f9fc; border-bottom: 1px solid #dde4ec; padding-top: 8px; }
+.stage svg { display: block; width: 100%; }
+.verdict {
+  margin: 4px 14px 0; padding: 9px 14px; border-radius: 6px; font-size: 0.9em; line-height: 1.45;
+  border-left: 5px solid #2a7a3a; background: #eaf5ec; color: #1d4f27;
+}
+.verdict.warn { border-left-color: #b05a10; background: #fdf1e3; color: #6b3a0c; }
+.verdict.bad  { border-left-color: #b03030; background: #fbeaea; color: #7a1f1f; }
+.verdict b { font-weight: 700; }
+.legend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px;
+  padding: 9px 12px 11px; font-size: 0.76em; color: #5a6b80;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend svg { width: 30px; height: 10px; flex: none; }
+
+.scenario-note {
+  background: #fff8ec; border-left: 3px solid #D85A30;
+  padding: 9px 14px; font-size: 0.78em; color: #5a4a2a;
+  margin: 12px 22px; border-radius: 0 5px 5px 0; line-height: 1.55;
+}
+.bottom-panel { display: grid; grid-template-columns: 1fr 1fr; }
+.controls { padding: 18px 22px; border-right: 1px solid #e8ecf1; min-width: 0; }
+.outputs  { padding: 18px 22px; min-width: 0; }
+.panel-title {
+  font-size: 0.72em; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: #1F3A5F; margin-bottom: 13px;
+  padding-bottom: 6px; border-bottom: 2px solid #dde8f2;
+}
+.flabel { font-size: 0.82em; color: #555; margin: 12px 0 5px; display: block; }
+.seg { display: flex; gap: 6px; margin-bottom: 12px; }
+.seg button {
+  flex: 1; padding: 8px 4px; font: inherit; font-size: 0.8em; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #f4f7fb; color: #1F3A5F; cursor: pointer; line-height: 1.3;
+}
+.seg button[aria-pressed=true] { background: #1F3A5F; color: #fff; border-color: #1F3A5F; font-weight: 600; }
+.mat-row { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 12px; }
+.mat-row select {
+  width: 100%; font: inherit; font-size: 0.82em; padding: 6px; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #fff; color: #222;
+}
+.mat-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mat-nums label { font-size: 0.8em; color: #555; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.slider-row { margin-bottom: 10px; }
+.slider-row .lab {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 0.82em; color: #555; margin-bottom: 2px;
+}
+.slider-row .lab .u { color: #5a6b80; }
+input[type=number] {
+  width: 74px; font: inherit; font-size: 0.86em; font-weight: 700; color: #1F3A5F; text-align: right;
+  padding: 3px 5px; border: 1px solid #c0cad4; border-radius: 4px; background: #fff; flex: none;
+}
+input[type=range] { width: 100%; accent-color: #1F3A5F; cursor: pointer; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #D85A30; outline-offset: 1px; }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-row button {
+  flex: 1; min-width: 100px; padding: 7px 4px; font: inherit; font-size: 0.76em; border: 1px solid #c0cad4;
+  border-radius: 5px; background: #f4f7fb; color: #1F3A5F; cursor: pointer;
+}
+.btn-row button:hover, .seg button:hover { background: #e2ecf6; }
+.seg button[aria-pressed=true]:hover { background: #1F3A5F; }
+.preset-note { font-size: 0.74em; color: #5a6b80; line-height: 1.5; margin-top: 8px; min-height: 3em; }
+.result-table { width: 100%; border-collapse: collapse; }
+.result-table tr { border-bottom: 1px solid #f0f3f7; }
+.result-table tr:last-child { border-bottom: none; }
+.result-table td { padding: 6px 3px; font-size: 0.82em; vertical-align: middle; }
+.result-table td:first-child { color: #555; }
+.result-table td:last-child { text-align: right; font-weight: 700; color: #1F3A5F; font-size: 0.88em; white-space: nowrap; }
+.result-table tr.ok td:last-child { color: #2a7a3a; }
+.result-table tr.warn td:last-child { color: #b05a10; }
+.result-table tr.bad td:last-child { color: #b03030; }
+.result-table tr.sub td { font-size: 0.76em; color: #5a6b80; padding-top: 2px; }
+.result-table tr.sub td:last-child { color: #5a6b80; font-weight: 600; }
+.live { margin-top: 12px; font-size: 0.84em; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 4px 0; }
+.live .katex { font-size: 1.05em; }
+.eqn { margin-top: 10px; padding: 6px; background: #f7f9fc; border-radius: 6px; overflow-x: auto; overflow-y: hidden; font-size: 0.8em; }
+.eqn .katex-display { margin: 0.45em 0; }
+.cascade-bar {
+  background: #E7EDF4; padding: 11px 22px; border-top: 1px solid #dde8f2;
+  font-size: 0.78em; color: #3d4c5e; line-height: 1.65;
+}
+.cascade-bar strong { color: #1F3A5F; }
+[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  body { padding: 8px; }
+  .card-header { padding: 14px 16px 12px; }
+  .bottom-panel { grid-template-columns: 1fr; }
+  .controls { border-right: none; border-bottom: 1px solid #e8ecf1; padding: 16px; }
+  .outputs { padding: 16px; }
+  .scenario-note { margin: 12px; }
+  .cascade-bar { padding: 11px 16px; }
+  .verdict { margin: 4px 8px 0; }
+}
+
+/* ---- Landscape workbench: controls beside the plot, sized to fit one laptop screen ---- */
+.card { max-width: 1400px; }
+.card-header { padding: 12px 22px 10px; }
+.bench { display: grid; grid-template-columns: 400px minmax(0, 1fr) 330px; grid-template-areas: "c s o"; align-items: start; border-bottom: 1px solid #dde4ec; }
+.bench > .controls { grid-area: c; padding: 12px 16px; overflow-y: auto; border-right: 1px solid #e8ecf1; scrollbar-gutter: stable; }
+.bench > .stage { grid-area: s; border-bottom: none; padding-bottom: 2px; }
+.bench > .outputs { grid-area: o; padding: 12px 16px; overflow-y: auto; border-left: 1px solid #e8ecf1; scrollbar-gutter: stable; }
+.bench .slider-row { margin-bottom: 7px; }
+@media (min-width: 880px) { #rowsMain, #rowsT, #rowsM, #rowsSetup { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: end; } }
+.bench select { max-width: 100%; min-width: 0; }
+.bench .line label { flex-wrap: wrap; }
+.bench .preset-note { min-height: 0; }
+.bench .controls .btn-row button { min-width: 0; flex: 1 1 0; }
+.bench .panel-title { margin-bottom: 9px; }
+.bench .legend { padding: 6px 10px 6px; gap: 2px 16px; }
+.scroll-hint { display: none; position: sticky; bottom: -12px; margin: 0 -16px -12px; padding: 14px 0 4px; text-align: center; font-size: 0.7em; color: #5a6b80; background: linear-gradient(rgba(255,255,255,0), #fff 55%); pointer-events: none; }
+.scrolls > .scroll-hint { display: block; }
+@media (max-width: 1179px) {
+  .bench { grid-template-columns: 400px minmax(0, 1fr); grid-template-areas: "c s" "o o"; }
+  .bench > .outputs { border-left: none; border-top: 1px solid #e8ecf1; max-height: none !important; display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; align-content: start; }
+  .bench > .outputs > .panel-title { grid-column: 1 / -1; }
+  .bench > .outputs > table { grid-column: 1; grid-row: 2 / span 6; align-self: start; }
+  .bench > .outputs > :not(.panel-title):not(table) { grid-column: 2; }
+  .bench > .outputs > .scroll-hint { display: none !important; }
+}
+@media (max-width: 879px) {
+  .bench { grid-template-columns: 1fr; grid-template-areas: "s" "c" "o"; }
+  .bench > .controls { max-height: none !important; border-right: none; border-top: 1px solid #e8ecf1; padding: 16px; }
+  .bench > .controls > .scroll-hint { display: none !important; }
+  .bench > .outputs { display: block; padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <h1>Spindle Curve Feasibility</h1>
+    <p>MFET 410 · Module 2 &nbsp;|&nbsp; A cut is feasible only if the spindle can supply both the torque and the power it needs at that speed.</p>
+  </div>
+
+  <div class="bench">
+    <div class="controls">
+      <div class="panel-title">Machine and Cut</div>
+      <div class="btn-row" role="group" aria-label="Try these presets">
+        <button type="button" data-p="we120">WE 2.3-A, &Oslash;120</button>
+        <button type="button" data-p="we60">WE 2.3-A, &Oslash;60</button>
+        <button type="button" data-p="cp">Checkpoint 2.3-A (milling)</button>
+        <button type="button" data-p="reset">Reset</button>
+      </div>
+      <p class="preset-note" style="margin:6px 0 10px" id="presetNote" aria-live="polite"></p>
+
+      <div class="seg" role="group" aria-label="Machine and operation">
+        <button type="button" id="bTC" aria-pressed="true">TC-R1 lathe<br>turning</button>
+        <button type="button" id="bVMC" aria-pressed="false">VMC-R1 mill<br>side milling</button>
+      </div>
+
+      <div class="mat-row">
+        <label class="flabel" for="selMat" style="margin:0">Workpiece material (Kienzle constants, Page 2.2)</label>
+        <select id="selMat"></select>
+        <div class="mat-nums">
+          <label for="nKc1"><span>k<sub>c1</sub> <span class="u">(N/mm&sup2;)</span></span><input type="number" id="nKc1" min="200" max="4000" step="5"></label>
+          <label for="nMc"><span>m<sub>c</sub></span><input type="number" id="nMc" min="0.05" max="0.5" step="0.01"></label>
+        </div>
+      </div>
+
+      <div id="rowsCommon"></div>
+      <div id="rowsT"></div>
+      <div id="rowsM" hidden></div>
+
+      <div class="scroll-hint" aria-hidden="true">scroll for more</div>
+    </div>
+
+    <div class="stage">
+    <svg id="plot" role="img" aria-labelledby="plotDesc"><desc id="plotDesc"></desc><g id="plotG"></g></svg>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+    <div class="legend" aria-hidden="true">
+      <span><svg viewBox="0 0 30 10"><line x1="0" y1="5" x2="30" y2="5" stroke="#1F3A5F" stroke-width="2.5"/></svg>Continuous rating</span>
+      <span><svg viewBox="0 0 30 10"><line x1="0" y1="5" x2="30" y2="5" stroke="#1F3A5F" stroke-width="2" stroke-dasharray="6 4"/></svg>30-minute rating</span>
+      <span><svg viewBox="0 0 30 10"><circle cx="15" cy="5" r="4.5" fill="#D85A30" stroke="#fff" stroke-width="1"/></svg>This cut (required)</span>
+      <span><svg viewBox="0 0 30 10"><line x1="15" y1="0" x2="15" y2="10" stroke="#5a6b80" stroke-width="1.5" stroke-dasharray="2 2"/></svg>Base speed</span>
+    </div>
+  </div>
+
+    <div class="outputs">
+      <div class="panel-title">Live Readouts</div>
+      <table class="result-table">
+        <tr><td id="lH"></td><td id="rH"></td></tr>
+        <tr><td>Specific cutting force k<sub>c</sub></td><td id="rKc"></td></tr>
+        <tr id="rowFc"><td>Cutting force F<sub>c</sub></td><td id="rFc"></td></tr>
+        <tr id="rowVf" hidden><td>Table feed v<sub>f</sub></td><td id="rVf"></td></tr>
+        <tr id="rowPc" hidden><td>Cutting power at the tool P<sub>c</sub></td><td id="rPc"></td></tr>
+        <tr id="rowN"><td>Spindle speed n</td><td id="rN"></td></tr>
+        <tr id="rowT"><td>Required torque T<sub>req</sub></td><td id="rT"></td></tr>
+        <tr class="sub"><td>Available torque: continuous | 30 min</td><td id="rTa"></td></tr>
+        <tr class="sub"><td>Torque margin on continuous</td><td id="rTm"></td></tr>
+        <tr id="rowP"><td>Required motor power P<sub>req</sub></td><td id="rP"></td></tr>
+        <tr class="sub"><td>Available power: continuous | 30 min</td><td id="rPa"></td></tr>
+        <tr class="sub"><td>Power margin on continuous</td><td id="rPm"></td></tr>
+        <tr id="rowLoad"><td>Load: continuous | 30 min</td><td id="rLoad"></td></tr>
+        <tr><td>Largest a<sub>p</sub> on the continuous rating</td><td id="rApMax"></td></tr>
+      </table>
+      <div class="live" id="live" aria-hidden="true"></div>
+      <div class="eqn" id="eqnT">$$h=f\sin\kappa_r \qquad k_c=k_{c1}\,h^{-m_c}\left(1-\frac{\gamma}{100}\right) \qquad F_c=k_c\,a_p\,f$$ $$n=\frac{1000\,v_c}{\pi D} \qquad T_{req}=\frac{F_c\,(D/2)}{1000\,\eta} \qquad P_{req}=\frac{F_c\,v_c}{60\,000\,\eta}$$</div>
+      <div class="eqn" id="eqnM" hidden>$$\varphi_s=\arccos\!\left(1-\frac{2a_e}{D_c}\right) \qquad h_m=\frac{f_z\,(1-\cos\varphi_s)}{\varphi_s}$$ $$v_f=z\,f_z\,n \qquad P_c=\frac{a_p\,a_e\,v_f\,k_c(h_m)}{60\times10^{6}}$$ $$P_{req}=\frac{P_c}{\eta} \qquad T_{req}=\frac{P_{req}}{\omega}$$</div>
+      <div class="scroll-hint" aria-hidden="true">scroll for more</div>
+    </div>
+  </div>
+
+  <div class="scenario-note">
+    <strong>Key idea:</strong> A spindle drive gives <em>constant torque</em> from zero up to its <em>base speed</em>, then <em>constant power</em> up to maximum speed. The <em>continuous rating</em> can be held indefinitely; the <em>30-minute rating</em> is a short-time rating for brief heavy cuts. The cut sets the speed (from cutting speed and diameter) and the force (from the material and the chip). Required torque and power are referred to the motor through the drive efficiency &eta; = 0.85. The TC-R1 and VMC-R1 are the course reference machines (fictional composites; data from the Reference Machines page).
+  </div>
+
+  <div class="cascade-bar">
+    <strong>In practice:</strong> For a given cut, the fraction of available torque used and the fraction of available power used are the same number, because power is torque times angular speed. What changes is which rating sets the ceiling. Below base speed the torque line is the limit, and only a smaller force (less depth or feed) helps; turning the spindle faster does not add torque. Above base speed the power line is the limit, and the fix is a lower removal rate. Large diameters at low rpm are torque-limited; small diameters and soft materials at high rpm are power-limited. Check both, every time. You will run this check for your capstone roughing cut in Assignment 1.
+  </div>
+</div>
+
+<script>
+// ---- Course data (Reference Machines page and Page 2.2). Do not edit without the course pages. ----
+const ETA = 0.85;
+const MACH = {
+  tc:  { name: 'TC-R1',  Tc: 105, T30: 143, Pc: 11, P30: 15, base: 1000, nmin: 50, nmax: 4500 },
+  vmc: { name: 'VMC-R1', Tc: 70,  T30: 95,  Pc: 11, P30: 15, base: 1500, nmin: 60, nmax: 12000 }
+};
+const MATS = [
+  { id: '4140',  name: '4140 low-alloy steel, annealed',  kc1: 1775, mc: 0.24 },
+  { id: '304',   name: '304 and 316L austenitic stainless', kc1: 2150, mc: 0.20 },
+  { id: '174',   name: '17-4 PH stainless',               kc1: 1875, mc: 0.21 },
+  { id: 'al',    name: '6061 and 7075 aluminum',          kc1: 800,  mc: 0.25 },
+  { id: 'c958',  name: 'C95800 nickel-aluminum bronze',   kc1: 1065, mc: 0.29 }
+];
+const CTL = {
+  c: [ { k: 'gamma', label: 'Rake angle &gamma;', unit: '&deg;', min: -10, max: 20, step: 1, d: 0 } ],
+  t: [
+    { k: 'vc', label: 'Cutting speed v<sub>c</sub>', unit: 'm/min', min: 30, max: 1000, step: 5, d: 0 },
+    { k: 'f',  label: 'Feed f', unit: 'mm/rev', min: 0.05, max: 0.60, step: 0.01, d: 2 },
+    { k: 'ap', label: 'Depth of cut a<sub>p</sub>', unit: 'mm', min: 0.2, max: 8, step: 0.1, d: 1 },
+    { k: 'D',  label: 'Workpiece diameter D', unit: 'mm', min: 20, max: 300, step: 1, d: 0 },
+    { k: 'kr', label: 'Entering angle &kappa;<sub>r</sub>', unit: '&deg;', min: 45, max: 95, step: 1, d: 0 }
+  ],
+  m: [
+    { k: 'vc', label: 'Cutting speed v<sub>c</sub>', unit: 'm/min', min: 30, max: 1000, step: 5, d: 0 },
+    { k: 'Dc', label: 'Cutter diameter D<sub>c</sub>', unit: 'mm', min: 4, max: 80, step: 1, d: 0 },
+    { k: 'z',  label: 'Number of teeth z', unit: '', min: 1, max: 8, step: 1, d: 0 },
+    { k: 'ae', label: 'Radial engagement a<sub>e</sub>', unit: 'mm', min: 0.5, max: 80, step: 0.5, d: 1 },
+    { k: 'ap', label: 'Axial depth a<sub>p</sub>', unit: 'mm', min: 1, max: 40, step: 0.5, d: 1 },
+    { k: 'fz', label: 'Feed per tooth f<sub>z</sub>', unit: 'mm', min: 0.01, max: 0.40, step: 0.005, d: 3 }
+  ]
+};
+function defaults() {
+  return {
+    mach: 'tc', mat: '4140', kc1: 1775, mc: 0.24,
+    c: { gamma: 0 },
+    t: { vc: 200, f: 0.20, ap: 3.0, D: 120, kr: 95 },
+    m: { vc: 300, Dc: 16, z: 4, ae: 4, ap: 16, fz: 0.06 }
+  };
+}
+let S = defaults();
+
+// ---- Model (must match Page 2.3 and Worked Example 2.3-A) ----
+const omega = n => 2 * Math.PI * n / 60;                       // rad/s
+function availT(m, n, r) {                                     // N·m at the motor
+  const Tf = r === 'c' ? m.Tc : m.T30, P = r === 'c' ? m.Pc : m.P30;
+  return n > 0 ? Math.min(Tf, P * 1000 / omega(n)) : Tf;
+}
+function availP(m, n, r) {                                     // kW at the motor
+  const Tf = r === 'c' ? m.Tc : m.T30, P = r === 'c' ? m.Pc : m.P30;
+  return Math.min(P, Tf * omega(n) / 1000);
+}
+function limitName(m, n, r) {                                  // which line is the ceiling at speed n
+  const Tf = r === 'c' ? m.Tc : m.T30, P = r === 'c' ? m.Pc : m.P30;
+  return (n <= 0 || Tf <= P * 1000 / omega(n)) ? 'torque' : 'power';
+}
+function compute(s) {
+  const m = MACH[s.mach], rake = 1 - s.c.gamma / 100, o = { m: m, mode: s.mach === 'tc' ? 't' : 'm' };
+  if (o.mode === 't') {
+    const q = s.t;
+    o.h = q.f * Math.sin(q.kr * Math.PI / 180);
+    o.kc = s.kc1 * Math.pow(o.h, -s.mc) * rake;
+    o.Fc = o.kc * q.ap * q.f;
+    o.n = 1000 * q.vc / (Math.PI * q.D);
+    o.T = o.Fc * (q.D / 2) / (1000 * ETA);
+    o.P = o.Fc * q.vc / (60000 * ETA);
+    o.ap = q.ap;
+  } else {
+    const q = s.m;
+    o.phi = Math.acos(1 - 2 * q.ae / q.Dc);
+    o.h = q.fz * (1 - Math.cos(o.phi)) / o.phi;                // average chip thickness h_m
+    o.kc = s.kc1 * Math.pow(o.h, -s.mc) * rake;
+    o.n = 1000 * q.vc / (Math.PI * q.Dc);
+    o.vf = q.z * q.fz * o.n;
+    o.Pcut = q.ap * q.ae * o.vf * o.kc / 6e7;
+    o.P = o.Pcut / ETA;
+    o.T = o.P * 1000 / omega(o.n);
+    o.ap = q.ap;
+  }
+  o.TaC = availT(m, o.n, 'c'); o.Ta30 = availT(m, o.n, '30');
+  o.PaC = availP(m, o.n, 'c'); o.Pa30 = availP(m, o.n, '30');
+  o.loadC = o.T / o.TaC; o.load30 = o.T / o.Ta30;
+  o.limC = limitName(m, o.n, 'c'); o.lim30 = limitName(m, o.n, '30');
+  o.apMax = o.ap / o.loadC;
+  o.tooFast = o.n > m.nmax; o.tooSlow = o.n < m.nmin;
+  o.status = (o.tooFast || o.tooSlow || o.load30 > 1) ? 'bad' : (o.loadC > 1 ? 'warn' : 'ok');
+  return o;
+}
+
+// ---- Helpers ----
+const $ = id => document.getElementById(id);
+const fx = (v, d) => (isFinite(v) ? v.toFixed(d) : 'n/a');
+const pct = v => (isFinite(v) ? (v * 100 < 999.5 ? (v * 100).toFixed(0) : '>999') + '%' : 'n/a');
+const hasKatex = () => typeof window.katex !== 'undefined';
+const snap = (v, c) => { v = Math.min(c.max, Math.max(c.min, v)); return +(Math.round(v / c.step) * c.step).toFixed(c.d); };
+
+// ---- Build the slider rows (range plus number box for exact entry) ----
+function buildRows(hostId, grp) {
+  const host = $(hostId);
+  CTL[grp].forEach(c => {
+    const rid = 's_' + grp + '_' + c.k, nid = 'n_' + grp + '_' + c.k;
+    const plain = c.label.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, x => ({ '&gamma;': 'gamma', '&kappa;': 'kappa' }[x] || ''));
+    const row = document.createElement('div'); row.className = 'slider-row';
+    row.innerHTML = '<div class="lab"><label for="' + rid + '">' + c.label + (c.unit ? ' <span class="u">(' + c.unit + ')</span>' : '') + '</label>' +
+      '<input type="number" id="' + nid + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" aria-label="' + plain + ', type a value"></div>' +
+      '<input type="range" id="' + rid + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '">';
+    host.appendChild(row);
+    const set = raw => { if (raw === '' || isNaN(+raw)) return; S[grp][c.k] = snap(+raw, c); clearNote(); update(); };
+    $(rid).addEventListener('input', e => set(e.target.value));
+    $(nid).addEventListener('change', e => set(e.target.value));
+    $(nid).addEventListener('keydown', e => { if (e.key === 'Enter') set(e.target.value); });
+  });
+}
+function syncInputs() {
+  if (S.m.ae > S.m.Dc) S.m.ae = S.m.Dc;
+  ['c', 't', 'm'].forEach(grp => CTL[grp].forEach(c => {
+    const r = $('s_' + grp + '_' + c.k), n = $('n_' + grp + '_' + c.k);
+    if (grp === 'm' && c.k === 'ae') { r.max = S.m.Dc; n.max = S.m.Dc; }
+    r.value = S[grp][c.k];
+    if (document.activeElement !== n) n.value = S[grp][c.k].toFixed(c.d);
+  }));
+  if (document.activeElement !== $('nKc1')) $('nKc1').value = S.kc1;
+  if (document.activeElement !== $('nMc')) $('nMc').value = S.mc.toFixed(2);
+  $('selMat').value = S.mat;
+  const tc = S.mach === 'tc';
+  $('bTC').setAttribute('aria-pressed', tc); $('bVMC').setAttribute('aria-pressed', !tc);
+  $('rowsT').hidden = !tc; $('rowsM').hidden = tc;
+  $('eqnT').hidden = !tc; $('eqnM').hidden = tc;
+  $('rowFc').hidden = !tc; $('rowVf').hidden = tc; $('rowPc').hidden = tc;
+}
+
+// ---- Verdict text ----
+function verdict(o) {
+  const m = o.m, side = o.n < m.base ? 'below' : 'above';
+  if (o.tooFast) return ['bad', '<b>Not feasible: speed-limited.</b> This cut needs ' + fx(o.n, 0) + ' rpm, above the ' + m.name + ' maximum of ' + m.nmax + ' rpm. Lower the cutting speed or use a larger diameter.'];
+  if (o.tooSlow) return ['bad', '<b>Not feasible: speed-limited.</b> This cut needs ' + fx(o.n, 0) + ' rpm, below the ' + m.name + ' minimum of ' + m.nmin + ' rpm. Raise the cutting speed or use a smaller diameter.'];
+  if (o.status === 'bad') return ['bad', '<b>Not feasible: ' + o.lim30 + '-limited.</b> At ' + fx(o.n, 0) + ' rpm the cut needs ' + pct(o.load30) + ' of the 30-minute ' + o.lim30 + ' (' + pct(o.loadC) + ' of continuous). ' +
+    (o.lim30 === 'torque' ? 'Reduce the cutting force: less depth of cut or feed.' : 'Reduce the removal rate: less depth, feed, or cutting speed.')];
+  if (o.status === 'warn') return ['warn', '<b>' + (o.limC === 'torque' ? 'Torque' : 'Power') + '-limited on the continuous rating.</b> The cut needs ' + pct(o.loadC) + ' of the continuous ' + o.limC + ' at ' + fx(o.n, 0) + ' rpm. It fits the 30-minute rating (' + pct(o.load30) + '), so it is feasible for short cuts only.'];
+  return ['ok', '<b>Feasible on the continuous rating.</b> At ' + fx(o.n, 0) + ' rpm (' + side + ' the ' + m.base + ' rpm base speed) the nearer limit is ' + o.limC + ': the cut uses ' + pct(o.loadC) + ' of the continuous ' + o.limC + '.' + (o.loadC > 0.9 ? ' Almost no margin for a dull insert or a hard spot.' : '')];
+}
+
+// ---- Plots (hand-rolled SVG) ----
+function niceStep(range, target) {
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function draw(o) {
+  const svg = $('plot'), m = o.m;
+  const W = Math.max(300, svg.clientWidth || 900), small = W < 520;
+  const mL = small ? 40 : 52, mR = small ? 12 : 20, ph = small ? 150 : (benchMode() ? 148 : 172), top = 24, gap = 30, bot = 38;
+  const H = top + ph + gap + ph + bot, pw = W - mL - mR, fs = small ? 10 : 11;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('height', H);
+  const X = n => mL + Math.min(1, Math.max(0, n / m.nmax)) * pw;
+  const col = { ok: '#2a7a3a', warn: '#b05a10', bad: '#b03030' }[o.status];
+  let g = '';
+  const xStep = niceStep(m.nmax, Math.max(3, Math.floor(pw / 70)));
+
+  function panel(y0, ymaxCurve, req, fn, unit, title, dReq) {
+    const ymax = Math.max(ymaxCurve * 1.15, Math.min(req * 1.15, ymaxCurve * 3));
+    const Y = v => y0 + ph - Math.min(1, Math.max(0, v / ymax)) * ph;
+    let s = '<rect x="' + mL + '" y="' + y0 + '" width="' + pw + '" height="' + ph + '" fill="#fff" stroke="#c9d3de"/>';
+    const yStep = niceStep(ymax, 4);
+    for (let v = 0; v <= ymax + 1e-9; v += yStep) {
+      s += '<line x1="' + mL + '" x2="' + (mL + pw) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#eef1f5"/>' +
+        '<text x="' + (mL - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="' + fs + '" fill="#5a6b80">' + (+v.toFixed(6)) + '</text>';
+    }
+    for (let n = 0; n <= m.nmax + 1e-9; n += xStep) s += '<line x1="' + X(n) + '" x2="' + X(n) + '" y1="' + y0 + '" y2="' + (y0 + ph) + '" stroke="#eef1f5"/>';
+    // sampled rating curves
+    const N = 240, ptsC = [], pts30 = [];
+    const ns = [m.base, m.P30 * 1000 / m.T30 * 60 / (2 * Math.PI), m.Pc * 1000 / m.Tc * 60 / (2 * Math.PI)];
+    for (let i = 0; i <= N; i++) ns.push(m.nmax * i / N);
+    ns.sort((a, b) => a - b);
+    ns.forEach(n => { ptsC.push(X(n).toFixed(1) + ',' + Y(fn(m, n, 'c')).toFixed(1)); pts30.push(X(n).toFixed(1) + ',' + Y(fn(m, n, '30')).toFixed(1)); });
+    const base = (mL + pw) + ',' + (y0 + ph) + ' ' + mL + ',' + (y0 + ph);
+    s += '<polygon points="' + pts30.join(' ') + ' ' + ptsC.slice().reverse().join(' ') + '" fill="#D85A30" opacity="0.10"/>';
+    s += '<polygon points="' + ptsC.join(' ') + ' ' + base + '" fill="#1F3A5F" opacity="0.09"/>';
+    s += '<polyline points="' + pts30.join(' ') + '" fill="none" stroke="#1F3A5F" stroke-width="1.8" stroke-dasharray="6 4"/>';
+    s += '<polyline points="' + ptsC.join(' ') + '" fill="none" stroke="#1F3A5F" stroke-width="2.5"/>';
+    // base speed and operating speed
+    s += '<line x1="' + X(m.base) + '" x2="' + X(m.base) + '" y1="' + y0 + '" y2="' + (y0 + ph) + '" stroke="#5a6b80" stroke-width="1.2" stroke-dasharray="2 3"/>';
+    const px = X(o.n), py = Y(req), off = req > ymax || o.n > m.nmax;
+    s += '<line x1="' + px + '" x2="' + px + '" y1="' + y0 + '" y2="' + (y0 + ph) + '" stroke="' + col + '" stroke-width="1" opacity="0.55"/>';
+    s += '<line x1="' + mL + '" x2="' + px + '" y1="' + py + '" y2="' + py + '" stroke="' + col + '" stroke-width="1" opacity="0.55"/>';
+    s += '<circle cx="' + px + '" cy="' + py + '" r="6.5" fill="#D85A30" stroke="' + col + '" stroke-width="2.5"/>';
+    const right = px < mL + pw * 0.6, lx = right ? px + 11 : px - 11, ly = py < y0 + 22 ? py + 16 : py - 9;
+    s += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + (right ? 'start' : 'end') + '" font-size="' + (fs + 1) + '" font-weight="700" fill="' + col + '" paint-order="stroke" stroke="#fff" stroke-width="3">' +
+      (small ? '' : 'needs ') + fx(req, dReq) + ' ' + unit + (off ? ' (off scale)' : '') + '</text>';
+    s += '<text x="' + mL + '" y="' + (y0 - 7) + '" font-size="' + (fs + 1) + '" font-weight="700" fill="#1F3A5F">' + title + '</text>';
+    return s;
+  }
+  const y1 = top, y2 = top + ph + gap;
+  g += panel(y1, m.T30, o.T, availT, 'N·m', 'Torque (N·m)', 1);
+  g += panel(y2, m.P30, o.P, availP, 'kW', 'Motor power (kW)', 2);
+  // region labels and base speed label on the torque panel
+  const xb = X(m.base);
+  g += '<text x="' + (xb + 5) + '" y="' + (y2 + ph - 7) + '" font-size="' + fs + '" fill="#5a6b80">base ' + m.base + ' rpm</text>';
+  if (!small) g += '<text x="' + (mL + pw) + '" y="' + (y1 - 7) + '" text-anchor="end" font-size="' + fs + '" fill="#5a6b80">constant torque below base speed, constant power above</text>';
+  // x axis ticks under the lower panel
+  for (let n = 0; n <= m.nmax + 1e-9; n += xStep) g += '<text x="' + X(n) + '" y="' + (y2 + ph + 15) + '" text-anchor="middle" font-size="' + fs + '" fill="#5a6b80">' + n + '</text>';
+  g += '<text x="' + (mL + pw / 2) + '" y="' + (y2 + ph + 32) + '" text-anchor="middle" font-size="' + (fs + 1) + '" fill="#1F3A5F" font-weight="700">Spindle speed n (rpm), ' + m.name + '</text>';
+  $('plotG').innerHTML = g;
+}
+
+// ---- Update everything ----
+function update() {
+  syncInputs();
+  const o = compute(S), m = o.m, tc = o.mode === 't';
+  $('lH').innerHTML = tc ? 'Chip thickness h' : 'Average chip thickness h<sub>m</sub>';
+  $('rH').textContent = fx(o.h, tc ? 3 : 4) + ' mm';
+  $('rKc').textContent = fx(o.kc, 0) + ' N/mm²';
+  if (tc) $('rFc').textContent = fx(o.Fc, 0) + ' N';
+  else { $('rVf').textContent = fx(o.vf, 0) + ' mm/min'; $('rPc').textContent = fx(o.Pcut, 2) + ' kW'; }
+  $('rN').textContent = fx(o.n, 0) + ' rpm' + (o.tooFast ? ' (above max)' : o.tooSlow ? ' (below min)' : '');
+  $('rowN').className = (o.tooFast || o.tooSlow) ? 'bad' : '';
+  $('rT').textContent = fx(o.T, 1) + ' N·m';
+  $('rTa').textContent = fx(o.TaC, 1) + ' | ' + fx(o.Ta30, 1) + ' N·m';
+  $('rTm').textContent = (o.TaC - o.T >= 0 ? '+' : '') + fx(o.TaC - o.T, 1) + ' N·m';
+  $('rP').textContent = fx(o.P, 2) + ' kW';
+  $('rPa').textContent = fx(o.PaC, 2) + ' | ' + fx(o.Pa30, 2) + ' kW';
+  $('rPm').textContent = (o.PaC - o.P >= 0 ? '+' : '') + fx(o.PaC - o.P, 2) + ' kW';
+  const cls = o.loadC <= 1 ? 'ok' : (o.load30 <= 1 ? 'warn' : 'bad');
+  $('rowT').className = cls; $('rowP').className = cls; $('rowLoad').className = cls;
+  $('rLoad').textContent = pct(o.loadC) + ' | ' + pct(o.load30);
+  $('rApMax').textContent = (o.tooFast || o.tooSlow) ? 'n/a (speed out of range)' : fx(o.apMax, 2) + ' mm';
+
+  const v = verdict(o);
+  $('verdict').className = 'verdict' + (v[0] === 'ok' ? '' : ' ' + v[0]);
+  $('verdict').innerHTML = v[1];
+  $('plotDesc').textContent = 'Torque and motor power against spindle speed for the ' + m.name + ', continuous and 30-minute ratings. This cut runs at ' + fx(o.n, 0) +
+    ' rpm and needs ' + fx(o.T, 1) + ' newton meters and ' + fx(o.P, 2) + ' kilowatts. ' + $('verdict').textContent;
+
+  // live substitution line
+  let src, plain;
+  if (tc) {
+    src = 'T_{req}=\\dfrac{' + fx(o.Fc, 0) + '\\times' + fx(S.t.D / 2, 1) + '}{1000\\times0.85}=' + fx(o.T, 1) + '\\ \\text{N}\\cdot\\text{m}@@P_{req}=\\dfrac{' + fx(o.Fc, 0) + '\\times' + S.t.vc + '}{60\\,000\\times0.85}=' + fx(o.P, 2) + '\\ \\text{kW}';
+    plain = 'T_req = ' + fx(o.T, 1) + ' N·m, P_req = ' + fx(o.P, 2) + ' kW';
+  } else {
+    src = 'P_c=\\dfrac{' + S.m.ap + '\\times' + S.m.ae + '\\times' + fx(o.vf, 0) + '\\times' + fx(o.kc, 0) + '}{60\\times10^{6}}=' + fx(o.Pcut, 2) + '\\ \\text{kW}@@P_{req}=\\dfrac{' + fx(o.Pcut, 2) + '}{0.85}=' + fx(o.P, 2) + '\\ \\text{kW}';
+    plain = 'P_c = ' + fx(o.Pcut, 2) + ' kW, P_req = ' + fx(o.P, 2) + ' kW';
+  }
+  const live = $('live'); live.innerHTML = '';
+  src.split('@@').forEach(part => {
+    const d = document.createElement('div'); d.style.margin = '6px 0'; live.appendChild(d);
+    if (hasKatex()) { try { katex.render(part, d, { throwOnError: false }); return; } catch (e) {} }
+    d.textContent = plain; 
+  });
+  if (!hasKatex()) live.textContent = plain;
+  draw(o);
+  syncBench();
+}
+
+// ---- Presets ----
+const PRESETS = {
+  we120() { S = defaults(); S.c.gamma = 6; S.t.kr = 93; S.t.D = 120;
+    return 'Worked Example 2.3-A at Ø120: 4140, rake 6°, entering angle 93°. The cut sits just under the continuous torque line: feasible, with no margin.'; },
+  we60() { S = defaults(); S.c.gamma = 6; S.t.kr = 93; S.t.D = 60;
+    return 'Worked Example 2.3-A at Ø60: same force and power, half the lever arm, and the spindle is now above base speed. About half the available torque is used.'; },
+  cp() { S = defaults(); S.mach = 'vmc'; S.mat = 'al'; S.kc1 = 800; S.mc = 0.25;
+    return 'Checkpoint 2.3-A: 7075 side milling on the VMC-R1, Ø16, 4 teeth. Cutting power at the tool is well within the 11 kW continuous rating.'; },
+  reset() { S = defaults(); return ''; }
+};
+function clearNote() { $('presetNote').textContent = ''; }
+
+// ---- Wire up ----
+MATS.forEach(mt => { const op = document.createElement('option'); op.value = mt.id; op.textContent = mt.name + ' (' + mt.kc1 + ' / ' + mt.mc.toFixed(2) + ')'; $('selMat').appendChild(op); });
+(function () { const op = document.createElement('option'); op.value = 'custom'; op.textContent = 'Custom (enter the constants below)'; $('selMat').appendChild(op); })();
+buildRows('rowsCommon', 'c'); buildRows('rowsT', 't'); buildRows('rowsM', 'm');
+$('selMat').addEventListener('change', e => {
+  S.mat = e.target.value; const mt = MATS.find(x => x.id === S.mat);
+  if (mt) { S.kc1 = mt.kc1; S.mc = mt.mc; } clearNote(); update();
+});
+function matNum(id, key, lo, hi, d) {
+  const h = e => { const v = +e.target.value; if (e.target.value === '' || isNaN(v)) return; S[key] = +Math.min(hi, Math.max(lo, v)).toFixed(d); S.mat = 'custom'; clearNote(); update(); };
+  $(id).addEventListener('change', h);
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') h(e); });
+}
+matNum('nKc1', 'kc1', 200, 4000, 0); matNum('nMc', 'mc', 0.05, 0.5, 2);
+$('bTC').addEventListener('click', () => { S.mach = 'tc'; clearNote(); update(); });
+$('bVMC').addEventListener('click', () => { S.mach = 'vmc'; clearNote(); update(); });
+document.querySelectorAll('button[data-p]').forEach(b => b.addEventListener('click', () => { const note = PRESETS[b.dataset.p](); update(); $('presetNote').textContent = note; }));
+window.addEventListener('resize', () => draw(compute(S)));
+
+if (typeof renderMathInElement === 'function') {
+  ['eqnT', 'eqnM'].forEach(id => renderMathInElement($(id), { delimiters: [{ left: '$$', right: '$$', display: true }], throwOnError: false }));
+}
+// ---- Workbench sizing: side panes take the plot's height and scroll inside it ----
+function benchMode() { return window.innerWidth >= 880; }
+function syncBench() {
+  var st = document.querySelector('.bench > .stage'), c = document.querySelector('.bench > .controls'), o = document.querySelector('.bench > .outputs');
+  var h = st.offsetHeight;
+  c.style.maxHeight = window.innerWidth >= 880 ? h + 'px' : '';
+  o.style.maxHeight = window.innerWidth >= 1180 ? h + 'px' : '';
+  [c, o].forEach(function (p) { p.classList.toggle('scrolls', p.scrollHeight > p.clientHeight + 4 && p.scrollTop + p.clientHeight < p.scrollHeight - 4); });
+}
+document.querySelectorAll('.bench > .controls, .bench > .outputs').forEach(function (p) { p.addEventListener('scroll', syncBench); });
+update();
+syncBench();
+window.addEventListener('resize', syncBench);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncBench);
+</script>
+</body>
+</html>

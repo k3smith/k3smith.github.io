@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 3.1-A: Cycle Time for the Shaft Job | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 3.1-A: Cycle Time for the Shaft Job", "statement": "<p><strong>Shaft job (used in all Module 3 worked examples):</strong> 4140 shaft turned on the TC-R1. Taylor constants from Worked Example 2.4-A: $n=0.235$, $C=340$ m/min. Roughing path constant $\\lambda=400$ m (so machining time $T_m=\\lambda/v$ min). Handling (load, unload, rapid moves) $T_h=1.5$ min/part. Tool (edge) change time $T_t=1.2$ min. Machine-plus-operator rate $C_o=\\$80$/h $=\\$1.333$/min (the TC-R1 rate). Tool cost per edge $C_t=\\$3.00$.</p><p>Find the cycle time per part at a cutting speed of 160 m/min, and how much of it is cutting.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> $v=160$ m/min, $\\lambda=400$ m, $T_h=1.5$ min, $T_t=1.2$ min, $n=0.235$, $C=340$ m/min.</p><p><strong>Find:</strong> machining time $T_m$, tool life $T$, cycle time $T_c$, and the share of $T_c$ that is cutting.</p>"}, {"label": "Model", "title": "Model", "html": "<p>Each part costs handling time, cutting time, and its share of a tool change. If one edge lasts $T$ minutes of cutting, each part uses the fraction $T_m/T$ of an edge:</p>$$T_c=T_h+T_m+T_t\\frac{T_m}{T},\\qquad T_m=\\frac{\\lambda}{v},\\qquad T=\\left(\\frac{C}{v}\\right)^{1/n}$$<p>For turning, $\\lambda=\\sum \\pi D L/(1000 f)$ over the passes (m), so $T_m=\\pi DL/(1000\\,v f)$ for a single pass.</p><p class='note'>Model: Groover, <em>Fundamentals of Modern Manufacturing</em>, machining economics.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$T_m=\\frac{400}{160}=2.50\\ \\text{min}\\qquad T=\\left(\\frac{340}{160}\\right)^{1/0.235}=24.7\\ \\text{min}$$</div><div class='calc'>$$T_c=1.5+2.50+1.2\\times\\frac{2.50}{24.7}=1.5+2.50+0.12=4.12\\ \\text{min}$$</div><div class='calc'>$$\\text{cutting share}=\\frac{2.50}{4.12}=61\\%$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>Tool life matches Worked Example 2.4-A at 160 m/min (24.7 min) \u2713.</li><li>The tool-change term is small (0.12 min) because one edge lasts about 10 parts.</li><li>Units: all minutes per part \u2713.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Result:</strong> 4.12 min per part, 61% of it cutting. Faster cutting shortens $T_m$ but raises the tool-change share, because tool life falls steeply with speed. Page 3.3 finds where that trade is best.</div><p class='note'>Setup time (fixturing, offsets, first-part inspection) is per lot, not per part; it enters cost per part on Page 3.2.</p>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

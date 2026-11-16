@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distribution Explorer: ENGT 305</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #ecf1f6; padding: 16px; color: #333; min-height: 100vh; }
+.card { max-width: 940px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 3px 16px rgba(0,0,0,0.14); overflow: hidden; }
+.card-header { background: linear-gradient(135deg, #1a3f5c 0%, #2c5f8a 100%); color: white; padding: 18px 26px 14px; }
+.card-header h1 { font-size: 1.15em; font-weight: 600; margin-bottom: 4px; }
+.card-header p  { font-size: 0.8em; opacity: 0.88; }
+.stage { background: #f7f9fc; border-bottom: 1px solid #dde4ec; }
+.stage.pad { padding: 12px 12px 10px; }
+.stage > svg, .view > svg { display: block; width: 100%; }
+.hint { font-size: 0.74em; color: #5a6b80; padding: 8px 14px 0; line-height: 1.45; }
+.ptitle { font-size: 0.72em; font-weight: 700; color: #2c5f8a; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 14px 0; }
+.views { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+.view { background: #fff; border: 1px solid #dde4ec; border-radius: 8px; overflow: hidden; min-width: 0; }
+.view h2 { font-size: 0.74em; font-weight: 700; color: #2c5f8a; padding: 7px 10px 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.view p.cap { font-size: 0.72em; color: #5a6b80; padding: 1px 10px 0; line-height: 1.4; }
+.view > svg { height: auto; }
+.handle { cursor: grab; touch-action: none; outline: none; }
+.handle:active { cursor: grabbing; }
+.handle .ring { fill: transparent; stroke: transparent; stroke-width: 2.5; }
+.handle:focus-visible .ring { stroke: #e67300; }
+.headline { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; padding: 6px 12px 12px; font-size: 0.86em; color: #444; }
+.headline b { color: #1a3f5c; }
+.state-note { text-align: center; font-size: 0.78em; color: #4a5a6a; padding: 0 14px 12px; line-height: 1.5; }
+.scenario-note { background: #fff8ec; border-left: 3px solid #e67300; padding: 9px 14px; font-size: 0.78em; color: #5a4a2a; margin: 12px 22px 0; border-radius: 0 5px 5px 0; line-height: 1.5; }
+.bottom-panel { display: grid; grid-template-columns: 1fr 1fr; }
+.controls { padding: 18px 22px; border-right: 1px solid #e8ecf1; min-width: 0; }
+.outputs  { padding: 18px 22px; min-width: 0; }
+.panel-title { font-size: 0.72em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #2c5f8a; margin-bottom: 13px; padding-bottom: 6px; border-bottom: 2px solid #dde8f2; }
+fieldset { border: none; margin-bottom: 12px; }
+legend, .flabel { font-size: 0.82em; color: #555; margin-bottom: 5px; display: block; }
+.flabel { margin-top: 10px; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg label { flex: 1; min-width: 80px; text-align: center; padding: 6px 4px; font-size: 0.78em; border: 1px solid #c0cad4; border-radius: 5px; background: #f4f7fb; color: #2c5f8a; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label.on { background: #2c5f8a; color: #fff; border-color: #2c5f8a; font-weight: 700; }
+.seg label:focus-within, input[type=range]:focus-visible, .btn-row button:focus-visible, input[type=checkbox]:focus-visible, .ctl:focus-visible { outline: 2px solid #e67300; outline-offset: 1px; }
+.ctl { font: inherit; font-size: 0.86em; padding: 5px 6px; border: 1px solid #c0cad4; border-radius: 5px; background: #fff; color: #1a3f5c; font-weight: 700; width: 100%; margin-bottom: 4px; }
+.slider-row { margin-bottom: 10px; }
+.slider-row label { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82em; color: #555; margin-bottom: 3px; }
+.slider-row .val { font-weight: 700; color: #2c5f8a; font-size: 0.9em; white-space: nowrap; }
+input[type=range] { width: 100%; accent-color: #2c5f8a; cursor: pointer; }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn-row button { flex: 1; min-width: 86px; padding: 7px 4px; font: inherit; font-size: 0.76em; border: 1px solid #c0cad4; border-radius: 5px; background: #f4f7fb; color: #2c5f8a; cursor: pointer; }
+.btn-row button:hover:not(:disabled) { background: #e2ecf6; }
+.btn-row button:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-row button.primary { background: #2c5f8a; color: #fff; border-color: #2c5f8a; font-weight: 700; }
+.btn-row button.primary:hover:not(:disabled) { background: #1a3f5c; }
+.note { font-size: 0.74em; color: #5a6b80; line-height: 1.5; margin-top: 8px; }
+.preset-note { min-height: 3em; }
+.check { display: flex; align-items: flex-start; gap: 7px; font-size: 0.82em; color: #555; margin-top: 7px; cursor: pointer; line-height: 1.35; }
+.check input { width: 16px; height: 16px; accent-color: #2c5f8a; flex: none; margin-top: 1px; }
+.result-table { width: 100%; border-collapse: collapse; }
+.result-table tr { border-bottom: 1px solid #f0f3f7; }
+.result-table tr:last-child { border-bottom: none; }
+.result-table td, .result-table th { padding: 6px 3px; font-size: 0.82em; vertical-align: middle; }
+.result-table td:first-child { color: #666; }
+.result-table td:last-child { text-align: right; font-weight: 700; color: #2c5f8a; font-size: 0.88em; }
+.result-table tr.a td:last-child { color: #b05a10; }
+.result-table tr.g td:last-child { color: #2a7a3a; }
+.result-table tr.r td:last-child { color: #b03030; }
+.result-table tr.p td:last-child { color: #7a3fa0; }
+.result-table tr.sep td { border-top: 2px solid #dde8f2; }
+.live { margin-top: 12px; font-size: 0.86em; overflow-x: auto; overflow-y: hidden; white-space: nowrap; padding: 2px 0; }
+.eqn { margin-top: 10px; padding: 6px; background: #f7f9fc; border-radius: 6px; overflow-x: auto; overflow-y: hidden; font-size: 0.84em; }
+.eqn .katex-display { margin: 0.45em 0; }
+.cascade-bar { background: #eef4fa; padding: 11px 22px; border-top: 1px solid #dde8f2; font-size: 0.78em; color: #4a5a6a; line-height: 1.65; }
+.cascade-bar strong { color: #2c5f8a; }
+.cascade-bar code { background: #dde8f2; padding: 0 4px; border-radius: 3px; color: #1a3f5c; }
+@media (max-width: 640px) {
+  body { padding: 8px; }
+  .card-header { padding: 14px 16px 12px; }
+  .stage.pad { padding: 8px; }
+  .views, .bottom-panel { grid-template-columns: 1fr; }
+  .controls { border-right: none; border-bottom: 1px solid #e8ecf1; padding: 16px; }
+  .outputs { padding: 16px; }
+  .scenario-note { margin: 12px 12px 0; }
+  .cascade-bar { padding: 11px 16px; }
+}
+
+
+/* ---- Wide layout: on a landscape frame the picture sits beside the controls, and both fit the frame height ---- */
+@media (min-width: 840px) {
+  body { padding: 8px; }
+  .card { max-width: 1500px; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); overflow: visible; }
+  .card-header { grid-column: 1 / -1; padding: 9px 18px 8px; border-radius: 10px 10px 0 0; }
+  .card-header h1 { margin-bottom: 1px; }
+  .stage { grid-column: 1; align-self: start; border-right: 1px solid #dde4ec; }
+  .scenario-note { grid-column: 1; margin: 10px 14px 0; align-self: start; }
+  .cascade-bar { grid-column: 1; align-self: start; margin-top: 12px; }
+  .bottom-panel { grid-column: 2; grid-row: 2 / span 3; grid-template-columns: 1fr; align-content: start; align-self: start;
+                  position: sticky; top: 8px; max-height: calc(100vh - var(--head-h, 80px) - 8px); overflow-y: auto; border-radius: 0 0 10px 0; }
+  .controls { border-right: none; border-bottom: 1px solid #e8ecf1; padding: 11px 16px 9px; }
+  .outputs { padding: 11px 16px; }
+  .panel-title { margin-bottom: 8px; padding-bottom: 4px; }
+  .slider-row { margin-bottom: 6px; }
+  fieldset { margin-bottom: 8px; }
+  .result-table td, .result-table th { padding: 4px 3px; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <h1>Distribution Explorer: Four Workhorses</h1>
+    <p>ENGT 305 · Module 7 &nbsp;|&nbsp; A distribution describes the whole pattern of a random quantity. Pick the one that matches the process, set its parameters, and read a probability as the shaded part of the picture.</p>
+  </div>
+
+  <div class="stage pad">
+    <div class="view" style="max-width:none">
+      <h2 id="pTitle"></h2>
+      <p class="cap" id="pCap"></p>
+      <svg id="plot" role="img" aria-labelledby="plotDesc"><desc id="plotDesc"></desc><g id="gPlot"></g></svg>
+    </div>
+    <div class="headline" aria-live="polite">
+      <span id="hQ"></span>
+      <span>= <b id="hP" style="color:#b05a10"></b></span>
+      <span>mean <b id="hM"></b></span>
+      <span>standard deviation <b id="hS"></b></span>
+    </div>
+  </div>
+
+  <div class="scenario-note">
+    <strong>Key idea:</strong> A <em>discrete</em> distribution (binomial, Poisson) gives a probability to each separate count, drawn as bars, and a probability is a <em>sum of bars</em>. A <em>continuous</em> distribution (normal, exponential) spreads probability along a range, drawn as a density curve, and a probability is an <em>area under the curve</em>. The choice between the four is physical: ask what process generates the data. <span id="kNote"></span>
+  </div>
+
+  <div class="bottom-panel">
+    <div class="controls">
+      <div class="panel-title">Controls</div>
+      <fieldset>
+        <legend>Distribution (each opens on the Page 7.2 example)</legend>
+        <div class="seg" id="dSeg">
+          <label><input type="radio" name="d" value="binom" checked>Binomial</label>
+          <label><input type="radio" name="d" value="pois">Poisson</label>
+          <label><input type="radio" name="d" value="norm">Normal</label>
+          <label><input type="radio" name="d" value="expo">Exponential</label>
+        </div>
+      </fieldset>
+      <p class="note" id="dNote" style="margin:0 0 12px"></p>
+      <div class="slider-row"><label for="s1"><span id="l1"></span> <span class="val" id="v1"></span></label><input type="range" id="s1"></div>
+      <div class="slider-row" id="row2"><label for="s2"><span id="l2"></span> <span class="val" id="v2"></span></label><input type="range" id="s2"></div>
+      <div class="slider-row"><label for="sA"><span id="lA"></span> <span class="val" id="vA"></span></label><input type="range" id="sA"></div>
+      <div class="slider-row"><label for="sB"><span id="lB"></span> <span class="val" id="vB"></span></label><input type="range" id="sB"></div>
+      <label class="check" id="cNormWrap"><input type="checkbox" id="cNorm"> Overlay a normal curve with the same mean and standard deviation</label>
+      <div class="btn-row" style="margin-top:10px"><button type="button" id="bReset">Reset to the page example</button></div>
+    </div>
+    <div class="outputs">
+      <div class="panel-title">Live Readouts</div>
+      <table class="result-table" id="tbl"></table>
+      <div class="eqn" id="eqn"></div>
+      <p class="note" id="mat"></p>
+    </div>
+  </div>
+
+  <div class="cascade-bar">
+    <strong>In practice:</strong> Each distribution has a matched pair of MATLAB functions: one for the probability or density at a point (<code>binopdf</code>, <code>poisspdf</code>, <code>normpdf</code>, <code>exppdf</code>) and one for the accumulated probability up to a point (<code>binocdf</code>, <code>poisscdf</code>, <code>normcdf</code>, <code>expcdf</code>). An interval is a difference of two cumulative values, and an upper tail is one minus a cumulative value. Note that <code>expcdf</code> takes the mean 1/λ, not the rate λ. Turn on the normal overlay and raise n to see why the normal distribution appears so often: a binomial count with many trials is already close to it.
+  </div>
+</div>
+
+<script>
+
+// ---- Shared helpers ----
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+const hasKatex = () => typeof window.katex !== 'undefined';
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+// Number to text with up to d decimals, no trailing zeros, no negative zero.
+function fmt(v, d) {
+  const r = parseFloat(v.toFixed(d === undefined ? 3 : d));
+  return String(r === 0 ? 0 : r);
+}
+const uni = s => String(s).replace(/-/g, '−');
+function tex(elm, src, plain) {
+  if (hasKatex()) { try { katex.render(src, elm, { throwOnError: false }); return; } catch (e) {} }
+  elm.textContent = plain;
+}
+function niceStep(range, target) {
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+}
+function tickLabel(v, step) { return uni(v.toFixed(Math.max(0, -Math.floor(Math.log10(step) + 1e-9)))); }
+// Pointer position in the SVG's own coordinates.
+function svgPoint(svg, ev) {
+  const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+// A plot frame with linear axes, redrawn at the container's real pixel width so text stays readable on a phone.
+function plotFrame(svg, g, o) {
+  const W = Math.max(260, Math.round(svg.getBoundingClientRect().width));
+  const small = W < 520, H = small ? o.H[1] : o.H[0];
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('height', H);
+  g.textContent = '';
+  const mL = small ? 42 : 56, mR = small ? 10 : 20, mT = o.mT || 10, mB = o.xName ? (small ? 38 : 42) : 22, fs = small ? 10 : 11.5;
+  const X = v => mL + (v - o.x0) / (o.x1 - o.x0) * (W - mL - mR);
+  const Y = v => H - mB - (v - o.y0) / (o.y1 - o.y0) * (H - mT - mB);
+  el(g, 'rect', { x: mL, y: mT, width: W - mL - mR, height: H - mT - mB, fill: '#fff' });
+  const xs = o.xStep || niceStep(o.x1 - o.x0, small ? 5 : 8), ys = o.yStep || niceStep(o.y1 - o.y0, H < 200 ? 4 : 6);
+  for (let v = Math.ceil(o.x0 / xs - 1e-9) * xs; v <= o.x1 + 1e-9; v += xs) {
+    el(g, 'line', { x1: X(v), x2: X(v), y1: mT, y2: H - mB, stroke: Math.abs(v) < 1e-9 && o.x0 < 0 ? '#8a97a6' : '#e8edf3', 'stroke-width': 1 });
+    el(g, 'text', { x: X(v), y: H - mB + 15, 'text-anchor': 'middle', 'font-size': fs, fill: '#5a6b80' }, tickLabel(v, xs));
+  }
+  for (let v = Math.ceil(o.y0 / ys - 1e-9) * ys; v <= o.y1 + 1e-9; v += ys) {
+    el(g, 'line', { x1: mL, x2: W - mR, y1: Y(v), y2: Y(v), stroke: Math.abs(v) < 1e-9 && o.y0 < 0 ? '#8a97a6' : '#e8edf3', 'stroke-width': 1 });
+    el(g, 'text', { x: mL - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': fs, fill: '#5a6b80' }, tickLabel(v, ys));
+  }
+  el(g, 'rect', { x: mL, y: mT, width: W - mL - mR, height: H - mT - mB, fill: 'none', stroke: '#8a97a6', 'stroke-width': 1 });
+  if (o.xName) el(g, 'text', { x: (mL + W - mR) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': fs + 0.5, fill: '#444' }, o.xName);
+  if (o.yName) el(g, 'text', { x: 12, y: (mT + H - mB) / 2, 'text-anchor': 'middle', 'font-size': fs + 0.5, fill: '#444',
+    transform: 'rotate(-90 12 ' + (mT + H - mB) / 2 + ')' }, o.yName);
+  const defs = el(g, 'defs', {}), id = 'clip_' + svg.id, cp = el(defs, 'clipPath', { id });
+  el(cp, 'rect', { x: mL, y: mT, width: W - mL - mR, height: H - mT - mB });
+  return { W, H, mL, mR, mT, mB, X, Y, fs, small, inner: el(g, 'g', { 'clip-path': 'url(#' + id + ')' }),
+    toX: px => o.x0 + (px - mL) / (W - mL - mR) * (o.x1 - o.x0), toY: py => o.y0 + (H - mB - py) / (H - mT - mB) * (o.y1 - o.y0) };
+}
+function fnPath(f, a, b, X, Y, n) {
+  let d = '';
+  n = n || 400;
+  for (let i = 0; i <= n; i++) { const v = a + (b - a) * i / n; d += (i ? 'L' : 'M') + X(v).toFixed(2) + ' ' + Y(f(v)).toFixed(2); }
+  return d;
+}
+// Small legend box: items are [color, dash, label].
+function legend(g, x, y, items, fs, w) {
+  el(g, 'rect', { x: x - 5, y: y - 10, width: w, height: items.length * 15 + 6, fill: '#fff', opacity: 0.88 });
+  items.forEach((it, i) => {
+    const a = { x1: x, x2: x + 20, y1: y + i * 15, y2: y + i * 15, stroke: it[0], 'stroke-width': 2.4 };
+    if (it[1]) a['stroke-dasharray'] = it[1];
+    el(g, 'line', a);
+    el(g, 'text', { x: x + 26, y: y + i * 15 + 4, 'font-size': fs, fill: '#333' }, it[2]);
+  });
+}
+function arrow(g, p0, p1, color, w, dash) {
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy);
+  if (L < 1.5) return;
+  const ux = dx / L, uy = dy / L, hl = Math.min(11, L * 0.6), hw = hl * 0.42, bx = p1[0] - ux * hl, by = p1[1] - uy * hl;
+  const a = { x1: p0[0], y1: p0[1], x2: bx, y2: by, stroke: color, 'stroke-width': w, 'stroke-linecap': 'round' };
+  if (dash) a['stroke-dasharray'] = dash;
+  el(g, 'line', a);
+  el(g, 'polygon', { points: p1[0] + ',' + p1[1] + ' ' + (bx - uy * hw) + ',' + (by + ux * hw) + ' ' + (bx + uy * hw) + ',' + (by - ux * hw), fill: color });
+}
+function halo(g, x, y, text, color, size, anchor) {
+  return el(g, 'text', { x, y, 'text-anchor': anchor || 'middle', 'font-size': size || 12, 'font-weight': 700, fill: color, 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 3 }, text);
+}
+// Make an SVG handle draggable and keyboard movable. onMove gets the pointer position in SVG units; onKey gets (dx, dy) steps.
+function makeDraggable(hd, svg, onMove, onKey) {
+  let on = false;
+  hd.addEventListener('pointerdown', ev => { on = true; hd.setPointerCapture(ev.pointerId); hd.focus(); ev.preventDefault(); });
+  hd.addEventListener('pointermove', ev => { if (on) onMove(svgPoint(svg, ev)); });
+  const end = () => { on = false; };
+  hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
+  hd.addEventListener('keydown', ev => {
+    const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];
+    if (!m) return;
+    ev.preventDefault(); onKey(m[0], m[1], ev.shiftKey);
+  });
+}
+function syncSeg() { document.querySelectorAll('.seg label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); }
+function renderStatic(ids) {
+  if (typeof renderMathInElement !== 'function') return;
+  ids.forEach(id => renderMathInElement($(id), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }));
+}
+
+
+
+// ---- Pure math (kept free of the DOM so it can be checked independently) ----
+/*MATH-START*/
+function lgamma(x) {                                   // Lanczos approximation, x > 0
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, t = x + 5.5, s = 1.000000000190015;
+  t -= (x + 0.5) * Math.log(t);
+  for (let j = 0; j < 6; j++) s += c[j] / ++y;
+  return -t + Math.log(2.5066282746310005 * s / x);
+}
+function binomPmf(k, n, p) {
+  if (k < 0 || k > n) return 0;
+  if (p <= 0) return k === 0 ? 1 : 0;
+  if (p >= 1) return k === n ? 1 : 0;
+  return Math.exp(lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+}
+function poisPmf(k, lam) { return k < 0 ? 0 : Math.exp(k * Math.log(lam) - lam - lgamma(k + 1)); }
+function normPdf(x, mu, sigma) { const z = (x - mu) / sigma; return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI)); }
+// Upper tail of the standard normal, Q(z) = P(Z > z), accurate in the far tails.
+function upperTail(z) {
+  if (z < 0) return 1 - upperTail(-z);
+  const phi = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+  if (z < 3) {
+    // series for the area from 0 to z: phi(z) * sum of z^(2k+1) / (1*3*5*...*(2k+1))
+    let term = z, sum = z;
+    for (let k = 1; k < 200; k++) { term *= z * z / (2 * k + 1); sum += term; if (term < 1e-17 * sum) break; }
+    return 0.5 - phi * sum;
+  }
+  // continued fraction for large z: Q(z) = phi(z) / (z + 1/(z + 2/(z + 3/(z + ...))))
+  let f = z;
+  for (let k = 60; k >= 1; k--) f = z + k / f;
+  return phi / f;
+}
+function normCdf(x, mu, sigma) { return upperTail(-(x - mu) / sigma); }
+function expPdf(t, lam) { return t < 0 ? 0 : lam * Math.exp(-lam * t); }
+function expCdf(t, lam) { return t <= 0 ? 0 : 1 - Math.exp(-lam * t); }
+// Probability that a <= X <= b, with the mean and standard deviation, for each distribution.
+function summary(kind, q1, q2, a, b) {
+  if (kind === 'binom') { let s = 0; for (let k = Math.max(0, a); k <= Math.min(q1, b); k++) s += binomPmf(k, q1, q2); return { p: s, mean: q1 * q2, sd: Math.sqrt(q1 * q2 * (1 - q2)) }; }
+  if (kind === 'pois') { let s = 0; for (let k = Math.max(0, a); k <= b; k++) s += poisPmf(k, q1); return { p: s, mean: q1, sd: Math.sqrt(q1) }; }
+  if (kind === 'norm') return { p: normCdf(b, q1, q2) - normCdf(a, q1, q2), mean: q1, sd: q2 };
+  return { p: expCdf(b, q1) - expCdf(a, q1), mean: 1 / q1, sd: 1 / q1 };
+}
+/*MATH-END*/
+
+const D = {
+  binom: { title: 'Binomial: number of failures in n trials', q1: 20, q2: 0.05, a: 2, b: 2, r1: [1, 100, 1], r2: [0.01, 0.99, 0.01], l1: 'Number of trials n', l2: 'Chance of failure on each trial p', unit: '', v: 'k',
+    note: 'Use for a fixed number of pass or fail trials. Page example: 20 welds, 5 % of which historically fail. The chance of exactly 2 failures is 0.189.',
+    k: 'Binomial: a fixed number n of independent trials, each with the same chance p.' },
+  pois:  { title: 'Poisson: number of rare events in a fixed span', q1: 2, a: 3, b: 3, r1: [0.1, 30, 0.1], l1: 'Average number of events λ', unit: '', v: 'k',
+    note: 'Use for rare events over time or space. Page example: a cable averaging 2 defects per 100 m. The chance of exactly 3 in a 100 m section is 0.180.',
+    k: 'Poisson: events arrive at a steady average rate λ, with no fixed number of trials.' },
+  norm:  { title: 'Normal: a measurement varying about a mean', q1: 50, q2: 0.2, a: 49.6, b: 50.4, r1: [49, 51, 0.01], r2: [0.05, 0.5, 0.01], l1: 'Mean μ (mm)', l2: 'Standard deviation σ (mm)', unit: ' mm', v: 'x',
+    note: 'Use for measurements that vary symmetrically about a mean. Page example: shafts with μ = 50 mm and σ = 0.2 mm. A tolerance of 49.6 to 50.4 mm (±2σ) holds 0.9545 of them.',
+    k: 'Normal: many small independent effects add up, giving a symmetric bell around the mean μ with spread σ.' },
+  expo:  { title: 'Exponential: time until an event', q1: 0.001, a: 0, b: 1000, r1: [0.0002, 0.005, 0.0001], l1: 'Failure rate λ (per hour)', unit: ' h', v: 't',
+    note: 'Use for time between events or time to failure. Page example: a bearing with λ = 0.001 per hour. The chance it lasts beyond 1000 hours is e⁻¹ = 0.368, shown as the fraction above b.',
+    k: 'Exponential: failures strike at a constant rate λ, so the mean time to failure is 1/λ.' },
+};
+let kind = 'binom', P = D.binom, q1, q2, a, b, G = null;
+const disc = () => kind === 'binom' || kind === 'pois';
+
+function range() {                               // plotting window and the range of the a and b sliders
+  if (kind === 'binom') return [0, q1, 1];
+  if (kind === 'pois') return [0, Math.max(10, Math.ceil(q1 + 4 * Math.sqrt(q1) + 2)), 1];
+  if (kind === 'norm') return [48.5, 51.5, 0.01];
+  return [0, Math.round(5 / q1 / 100) * 100, Math.max(10, Math.round(5 / q1 / 100))];
+}
+function draw() {
+  const [x0, x1] = range(), S = summary(kind, q1, q2, a, b);
+  const showN = disc() && $('cNorm').checked && S.sd > 0;
+  let ymax = 0;
+  if (disc()) { for (let k = x0; k <= x1; k++) ymax = Math.max(ymax, kind === 'binom' ? binomPmf(k, q1, q2) : poisPmf(k, q1)); if (showN) ymax = Math.max(ymax, normPdf(S.mean, S.mean, S.sd)); }
+  else ymax = kind === 'norm' ? normPdf(q1, q1, q2) : q1;
+  const pad = disc() ? 0.7 : 0;
+  G = plotFrame($('plot'), $('gPlot'), { H: [300, 230], x0: x0 - pad, x1: x1 + pad, y0: 0, y1: ymax * 1.12,
+    xName: kind === 'binom' ? 'number of failures k' : kind === 'pois' ? 'number of events k' : kind === 'norm' ? 'diameter x (mm)' : 'time t (hours)',
+    yName: disc() ? 'probability P(X = k)' : 'density f', xStep: disc() ? Math.max(1, niceStep(x1 - x0, G && G.small ? 5 : 10)) : undefined });
+  const g = G.inner, X = G.X, Y = G.Y;
+  if (disc()) {
+    const bw = Math.max(1.5, Math.min(34, (X(1) - X(0)) * 0.72));
+    for (let k = x0; k <= x1; k++) {
+      const pk = kind === 'binom' ? binomPmf(k, q1, q2) : poisPmf(k, q1), inq = k >= a && k <= b;
+      el(g, 'rect', { x: X(k) - bw / 2, y: Y(pk), width: bw, height: Math.max(0, Y(0) - Y(pk)), fill: inq ? '#e08a2e' : '#9db8d0', stroke: inq ? '#b05a10' : '#2c5f8a', 'stroke-width': bw > 5 ? 1 : 0 });
+    }
+    if (showN) el(g, 'path', { d: fnPath(v => normPdf(v, S.mean, S.sd), x0 - pad, x1 + pad, X, Y), fill: 'none', stroke: '#2a7a3a', 'stroke-width': 2.4, 'stroke-dasharray': '7 4' });
+  } else {
+    const f = kind === 'norm' ? (v => normPdf(v, q1, q2)) : (v => expPdf(v, q1));
+    const aa = Math.max(x0, a), bb = Math.min(x1, b);
+    if (bb > aa) el(g, 'path', { d: 'M' + X(aa) + ' ' + Y(0) + fnPath(f, aa, bb, X, Y, 200).replace('M', 'L') + 'L' + X(bb) + ' ' + Y(0) + 'Z', fill: '#e08a2e', 'fill-opacity': 0.55 });
+    el(g, 'path', { d: fnPath(f, x0, x1, X, Y), fill: 'none', stroke: '#2c5f8a', 'stroke-width': 2.6 });
+    [[a, 'a'], [b, 'b']].forEach(([v, nm]) => { if (v >= x0 && v <= x1) { el(g, 'line', { x1: X(v), x2: X(v), y1: G.mT, y2: Y(0), stroke: '#b05a10', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+      halo(g, X(v) + (nm === 'a' ? -5 : 5), G.mT + 14, nm, '#b05a10', G.fs + 1, nm === 'a' ? 'end' : 'start'); } });
+  }
+  if (showN) legend($('gPlot'), G.W - G.mR - (G.small ? 150 : 170), G.mT + 8, [['#2a7a3a', '7 4', 'normal, same mean and σ']], G.fs, G.small ? 146 : 166);
+  return S;
+}
+function row(cls, x, y) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + x + '</td><td>' + y + '</td></tr>'; }
+const f4 = v => v.toFixed(4);
+function update() {
+  const [x0, x1, st] = range();
+  ['sA', 'sB'].forEach(id => { const s = $(id); s.min = x0; s.max = x1; s.step = st; });
+  a = Math.min(Math.max(a, x0), x1); b = Math.min(Math.max(b, x0), x1); if (b < a) b = a;
+  $('sA').value = a; $('sB').value = b;
+  const S = draw(), u = P.unit, v = P.v, dg = kind === 'norm' ? 2 : kind === 'expo' ? 0 : 0;
+  const below = kind === 'binom' ? summary(kind, q1, q2, 0, a - 1).p : kind === 'pois' ? summary(kind, q1, q2, 0, a - 1).p : kind === 'norm' ? normCdf(a, q1, q2) : expCdf(a, q1);
+  const above = Math.max(0, 1 - below - S.p);
+  $('v1').textContent = kind === 'expo' ? q1.toFixed(4) : kind === 'norm' ? q1.toFixed(2) : fmt(q1, 1);
+  if (P.l2) $('v2').textContent = q2.toFixed(2);
+  $('vA').textContent = a.toFixed(dg) + u; $('vB').textContent = b.toFixed(dg) + u;
+  const q = disc() ? (a === b ? 'P(X = ' + a + ')' : 'P(' + a + ' ≤ X ≤ ' + b + ')') : 'P(' + a.toFixed(dg) + ' ≤ ' + (kind === 'norm' ? 'X' : 'T') + ' ≤ ' + b.toFixed(dg) + ')';
+  $('hQ').textContent = q; $('hP').textContent = f4(S.p);
+  $('hM').textContent = fmt(S.mean, 3) + u; $('hS').textContent = fmt(S.sd, 3) + u;
+  let h = row('a', 'Shaded: ' + q, f4(S.p));
+  h += row('', disc() ? 'Below a: P(X < ' + a + ')' : 'Below a', f4(below));
+  h += row('', disc() ? 'Above b: P(X > ' + b + ')' : 'Above b', f4(above));
+  h += row('g', kind === 'binom' ? 'Mean n p' : kind === 'pois' ? 'Mean λ' : kind === 'norm' ? 'Mean μ' : 'Mean time to failure 1/λ', fmt(S.mean, 3) + u);
+  h += row('g', kind === 'binom' ? 'Standard deviation √(n p (1 − p))' : kind === 'pois' ? 'Standard deviation √λ' : kind === 'norm' ? 'Standard deviation σ' : 'Standard deviation 1/λ', fmt(S.sd, 3) + u);
+  if (kind === 'norm') h += row('', 'a and b in standard deviations from the mean', uni(fmt((a - q1) / q2, 2)) + 'σ and ' + uni(fmt((b - q1) / q2, 2)) + 'σ');
+  $('tbl').innerHTML = h;
+  const eq = { binom: 'P(X = k) = \\binom{n}{k}\\,p^{k}(1-p)^{n-k}', pois: 'P(X = k) = \\dfrac{\\lambda^{k} e^{-\\lambda}}{k!}',
+    norm: 'f(x) = \\dfrac{1}{\\sqrt{2\\pi\\sigma^2}}\\,e^{-(x-\\mu)^2/2\\sigma^2}', expo: 'f(t) = \\lambda e^{-\\lambda t} \\qquad P(T \\le t) = 1 - e^{-\\lambda t}' }[kind];
+  const eqT = { binom: 'P(X = k) = C(n,k) p^k (1 − p)^(n − k)', pois: 'P(X = k) = λ^k e^(−λ) / k!', norm: 'f(x) = e^(−(x − μ)² / 2σ²) / √(2πσ²)', expo: 'f(t) = λ e^(−λt),  P(T ≤ t) = 1 − e^(−λt)' }[kind];
+  const e = $('eqn');
+  if (hasKatex()) { try { katex.render(eq, e, { displayMode: true, throwOnError: false }); } catch (err) { e.textContent = eqT; } } else e.textContent = eqT;
+  const m = kind === 'binom' ? (a === b ? 'binopdf(' + a + ', ' + q1 + ', ' + q2.toFixed(2) + ')' : 'binocdf(' + b + ', ' + q1 + ', ' + q2.toFixed(2) + ') - binocdf(' + (a - 1) + ', ' + q1 + ', ' + q2.toFixed(2) + ')')
+    : kind === 'pois' ? (a === b ? 'poisspdf(' + a + ', ' + fmt(q1, 1) + ')' : 'poisscdf(' + b + ', ' + fmt(q1, 1) + ') - poisscdf(' + (a - 1) + ', ' + fmt(q1, 1) + ')')
+    : kind === 'norm' ? 'normcdf(' + b.toFixed(2) + ', ' + q1.toFixed(2) + ', ' + q2.toFixed(2) + ') - normcdf(' + a.toFixed(2) + ', ' + q1.toFixed(2) + ', ' + q2.toFixed(2) + ')'
+    : 'expcdf(' + b.toFixed(0) + ', ' + fmt(1 / q1, 1) + ') - expcdf(' + a.toFixed(0) + ', ' + fmt(1 / q1, 1) + ')';
+  $('mat').innerHTML = 'In MATLAB: <code>' + m + '</code>';
+  $('plotDesc').textContent = P.title + '. ' + q + ' equals ' + f4(S.p) + '.';
+}
+function setRange(id, r, v) { const s = $(id); s.min = r[0]; s.max = r[1]; s.step = r[2]; s.value = v; }
+function load(k) {
+  kind = k; P = D[k]; q1 = P.q1; q2 = P.q2; a = P.a; b = P.b;
+  $('pTitle').textContent = P.title; $('dNote').textContent = P.note; $('kNote').textContent = P.k;
+  $('pCap').textContent = disc() ? 'Each bar is the probability of one count. Orange bars are the counts from a to b.' : 'The curve is the density. The orange area between a and b is the probability.';
+  $('l1').textContent = P.l1; setRange('s1', P.r1, q1);
+  $('row2').style.display = P.l2 ? '' : 'none'; if (P.l2) { $('l2').textContent = P.l2; setRange('s2', P.r2, q2); }
+  $('lA').textContent = disc() ? 'From count a' : 'From a'; $('lB').textContent = disc() ? 'To count b' : 'To b';
+  $('cNormWrap').style.display = disc() ? '' : 'none';
+  syncSeg(); update();
+}
+document.querySelectorAll('input[name=d]').forEach(rb => rb.addEventListener('change', () => { $('cNorm').checked = false; load(rb.value); }));
+$('s1').addEventListener('input', () => { q1 = +$('s1').value; update(); });
+$('s2').addEventListener('input', () => { q2 = +$('s2').value; update(); });
+$('sA').addEventListener('input', () => { a = +$('sA').value; if (b < a) b = a; update(); });
+$('sB').addEventListener('input', () => { b = +$('sB').value; if (a > b) a = b; update(); });
+$('cNorm').addEventListener('change', update);
+$('bReset').addEventListener('click', () => load(kind));
+let rz = 0;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(update, 80); });
+window.addEventListener('load', () => load('binom'));
+load('binom');
+</script>
+<script>
+// ---- Wide layout fit: shrink the plots just enough that the picture fits the height of the frame it is shown in ----
+(function () {
+  const mq = window.matchMedia('(min-width: 840px)');
+  const card = document.querySelector('.card'), stage = document.querySelector('.stage'), head = document.querySelector('.card-header');
+  if (!card || !stage || !head) return;
+  let sig = '', queued = false;
+  function fit() {
+    queued = false;
+    const svgs = Array.prototype.slice.call(stage.querySelectorAll('svg'));
+    svgs.forEach(function (s) { s.style.maxHeight = ''; });
+    if (!mq.matches) { card.style.removeProperty('--head-h'); return; }
+    const top = Math.ceil(head.getBoundingClientRect().height) + 8;
+    card.style.setProperty('--head-h', top + 'px');
+    const avail = window.innerHeight - top - 8, stageH = stage.getBoundingClientRect().height;
+    if (avail < 300 || stageH <= avail) return;
+    const rows = {};                                   // plots that sit side by side share one row
+    svgs.forEach(function (s) { const r = s.getBoundingClientRect(); if (r.height > 0) { const k = Math.round(r.top / 12); rows[k] = Math.max(rows[k] || 0, r.height); } });
+    let plotH = 0; Object.keys(rows).forEach(function (k) { plotH += rows[k]; });
+    if (!plotH) return;
+    const scale = Math.max(0.6, (avail - (stageH - plotH)) / plotH);
+    if (scale < 1) svgs.forEach(function (s) { const h = s.getBoundingClientRect().height; if (h > 0) s.style.maxHeight = Math.floor(h * scale) + 'px'; });
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(fit); } }
+  function changed() {                                 // refit only when a plot's own height changes
+    const now = Array.prototype.map.call(stage.querySelectorAll('svg'), function (s) { return s.getAttribute('height') + '/' + s.getAttribute('viewBox'); }).join('|') + '@' + window.innerWidth + 'x' + window.innerHeight;
+    if (now !== sig) { sig = now; ask(); }
+  }
+  new MutationObserver(changed).observe(stage, { subtree: true, attributes: true, attributeFilter: ['height', 'viewBox'] });
+  window.addEventListener('resize', function () { setTimeout(changed, 120); });
+  window.addEventListener('load', function () { setTimeout(function () { sig = ''; changed(); }, 60); });
+  changed();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 2.1-A: Reading a Chip | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 2.1-A: Reading a Chip", "statement": "Orthogonal turning tests on annealed 1018 steel use a tool with a rake angle of $\\alpha=+6^\\circ$ and an uncut chip thickness of $h=0.20\\ \\text{mm}$. The collected chip measures $h_c=0.50\\ \\text{mm}$ thick, is continuous, and has a small built-up edge visible on the insert. Find the chip thickness ratio, shear angle, and shear strain, and decide what the results say about the cutting conditions."};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> $\\alpha=+6^\\circ$, $h=0.20$ mm, $h_c=0.50$ mm, continuous chip, slight built-up edge (BUE).</p><p><strong>Find:</strong> chip thickness ratio $r$, shear angle $\\phi$, shear strain $\\gamma$.</p><p><strong>Decision to defend:</strong> should the cutting speed or the tool change?</p>"}, {"label": "Model", "title": "Model", "html": "<p>In orthogonal cutting the chip is formed by shear along a plane at angle $\\phi$ to the cutting direction (Merchant, 1945). Conservation of volume gives</p>$$r=\\frac{h}{h_c},\\qquad \\tan\\phi=\\frac{r\\cos\\alpha}{1-r\\sin\\alpha},\\qquad \\gamma=\\cot\\phi+\\tan(\\phi-\\alpha)$$<p>A <strong>small shear angle</strong> means a thick chip, a long shear plane, large shear strain, and more energy per unit volume removed.</p><p class='note'>Merchant, M.E. (1945), <em>Journal of Applied Physics</em> 16, 267&ndash;275 and 318&ndash;324.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$r=\\frac{0.20}{0.50}=0.40$$</div><div class='calc'>$$\\tan\\phi=\\frac{0.40\\cos6^\\circ}{1-0.40\\sin6^\\circ}=\\frac{0.3978}{0.9582}=0.4152\\ \\Rightarrow\\ \\phi=22.5^\\circ$$</div><div class='calc'>$$\\gamma=\\cot22.5^\\circ+\\tan(22.5^\\circ-6^\\circ)=2.414+0.296=2.71$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li><strong>Range:</strong> $r<1$ always (the chip is thicker than the uncut layer) \u2713. Shear angles of 15&deg; to 35&deg; are typical for steels with small positive rake.</li><li><strong>Limiting case:</strong> if the chip were no thicker than the cut ($r=1$), $\\tan\\phi$ would be about 1.1 and $\\phi$ about 48&deg;: very efficient cutting. Our $r=0.4$ is far from that.</li><li><strong>Units:</strong> all ratios and angles, dimensionless \u2713.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Decision:</strong> the low shear angle (22.5&deg;) and the built-up edge both point to a cutting speed that is too low for this steel. Raise the speed (BUE forms at low speed, when chip material welds to the edge) and consider a sharper, more positive insert. Expect a thinner chip, a larger shear angle, and lower cutting force.</div><p class='note'>Course spine: BUE changes the effective tool geometry from minute to minute, so it shows up on the part as size and finish variation, an <em>achieved part accuracy</em> and <em>process variation</em> problem.</p>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

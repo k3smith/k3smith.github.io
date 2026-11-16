@@ -361,6 +361,68 @@ const EXAMPLE_COURSES = [
           },
         ],
       },
+      {
+        number: 2,
+        title: 'Material Removal Physics',
+        examples: [
+          {
+            file: 'M02-WE21A-chip-formation.html',
+            name: 'Worked Example 2.1-A: Reading a Chip',
+            description: 'Chip thickness ratio, Merchant shear angle, and shear strain for 1018 steel, with a built-up-edge diagnosis.',
+          },
+          {
+            file: 'M02-WE22A-cutting-force.html',
+            name: 'Worked Example 2.2-A: Cutting Force from Specific Cutting Force',
+            description: 'Kienzle model for 4140: chip thickness, specific cutting force with rake correction, cutting force and power, checked by specific energy.',
+          },
+          {
+            file: 'M02-WE23A-spindle-feasibility.html',
+            name: 'Worked Example 2.3-A: Can the TC-R1 Make This Cut?',
+            description: 'Torque and power against the spindle curve at two diameters: why large diameters are torque-limited.',
+          },
+          {
+            file: 'M02-WE24A-taylor-tool-life.html',
+            name: 'Worked Example 2.4-A: From Two Tests to a Tool-Change Plan',
+            description: 'Taylor n and C from two tool-life tests, life at production speed, and insert edges per lot.',
+          },
+          {
+            file: 'M02-WE25A-edm-or-mill.html',
+            name: 'Worked Example 2.5-A: EDM or Mill?',
+            description: 'Sinker EDM removal-rate estimate for a sharp-cornered pocket in hardened D2, and the process decision.',
+          },
+        ],
+      },
+      {
+        number: 3,
+        title: 'Machining Economics and Optimization',
+        examples: [
+          {
+            file: 'M03-WE31A-cycle-time.html',
+            name: 'Worked Example 3.1-A: Cycle Time for the Shaft Job',
+            description: 'Handling, machining, and tool-change share of the cycle for a 4140 shaft at 160 m/min.',
+          },
+          {
+            file: 'M03-WE32A-cost-per-part.html',
+            name: 'Worked Example 3.2-A: Cost per Part for the Shaft Job',
+            description: 'Cost per part split into handling, cutting, tooling, and setup, with lot-size effect.',
+          },
+          {
+            file: 'M03-WE33A-min-cost-max-rate.html',
+            name: 'Worked Example 3.3-A: Minimum Cost or Maximum Production Rate?',
+            description: 'Gilbert optima: tool life and cutting speed for minimum cost and maximum rate, compared.',
+          },
+          {
+            file: 'M03-WE34A-constraint-set.html',
+            name: 'Worked Example 3.4-A: When a Constraint Sets the Speed',
+            description: 'Constraint set for 7075 roughing on an 11 kW lathe: the power limit binds and sets the speed.',
+          },
+          {
+            file: 'M03-WE35A-sensitivity.html',
+            name: 'Worked Example 3.5-A: How Much Does the Optimum Matter?',
+            description: 'Cost penalty for running off the optimum, and how the optimum moves with tool price.',
+          },
+        ],
+      },
     ],
   },
   {
@@ -475,6 +537,32 @@ const EXAMPLE_COURSES = [
             file: 'M04-WE44A-numeric-vs-symbolic.html',
             name: 'Worked Example 4.4-A: Numerical Area Versus the Exact Integral',
             description: 'Integrates exactly with int, approximates with trapz on refining grids, and builds velocity with cumtrapz.',
+          },
+        ],
+      },
+      {
+        number: 5,
+        title: 'Vector Analysis',
+        examples: [
+          {
+            file: 'M05-WE51A-components.html',
+            name: 'Worked Example 5.1-A: Magnitude and Direction of a Force',
+            description: 'Writes a 3-D force in components, finds its magnitude and unit vector, and reads off the three direction angles with the cos-squared check.',
+          },
+          {
+            file: 'M05-WE52A-dot-projection.html',
+            name: 'Worked Example 5.2-A: Dot Product, Angle, Work, and Projection',
+            description: 'Uses the dot product to find the angle between two vectors, the work done, and the scalar and vector projections.',
+          },
+          {
+            file: 'M05-WE53A-cross-torque.html',
+            name: 'Worked Example 5.3-A: Cross Product, Moment, and the Triple Scalar Product',
+            description: 'Takes a moment as a cross product and a parallelepiped volume as a triple scalar product, verified against a determinant.',
+          },
+          {
+            file: 'M05-WE54A-matlab-vectors.html',
+            name: 'Worked Example 5.4-A: Vector Operations in MATLAB',
+            description: 'Reproduces magnitude, dot, cross, angle, and projection with norm, dot, and cross, and verifies hand work with a tolerance.',
           },
         ],
       },
