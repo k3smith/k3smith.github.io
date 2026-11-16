@@ -131,12 +131,12 @@ const DEMO_COURSES = [
           {
             file: 'M02-02-LinearSystemSolverDemo.html',
             name: 'Solving A x = b',
-            description: 'Two equations drawn as two lines; change the coefficients and see when a solution exists and what the determinant says.',
+            description: 'Two lines intersect at the solution; watch the determinant hit zero as a singular system goes parallel.',
           },
           {
             file: 'M02-03-FunctionFamiliesDemo.html',
             name: 'Function Families Explorer',
-            description: 'Linear, power, exponential, logarithmic and more: see what each parameter controls, then test yourself.',
+            description: 'Linear, polynomial, exponential, log, and Gaussian shapes; domain, range, symmetry, and inverses; then name the curve.',
           },
         ],
       },
@@ -147,17 +147,17 @@ const DEMO_COURSES = [
           {
             file: 'M03-01-TangentLineDemo.html',
             name: 'Tangent Line and the Derivative',
-            description: 'Slide a second point toward the first and watch the secant slope settle on the derivative.',
+            description: 'Drag a point along a curve; the secant closes to the tangent, slope f prime of x.',
           },
           {
             file: 'M03-02-SinusoidDemo.html',
             name: 'Sinusoid Explorer',
-            description: 'Set amplitude, frequency, and phase; see the wave and its rate of change.',
+            description: 'Sliders for amplitude, frequency, and phase, with the derivative drawn as velocity.',
           },
           {
             file: 'M03-03-FiniteDifferenceDemo.html',
             name: 'Finite Difference vs Exact',
-            description: 'Shrink the step size and see the derivative estimate improve, then fall apart from round-off.',
+            description: 'Shrink the step size and watch the numerical derivative converge, then break down.',
           },
         ],
       },
@@ -173,7 +173,7 @@ const DEMO_COURSES = [
           {
             file: 'M04-02-AccumulationDemo.html',
             name: 'Running Integral',
-            description: 'Sweep across time and watch the area under a rate curve build into a total.',
+            description: 'Sweep across a rate curve and watch its area accumulate into the integral curve.',
           },
         ],
       },
@@ -188,13 +188,13 @@ const DEMO_COURSES = [
           },
           {
             file: 'M05-02-VectorComponentsDemo.html',
-            name: '3D Vector Components',
-            description: 'Set three components; see the magnitude, the unit vector, and the direction angles.',
+            name: '3D Vector Components and Direction Angles',
+            description: 'Set three components; see the magnitude, unit vector, and the angle to each axis.',
           },
           {
             file: 'M05-03-TorqueWorkDemo.html',
             name: 'Torque and Work',
-            description: 'One force, two jobs: the cross product measures turning and the dot product measures moving.',
+            description: 'One force, two jobs: the cross product for turning and the dot product for moving.',
           },
         ],
       },
@@ -262,12 +262,12 @@ const DEMO_COURSES = [
           {
             file: 'M08-02-LogLogFitDemo.html',
             name: 'Log-Log Power-Law Fit',
-            description: 'Plot power-law data on log-log axes, where it becomes a straight line you can fit.',
+            description: 'Fit a straight line in log-log space and read the power-law exponent.',
           },
           {
             file: 'M08-03-CorrelationDemo.html',
             name: 'Correlation and Covariance',
-            description: 'See what each point contributes, why covariance depends on units, and where both can mislead.',
+            description: 'See what each point adds to the covariance, and why correlation ignores units.',
           },
         ],
       },
