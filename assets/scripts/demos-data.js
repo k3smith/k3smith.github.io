@@ -350,6 +350,17 @@ const DEMO_COURSES = [
             description: 'Plot cost per part and cycle time against cutting speed, find both optima, and see when a machine limit sets the best feasible speed.',
           },
         ]
+      },
+      {
+        number: 4,
+        title: 'Programming as Engineering',
+        demos: [
+          {
+            file: 'M04-06-ProgramCheckerDemo.html',
+            name: 'Program Checker',
+            description: 'Run a Fanuc lathe or mill program in the browser and check it against course rules, course cutting data, and the SPH-410 drawing, with tool path plots.',
+          },
+        ]
       }
     ]
   }

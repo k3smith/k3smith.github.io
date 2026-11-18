@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 6.4-A: Probe the Bore or Trust the Pin? | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 6.4-A: Probe the Bore or Trust the Pin?", "statement": "<p>In OP30 the two &Oslash;8 H7 dowel holes are drilled and reamed at r 60. Together they become datum C, and the drawing locates the pair within &Oslash;0.05 of A and B. The part sits on a bore pin; G54 X and Y can come from the pin&rsquo;s known position or from probing the bore after clamping. Budget the dowel position both ways.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> position &Oslash;0.05 (radius 0.025) of each dowel axis to A|B; bore &Oslash;52 H7 (+0.030/0), cylindricity 0.008; locating pin &Oslash;52 g6 (&minus;0.010/&minus;0.029, ISO 286); VMC-R1 spindle probe repeatability 0.001 (2&sigma;) and center offset after calibration 0.002; VMC-R1 positioning over a 60 mm move 0.003; spot, drill, and ream location 0.008 (course data).</p><p><strong>Find:</strong> the position budget with a probed bore and with the pin as the reference; the decision.</p>"}, {"label": "Model", "title": "Model", "html": "<p>The dowel lands at the commanded point plus every error between datum B and the reamer. With probing, G54 is measured on the bore itself, so the pin fit drops out, but the probe and the bore&rsquo;s form enter. A four-point bore cycle takes the center as the average of opposite points, so an error in the stylus ball diameter cancels from the center (it changes the measured diameter instead). Independent terms are combined by RSS, with the worst case as the bound.</p>"}, {"label": "Compute", "title": "Compute", "html": "<table class='results'><tr><th>Term (probed bore)</th><th class='num'>Radial error (mm)</th></tr><tr><td>probe repeatability (2 sigma)</td><td class='num'>0.001</td></tr><tr><td>bore form (cylindricity 0.008, 4-point center)</td><td class='num'>0.004</td></tr><tr><td>probe center offset after calibration</td><td class='num'>0.002</td></tr><tr><td>VMC-R1 positioning over 60 mm</td><td class='num'>0.003</td></tr><tr><td>spot, drill, ream hole location</td><td class='num'>0.008</td></tr><tr><td><strong>RSS</strong></td><td class='num'><strong>0.0097</strong> (39% of 0.025)</td></tr><tr><td>Worst case</td><td class='num'>0.018 (72%)</td></tr></table><div class='calc'>$$\\text{Pin clearance (H7/g6): }\\frac{0.010}{2}\\ \\text{to}\\ \\frac{0.030+0.029}{2}=0.005\\ \\text{to}\\ 0.0295\\ \\text{mm radial}$$</div><div class='calc'>$$\\text{Pin as reference: RSS}=0.0307,\\ \\text{worst case}=0.0405\\ \\text{mm}\\ >\\ 0.025$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>With the pin as reference, the clearance alone can exceed the 0.025 radius: some parts fail with no other error at all.</li><li>The largest term after probing is the hole-making process (spot, drill, ream), not the probe. A reamer follows the drilled hole; to improve location, bore or helically mill the hole before reaming.</li><li>The bore form term assumes four points at one height. More points or two heights reduce it; probing at mid-bore keeps the center close to the datum axis.</li><li>This budget is for position to B. The spacing of the two dowels (120.000 &plusmn; t, note 8) is a separate, tighter requirement, and Module 8 tests it as capability.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Decision:</strong> probe the bore after clamping and set G54 X and Y from the probed center; use the pin only to put the part roughly in place. The probed budget (RSS 0.010, worst case 0.018) holds &Oslash;0.05 with margin. The setup sheet names the probe cycle, the probing height, and the calibration that must be current before the cycle runs.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

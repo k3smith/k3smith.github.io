@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 7.3-A: Drawing the Lobes | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 7.3-A: Drawing the Lobes", "statement": "<p>A &Oslash;12 mm, 3-flute carbide end mill mills a 6061 pocket wall at 50% radial immersion, f<sub>z</sub> = 0.06 mm, on the VMC-R1 (practice part). A tap test at the tool tip gives one dominant mode: f<sub>n</sub> = 2,100 Hz, k = 15 N/&micro;m, &zeta; = 0.03. Draw the stability lobes from 4,000 to 12,000 rpm and find where the axial depth can be largest.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> the mode above; 6061 k<sub>c1.1</sub> = 800, m<sub>c</sub> = 0.25; average-tooth model with directional factor &mu; = 0.6 (course value for 50% immersion); VMC-R1 maximum 12,000 rpm.</p><p><strong>Find:</strong> the critical depth, the lobe speeds, and the best pocket.</p>"}, {"label": "Model", "title": "Model", "html": "<p>For milling, the average number of teeth in the cut multiplies the force: $N^*=z\\,\\phi_e/2\\pi$. With K<sub>s</sub> at the average chip thickness h<sub>m</sub>:</p>$$b_{\\lim}(f_c)=\\frac{-1}{2K_s\\mu N^*\\,\\mathrm{Re}\\,G(f_c)},\\qquad n=\\frac{60\\,f_c}{z\\left(N+\\varepsilon/2\\pi\\right)},\\qquad \\varepsilon=3\\pi+2\\angle G(f_c)$$<p>For each chatter frequency f<sub>c</sub> above f<sub>n</sub> (where Re G &lt; 0), each integer N gives one point of lobe N. Between lobes lie stable <em>pockets</em> where the depth can exceed the floor.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$\\phi_e=90^\\circ,\\ N^*=3\\times\\tfrac14=0.75;\\quad h_m=0.0382\\ \\text{mm},\\ K_s=1{,}810\\ \\text{N/mm}^2;\\quad b_{\\text{crit}}=1.14\\ \\text{mm}$$</div><table class='results'><tr><th class='num'>f<sub>c</sub> (Hz)</th><th class='num'>&epsilon; (rad)</th><th class='num'>b<sub>lim</sub> (mm)</th><th class='num'>n, N=0</th><th class='num'>n, N=1</th><th class='num'>n, N=2</th><th class='num'>n, N=3</th></tr><tr><td class='num'>2,142</td><td class='num'>5.12</td><td class='num'>1.23</td><td class='num'>52,611</td><td class='num'>23,613</td><td class='num'>15,222</td><td class='num'>11,231</td></tr><tr><td class='num'>2,163</td><td class='num'>4.73</td><td class='num'>1.14</td><td class='num'>57,501</td><td class='num'>24,687</td><td class='num'>15,718</td><td class='num'>11,529</td></tr><tr><td class='num'>2,205</td><td class='num'>4.24</td><td class='num'>1.30</td><td class='num'>65,292</td><td class='num'>26,322</td><td class='num'>16,483</td><td class='num'>11,999</td></tr><tr><td class='num'>2,310</td><td class='num'>3.75</td><td class='num'>2.12</td><td class='num'>77,396</td><td class='num'>28,931</td><td class='num'>17,790</td><td class='num'>12,844</td></tr><tr><td class='num'>2,520</td><td class='num'>3.47</td><td class='num'>4.16</td><td class='num'>91,366</td><td class='num'>32,482</td><td class='num'>19,752</td><td class='num'>14,191</td></tr></table><div class='calc'>$$\\text{Envelope between 4{,}000 and 12{,}000 rpm: best pocket near }10{,}690\\ \\text{rpm, }b_{\\lim}=3.34\\ \\text{mm}$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>The pockets sit near n = 60 f<sub>n</sub>/(z(N+1)), where the tooth-passing frequency is a whole fraction of f<sub>n</sub>: for N = 3, 60 &times; 2100/(3 &times; 4) = 10,500 rpm.</li><li>The floor of every lobe is b<sub>crit</sub> = 1.14 mm at f<sub>c</sub> &asymp; f<sub>n</sub>(1 + &zeta;).</li><li>At 9,000 rpm the limit is only 1.16 mm: a speed 15% lower than the pocket is on a lobe.</li><li>Higher pockets (N = 0, 1, 2) are at 42,000, 21,000, and 14,000 rpm, beyond the VMC-R1.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Result:</strong> run near 10,690 rpm, where about 3.3 mm is stable, roughly three times the 1.14 mm floor. The pocket is narrow and moves if f<sub>n</sub> changes (a different holder or stick-out), so confirm with a test cut and listen. Page 7.4 adds power and tool limits.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

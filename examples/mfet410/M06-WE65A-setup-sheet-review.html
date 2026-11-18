@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 6.5-A: Could a Stranger Set It Up? | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 6.5-A: Could a Stranger Set It Up?", "statement": "<p>A first-shift machinist wrote this setup sheet for the PB-12 bushing OP20 (Worked Example 6.3-A). A second-shift machinist who has never run the job must set it up from the sheet alone. Review it the way your team will review your SPH-410 setup sheets in Capstone Part 6.</p><table class='results'><tr><th>Item</th><th>As written</th></tr><tr><td>Part, op</td><td>PB-12, OP20</td></tr><tr><td>Program</td><td>O1220</td></tr><tr><td>Holding</td><td>Soft jaws, grip OD, part on jaw step</td></tr><tr><td>Zero</td><td>Z0 face</td></tr><tr><td>Tools</td><td>T01 face, T02 finish</td></tr><tr><td>Notes</td><td>Watch the speed. Check part.</td></tr></table>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Requirement:</strong> a setup sheet must let a qualified person who has never seen the job reproduce the setup that the process calculations assumed, without asking anyone and without guessing. In Process Justification Format terms, it carries every assumption the calculations depend on to the machine.</p>"}, {"label": "Model", "title": "Model", "html": "<p><strong>Review method:</strong> walk through the setup in order (machine, fixture, part, clamping, offsets, tools, program, first-article checks) and, at each step, log one of three findings:</p><ul><li><strong>G (guess):</strong> the sheet leaves a choice to the reader.</li><li><strong>C (conflict):</strong> the sheet disagrees with the drawing, the program, or the analysis.</li><li><strong>M (missing):</strong> a calculation assumed something the sheet does not state.</li></ul><p>Rank each by what happens if the reader guesses wrong: <em>safety</em>, <em>scrap</em>, or <em>time</em>.</p>"}, {"label": "Compute", "title": "Compute", "html": "<table class='results'><tr><th>#</th><th>Step</th><th>Finding</th><th>Type</th><th>Severity</th></tr><tr><td>1</td><td>Holding</td><td>No grip force (F<sub>0</sub> = 25 kN) or chuck pressure: WE 6.1-B is valid only at that value.</td><td>M</td><td>Safety</td></tr><tr><td>2</td><td>Program</td><td>&ldquo;Watch the speed&rdquo; but no G50 value; the program&rsquo;s G50 must match 3300.</td><td>G</td><td>Safety</td></tr><tr><td>3</td><td>Holding</td><td>Grip length and which jaw step: a long grip over-constrains the part (WE 6.3-A).</td><td>G</td><td>Scrap</td></tr><tr><td>4</td><td>Holding</td><td>No seat cleaning or face E runout check (limit 0.015 TIR at r 40).</td><td>M</td><td>Scrap</td></tr><tr><td>5</td><td>Zero</td><td>&ldquo;Z0 face&rdquo;: which face, finished or before facing, and how it is set.</td><td>G</td><td>Scrap</td></tr><tr><td>6</td><td>Tools</td><td>No insert grades, nose radii, or offset numbers; T02 nose radius is in the program&rsquo;s TNR.</td><td>M</td><td>Scrap</td></tr><tr><td>7</td><td>Checks</td><td>&ldquo;Check part&rdquo;: which features, with what gauge, how often.</td><td>G</td><td>Scrap</td></tr><tr><td>8</td><td>Jaws</td><td>No soft-jaw ID or bore size; jaws bored to another part fit badly.</td><td>M</td><td>Time</td></tr></table>"}, {"label": "Check", "title": "Check", "html": "<ul><li>Two of eight findings are safety findings, and both come from Worked Example 6.1-B: the grip force and the speed clamp were calculated together but written down separately, or not at all.</li><li>Every scrap finding traces to a number in a calculation (seat runout, nose radius, grip length) that the sheet never carried to the machine.</li><li>The reviewer did not invent requirements: each finding cites the drawing, the program, or an analysis.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Revised sheet (excerpt):</strong> TC-R1, soft jaws PB-12-SJ bored &Oslash;60.00 at 25 kN, grip 12 mm on the first step; F<sub>0</sub> 25 kN (chuck pressure from the chuck chart); program O1220 with G50 S3300 (do not raise); blow off and wipe the jaw steps and face E, seat the part, indicate face E at r 40: 0.015 TIR maximum; Z0 on the finished face A, set by touching off T01 after the first facing pass; T01 CNMG 120408, T02 DNMG 150608 r<sub>&epsilon;</sub> 0.8 (offset 02, tip 3); first article: &perp; of bore to A on the CMM, then every 10th part. The author accepts findings 1 to 8 and records them in the revision note.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

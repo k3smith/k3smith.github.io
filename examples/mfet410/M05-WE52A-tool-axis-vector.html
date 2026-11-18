@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 5.2-A: From the Oil Port to B and C | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 5.2-A: From the Oil Port to B and C", "statement": "<p>The SPH-410 oil port axis lies in the plane 45&deg; from +X toward +Y and makes 70&deg; with datum B (the part's Z axis). Its axis meets the &Oslash;90 hub surface at (31.820, 31.820, 43.915). Find the tool axis vector, the B and C angles that point it straight up on the VMC-R1 trunnion, and where the entry point goes after the C rotation.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> tilt $\\theta=70^\\circ$, turn $\\phi=45^\\circ$ (Fusion Tool Orientation: Tilt and Turn); B &minus;35&deg; to +110&deg;; course sign convention: positive B and C turn the table by the right-hand rule about machine +Y and table +Z.</p><p><strong>Find:</strong> the unit vector $\\mathbf t$; both (B, C) solutions; the one the machine can use; the entry point after C.</p>"}, {"label": "Model", "title": "Model", "html": "<p>Tool axis vector from tilt and turn (pointing out of the part, toward the spindle):</p>$$\\mathbf t=(\\sin\\theta\\cos\\phi,\\ \\sin\\theta\\sin\\phi,\\ \\cos\\theta)$$<p>The table applies C, then B, to every part vector. The tool is vertical when $R_y(B)\\,R_z(C)\\,\\mathbf t=(0,0,1)$, which gives</p>$$\\mathbf t=(-\\sin B\\cos C,\\ \\sin B\\sin C,\\ \\cos B)\\quad\\Rightarrow\\quad B=\\pm\\cos^{-1}t_z,\\qquad C=\\operatorname{atan2}\\!\\left(\\frac{t_y}{\\sin B},\\ \\frac{-t_x}{\\sin B}\\right)$$<p>Two solutions always exist (except at B0); the machine limits pick one.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$\\mathbf t=(\\sin70^\\circ\\cos45^\\circ,\\ \\sin70^\\circ\\sin45^\\circ,\\ \\cos70^\\circ)=(0.66446,\\ 0.66446,\\ 0.34202)$$</div><div class='calc'>$$B=+70^\\circ:\\ C=\\operatorname{atan2}(0.70711,\\ -0.70711)=135^\\circ\\qquad B=-70^\\circ:\\ C=315^\\circ$$</div><div class='calc'>$$R_z(135^\\circ)\\,(31.820,\\ 31.820,\\ 43.915)=(-45.000,\\ 0.000,\\ 43.915)$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>Forward check: $R_y(70^\\circ)R_z(135^\\circ)\\mathbf t=(0,0,1)$ &check;.</li><li>B &minus;70&deg; is outside the &minus;35&deg; limit, so <strong>B70 C135</strong> is the only usable solution.</li><li>After C135 the entry point lies on the &minus;X side of the C axis, in the B tilt plane (Y = 0), which is where it must be for B to stand the port up.</li><li>A real post may report C as &minus;225&deg; or 135&deg;, and machines differ in the sign of B. The vector, not the numbers, is the check: compare your hand result with the posted B and C and with the machine simulation.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Orientation:</strong> the oil port is drilled at <strong>B70 C135</strong>, a 3+2 position well away from the B0 singularity. The vector (0.664, 0.664, 0.342) is the link between the drawing (70&deg; in the 45&deg; plane), Fusion (Tilt 70, Turn 45), and the machine (B70 C135).</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

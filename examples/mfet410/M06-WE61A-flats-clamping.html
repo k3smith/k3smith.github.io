@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 6.1-A: What Holds the Part While the Flats Are Cut? | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 6.1-A: What Holds the Part While the Flats Are Cut?", "statement": "<p>In OP30 the SPH-410 (6061-T6) sits face A down on a ground steel fixture plate with relief under every hole, centered by a pin in the &Oslash;52 bore. Nothing on the turned part fixes its angle yet: the dowel holes that become datum C are drilled in this setup. Four strap clamps press on face E at radius 71, at 30&deg;, 150&deg;, 210&deg;, and 330&deg;, between the counterbores and clear of the dowel positions. The &Oslash;63 &times; 20 side-and-face cutter (6 teeth) cuts each wrench flat, 5 mm deep at its middle, 40 mm from the bore axis. Check that the clamps hold the part against the cutting force with the course safety factor.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> T6 at v<sub>c</sub> 300 m/min, f<sub>z</sub> 0.08 mm (Module 4 course data, 6061); Kienzle k<sub>c1.1</sub> 800 N/mm&sup2;, m<sub>c</sub> 0.25 (Module 2); cut width b = 20 mm, radial engagement a<sub>e</sub> = 5 mm; friction coefficient &mu; = 0.15 (part on ground steel, wet); course safety factor S = 2.0 on friction-held loads. Strap clamps: M12 bolt at 25 N&middot;m, nut factor K = 0.20, bolt midway between heel and part.</p><p><strong>Find:</strong> which load directions are held by locators and which by friction; the peak cutting torque about the bore pin; the clamp force needed; the clamp force available.</p>"}, {"label": "Model", "title": "Model", "html": "<p><strong>Locating:</strong> face A on the plate is the primary locator (3 points: Z and the two tilts); the bore pin is the secondary (X and Y). That leaves rotation about the bore axis, which only friction resists. Cutting force pushed <em>into</em> a locator is safe; force resisted by friction must be checked.</p><p><strong>Peak force:</strong> with $\\phi_e=\\cos^{-1}(1-2a_e/D)$ the largest chip is $h_{\\max}=f_z\\sin\\phi_e$, and one tooth at a time is in the cut when $z\\,\\phi_e/360^\\circ<1$:</p>$$F_t=k_{c1.1}\\,h_{\\max}^{\\,1-m_c}\\,b,\\qquad T=F_t\\,y_{\\text{flat}}$$<p><strong>Friction torque</strong> from clamp force $F$ acting on two faces, the plate under face A (effective radius $r_e=\\tfrac23\\frac{r_o^3-r_i^3}{r_o^2-r_i^2}$) and the clamp pads on face E:</p>$$T_f=\\mu F\\,(r_{e,A}+r_{\\text{pad}})\\ \\ge\\ S\\,T$$<p><strong>Clamp force</strong> from bolt torque: $F_b=T_b/(K d)$ (Shigley), half of it at the part for a strap with the bolt midway.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$\\phi_e=\\cos^{-1}\\!\\left(1-\\tfrac{10}{63}\\right)=32.7^\\circ\\quad(6\\times32.7/360=0.55\\text{ teeth: one at a time})$$</div><div class='calc'>$$h_{\\max}=0.08\\sin32.7^\\circ=0.0432\\ \\text{mm}\\qquad k_c=800\\,(0.0432)^{-0.25}=1{,}754\\ \\text{N/mm}^2$$</div><div class='calc'>$$F_t=1{,}754\\times0.0432\\times20=1{,}517\\ \\text{N}\\qquad T=1{,}517\\times0.040=60.7\\ \\text{N\\,m}$$</div><div class='calc'>$$r_{e,A}=\\tfrac23\\,\\frac{75^3-23^3}{75^2-23^2}=53.6\\ \\text{mm}\\qquad F_{\\text{req}}=\\frac{2.0\\times60.7}{0.15\\,(0.0536+0.071)}=6{,}495\\ \\text{N}\\ (1{,}624\\ \\text{N per clamp})$$</div><div class='calc'>$$F_b=\\frac{25\\,000}{0.20\\times12}=10{,}417\\ \\text{N}\\qquad F_{\\text{part}}=5{,}208\\ \\text{N per clamp},\\ \\ 4\\times5{,}208=20{,}832\\ \\text{N}$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>Available 20.8 kN against 6.5 kN required: the clamps give a safety factor of about $2.0\\times20.8/6.5=6.4$ on rotation.</li><li>The sideways component of the cutting force goes into the bore pin (a positive stop), and the drill thrusts push the part down onto the plate: neither needs friction.</li><li>The &Oslash;11 drill torque is only 5.3 N&middot;m, acting about the drill&rsquo;s own axis: the flats, not the holes, are the load case to check.</li><li>Both friction faces are counted because the pads and the plate are both fixed. If a pad could turn with the part (a loose swivel pad), only the plate would count, and the required force rises to 15.1 kN.</li><li>&mu; = 0.15 is a course value for a coolant-wet ground surface; a dry or oily surface changes it, which is one reason for the safety factor.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Result:</strong> four M12 strap clamps at 25 N&middot;m hold the 6061 part against the flats cut with a safety factor above 6 on the only friction-held direction (rotation). Translation goes into the bore pin and thrust into the plate. The setup sheet states the bolt torque, because the clamp force, not the clamp, is what the calculation depends on. Page 6.2 checks what that clamp force does to the flange.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

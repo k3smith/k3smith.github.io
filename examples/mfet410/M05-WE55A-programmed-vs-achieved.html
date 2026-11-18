@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 5.5-A: Programmed Versus Achieved Motion | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 5.5-A: Programmed Versus Achieved Motion", "statement": "<p>The VMC-R1 linear axes have a position loop gain $K_v=30\\ \\text{s}^{-1}$ (spec sheet, Module 1). Find (a) the following error at 300 and 1000 mm/min; (b) the radius error if the oil-port &Oslash;10 spotface were helically interpolated with a &Oslash;6 end mill (path radius 2 mm) at 600 and 1000 mm/min; (c) the corner rounding at a 90&deg; corner at 300 and 1000 mm/min without look-ahead; (d) how fast the &Oslash;150 flange rim moves during a C rapid.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> $K_v=30\\ \\text{s}^{-1}$ on X and Y, no feedforward; C rapid 30 rpm; B rapid 20 rpm.</p><p><strong>Find:</strong> following error, contour (radius) error, corner deviation, rim speed, and the B0 to B70 move time.</p>"}, {"label": "Model", "title": "Model", "html": "<p>A proportional position loop lags the command by the <em>following error</em> $e=v/K_v$. On a circle of radius R both axes lag by the same phase, so the achieved radius shrinks:</p>$$R_a=\\frac{R}{\\sqrt{1+\\left(\\frac{v}{R K_v}\\right)^2}}\\qquad \\Delta R\\approx\\frac{v^2}{2RK_v^2}$$<p>At a sharp corner the lag cuts the corner. Feedforward and look-ahead (high-precision contour modes) remove most of both errors. A rotary axis moves a point at radius r at $v=r\\,\\omega$.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$e_{300}=\\frac{5}{30}=0.167\\ \\text{mm}\\qquad e_{1000}=\\frac{16.67}{30}=0.556\\ \\text{mm}$$</div><div class='calc'>$$\\Delta R(R2,\\ F600)=0.027\\ \\text{mm}\\ (\\text{approx. }0.028)\\qquad \\Delta R(R2,\\ F1000)=0.073\\ \\text{mm}$$</div><div class='calc'>$$\\text{Corner deviation (simulated first-order loops): }F300:\\ 0.061\\ \\text{mm}\\qquad F1000:\\ 0.204\\ \\text{mm}\\ (\\approx0.37\\,e)$$</div><div class='calc'>$$\\text{Rim at C rapid: }v=75\\times2\\pi\\times\\tfrac{30}{60}=236\\ \\text{mm/s}\\qquad \\text{B0 to B70 at 20 rpm: }0.58\\ \\text{s}$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>Following error is a lag, not a final position error: when the axis stops, it arrives. It matters where the path changes direction.</li><li>At F600 the helical spotface comes out about 0.05 mm small on diameter; at F1000 about 0.15 mm. The spotface is under general tolerance (&plusmn;0.2), so either passes, but a precision bore interpolated this way would not.</li><li>The small-angle approximation (0.028) agrees with the exact value (0.027) because $v/(RK_v)$ is small (0.17).</li><li>A 236 mm/s rim speed is why a rotary rapid must never start with the tool near the part.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Result:</strong> for the SPH-410 oil port, plunge the &Oslash;10 spotface with the &Oslash;10 end mill (no interpolation error at all), drill and tap on straight-line cycles, and do all rotary motion with the tool retracted. If a feature must be interpolated, use the control&rsquo;s feedforward and look-ahead mode or a feed low enough that $v^2/(2RK_v^2)$ is a small fraction of the tolerance.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

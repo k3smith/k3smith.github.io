@@ -423,6 +423,145 @@ const EXAMPLE_COURSES = [
           },
         ],
       },
+      {
+        number: 4,
+        title: 'Programming as Engineering',
+        examples: [
+          {
+            file: 'M04-WE41A-work-offsets.html',
+            name: 'Worked Example 4.1-A: Setting the Offsets for SPH-410 OP30',
+            description: 'G54 from probe readings, the tool length stack, and a travel check for every OP30 tool on the VMC-R1.',
+          },
+          {
+            file: 'M04-WE42A-tool-nose-radius.html',
+            name: 'Worked Example 4.2-A: What the Tool Nose Leaves on a Taper and an Arc',
+            description: 'The imaginary tool tip error on a 14 degree taper and an R5 arc, and why G42 fixes it.',
+          },
+          {
+            file: 'M04-WE43A-compensation-strategy.html',
+            name: 'Worked Example 4.3-A: Which Compensation Mode for Two Milled Flats?',
+            description: 'In computer, In control, and Wear compensation after a cutter regrind, and the first-part size correction.',
+          },
+          {
+            file: 'M04-WE44A-drilling-cycles.html',
+            name: 'Worked Example 4.4-A: Drilling Cycles for the SPH-410 Holes',
+            description: 'Z, R, Q, and P words for spot, drill, counterbore, and ream cycles, and the G98 or G99 decision next to the hub.',
+          },
+          {
+            file: 'M04-WE44B-lathe-cycles.html',
+            name: 'Worked Example 4.4-B: G96, G71, and G76 on the SPH-410 Hub',
+            description: 'Constant surface speed and the G50 clamp, G71 roughing passes, and the G76 words for an M90 x 2 thread.',
+          },
+          {
+            file: 'M04-WE45A-bolt-circle-macro.html',
+            name: 'Worked Example 4.5-A: A Bolt-Circle Macro That Generalizes',
+            description: 'A Fanuc Macro B bolt circle with arguments, a WHILE loop, and an alarm trap, traced for the SPH-410 and a family part.',
+          },
+          {
+            file: 'M04-WE46A-verification-against-intent.html',
+            name: 'Worked Example 4.6-A: Verification Finds a Holder Collision',
+            description: 'The verification chain on the SPH-410 counterbores: a holder that cannot reach, the stick-out needed, and its cost.',
+          },
+        ],
+      },
+      {
+        number: 5,
+        title: 'Multi-Axis Motion',
+        examples: [
+          {
+            file: 'M05-WE51A-trunnion-reach.html',
+            name: 'Worked Example 5.1-A: Can the Trunnion Reach It?',
+            description: 'Reach cone of a B/C trunnion on the SPH-410, an unreachable feature, and the swing clearance before a tilt.',
+          },
+          {
+            file: 'M05-WE52A-tool-axis-vector.html',
+            name: 'Worked Example 5.2-A: From the Oil Port to B and C',
+            description: 'Tool axis vector from tilt and turn, both B and C solutions, and the one the axis limits allow.',
+          },
+          {
+            file: 'M05-WE53A-rtcp-position-budget.html',
+            name: 'Worked Example 5.3-A: Where the Port Lands, and What Moves It',
+            description: 'Machine position of a tilted feature and its position budget, with and without a dynamic work offset.',
+          },
+          {
+            file: 'M05-WE54A-singularity.html',
+            name: 'Worked Example 5.4-A: Passing Near the Singularity',
+            description: 'C-axis speed demanded near B0, the feed the machine can hold, and the minimum tilt that avoids it.',
+          },
+          {
+            file: 'M05-WE55A-programmed-vs-achieved.html',
+            name: 'Worked Example 5.5-A: Programmed Versus Achieved Motion',
+            description: 'Following error, contour error, corner rounding, and rotary rim speed on the VMC-R1.',
+          },
+        ],
+      },
+      {
+        number: 6,
+        title: 'Workholding, Setup, and Datum Strategy',
+        examples: [
+          {
+            file: 'M06-WE61A-flats-clamping.html',
+            name: 'Worked Example 6.1-A: What Holds the Part While the Flats Are Cut?',
+            description: 'Locators versus friction in OP30: the flats cutter torque about the bore pin, the clamp force it needs, and the strap clamps that provide it.',
+          },
+          {
+            file: 'M06-WE61B-grip-at-speed.html',
+            name: 'Worked Example 6.1-B: How Much Grip Is Left at Speed?',
+            description: 'Chuck grip lost to centrifugal force under G96, checked across a facing pass, and the safe G50.',
+          },
+          {
+            file: 'M06-WE62A-flange-deflection.html',
+            name: 'Worked Example 6.2-A: Clamp Over the Support',
+            description: 'Flange bending under strap clamps for three supports, and what it does to a counterbore depth.',
+          },
+          {
+            file: 'M06-WE63A-datum-transfer.html',
+            name: 'Worked Example 6.3-A: Carrying a Datum From One Setup to the Next',
+            description: 'Perpendicularity lost when a datum moves between lathe setups, the chip a seat can tolerate, and the same-setup alternative.',
+          },
+          {
+            file: 'M06-WE64A-probing-budget.html',
+            name: 'Worked Example 6.4-A: Probe the Bore or Trust the Pin?',
+            description: 'Dowel position budget with a probed bore versus a locating pin with H7/g6 clearance.',
+          },
+          {
+            file: 'M06-WE65A-setup-sheet-review.html',
+            name: 'Worked Example 6.5-A: Could a Stranger Set It Up?',
+            description: 'A setup sheet reviewed for guesses, conflicts, and missing items, ranked by severity, and revised.',
+          },
+        ],
+      },
+      {
+        number: 7,
+        title: 'Machining Dynamics and Stability',
+        examples: [
+          {
+            file: 'M07-WE71A-tap-test.html',
+            name: 'Worked Example 7.1-A: From a Tap Test to a Model',
+            description: 'Natural frequency, damping, and stiffness of a boring bar by peak picking, checked against the real part of the FRF.',
+          },
+          {
+            file: 'M07-WE72A-limiting-depth.html',
+            name: 'Worked Example 7.2-A: How Deep Before It Chatters?',
+            description: 'The limiting depth of cut for a boring bar in 316L from the tap test and the Kienzle force model.',
+          },
+          {
+            file: 'M07-WE73A-lobe-diagram.html',
+            name: 'Worked Example 7.3-A: Drawing the Lobes',
+            description: 'Stability lobes for a 3-flute end mill in 6061, the floor, and the best pocket below 12,000 rpm.',
+          },
+          {
+            file: 'M07-WE74A-selecting-speed-depth.html',
+            name: 'Worked Example 7.4-A: Where Should the Spindle Run?',
+            description: 'Removal rate and spindle power in a lobe pocket against a lower speed, and when speed is not a stability lever.',
+          },
+          {
+            file: 'M07-WE75A-chatter-or-forced.html',
+            name: 'Worked Example 7.5-A: Chatter or Forced Vibration?',
+            description: 'Diagnosing a vibration from its spectrum, and the chatter mark spacing on a bored surface.',
+          },
+        ],
+      },
     ],
   },
   {

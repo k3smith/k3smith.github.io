@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 4.1-A: Setting the Offsets for SPH-410 OP30 | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 4.1-A: Setting the Offsets for SPH-410 OP30", "statement": "<p>The turned SPH-410 is clamped face A down on a 40 mm fixture plate on the VMC-R1 for OP30 (bolt holes, counterbores, dowels, flats). The program uses <strong>G54</strong> with X0 Y0 on datum B (the bore axis) and Z0 on datum face A, the same origin as the STEP model. A spindle probe (effective length 120.000 mm from the gauge line to the stylus ball center plane) finds the &Oslash;52 bore center at machine X&minus;381.274 Y&minus;197.512 and triggers on the fixture plate top, which is the plane of face A, at machine Z&minus;449.580. Presetter gauge lengths: T1 118.250, T2 160.430, T3 135.120, T4 150.800, T5 150.260, T6 145.600 mm. Find the G54 values and check that the whole program stays inside the VMC-R1 travel.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> probe readings above; gauge lengths $H_1$ to $H_6$; VMC-R1 travel X 760, Y 450, Z 510 mm, machine zero at the positive end of each axis (VMC-R1 spec sheet); the program's lowest and highest Z for each tool (spot Z15, drill &Oslash;11 Z&minus;4, counterbore Z7, drill &Oslash;7.8 Z&minus;3.5, ream Z&minus;2, flats Z18; every tool retracts to Z90).</p><p><strong>Find:</strong> G54 X, Y, Z; the machine Z of each tool tip at its deepest point; whether any motion leaves the travel.</p>"}, {"label": "Model", "title": "Model", "html": "<p>A work offset is the machine position of program zero. With tool length offsets measured from the spindle gauge line (the reference plane where the holder seats), the control places the <em>gauge line</em> at</p>$$Z_{\\text{machine}}=\\text{G54}_Z+H_T+Z_{\\text{program}}$$<p>so G54 Z is where the gauge line would be if a zero-length tool touched part Z0. X and Y need no tool term: $X_{\\text{machine}}=\\text{G54}_X+X_{\\text{program}}$.</p><p class='note'>Convention: Fanuc work coordinate systems G54 to G59 and tool length compensation G43 H (Smid, <em>CNC Programming Handbook</em>, 3rd ed., chapters on work offsets and tool length offset).</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$\\text{G54}_X=-381.274\\qquad \\text{G54}_Y=-197.512\\qquad \\text{G54}_Z=-449.580-120.000=-569.580$$</div><table class='results'><tr><th>Tool</th><th class='num'>$H$</th><th class='num'>Lowest $Z_{prog}$</th><th class='num'>Machine Z there</th><th class='num'>Machine Z at Z90</th></tr><tr><td>T1 spot</td><td class='num'>118.250</td><td class='num'>15.0</td><td class='num'>&minus;436.330</td><td class='num'>&minus;361.330</td></tr><tr><td>T2 drill &Oslash;11</td><td class='num'>160.430</td><td class='num'>&minus;4.0</td><td class='num'>&minus;413.150</td><td class='num'>&minus;319.150</td></tr><tr><td>T3 counterbore</td><td class='num'>135.120</td><td class='num'>7.0</td><td class='num'>&minus;427.460</td><td class='num'>&minus;344.460</td></tr><tr><td>T4 drill &Oslash;7.8</td><td class='num'>150.800</td><td class='num'>&minus;3.5</td><td class='num'>&minus;422.280</td><td class='num'>&minus;328.780</td></tr><tr><td>T5 reamer</td><td class='num'>150.260</td><td class='num'>&minus;2.0</td><td class='num'>&minus;421.320</td><td class='num'>&minus;329.320</td></tr><tr><td>T6 flats</td><td class='num'>145.600</td><td class='num'>18.0</td><td class='num'>&minus;405.980</td><td class='num'>&minus;333.980</td></tr></table><div class='calc'>$$X:\\ -381.274\\pm75\\ \\Rightarrow\\ -456.274\\ \\text{to}\\ -306.274\\qquad Y:\\ -197.512\\pm80\\ \\Rightarrow\\ -277.512\\ \\text{to}\\ -117.512$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>Z: every machine Z lies between 0 and &minus;510. The deepest is the shortest tool (T1 spot, &minus;436.330), not the deepest hole: a short tool must drive the spindle further down &check;.</li><li>X and Y: inside 0 to &minus;760 and 0 to &minus;450 &check;.</li><li>Counterbore floor: T3 tip at Z7.000 is machine Z&minus;427.460; an error of 0.015 in $H_3$ moves the floor by exactly 0.015, the whole depth tolerance.</li><li>Wrong entry test: if the stick-out (100) were typed as $H_2$ instead of the gauge length (160.430), the tool would sit 60.430 mm lower than programmed. At the programmed Z90 approach the tip would be at part Z29.57, below the hub top (Z70): a crash on the first rapid.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Offsets:</strong> G54 = X&minus;381.274, Y&minus;197.512, Z&minus;569.580, with H01 to H06 equal to the presetter gauge lengths. The program stays inside the VMC-R1 travel with at least 73 mm to spare in Z. Because G54 Z and every H add directly to the floor of the counterbore, both are measured, not estimated: the 11.000 &plusmn; 0.015 depth depends on them.</div><p class='note'>The same origin is used in Fusion (Setup WCS on datum B in face A), so a posted program and a hand-written one drop onto the same G54.</p>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

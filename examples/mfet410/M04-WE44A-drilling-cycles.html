@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 4.4-A: Drilling Cycles for the SPH-410 Holes | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 4.4-A: Drilling Cycles for the SPH-410 Holes", "statement": "<p>Write the canned-cycle words for the OP30 holes in 316L on the VMC-R1: spot drill (&Oslash;10, 90&deg;) to a &Oslash;6 chamfer, drill the six &Oslash;11 bolt holes through the 18 mm flange (118&deg; point), counterbore &Oslash;18 to depth 11.000 from face E (Z18), and drill &Oslash;7.8 then ream &Oslash;8 H7 for the two dowels. Face E is at Z18, face A at Z0, and the &Oslash;90 hub stands to Z70 between the holes. Module 4 course data for 316L: spot $v_c$ 50 m/min, $f$ 0.06 mm/rev; drill &Oslash;11 $v_c$ 60, $f$ 0.12.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Find:</strong> Z and R for each cycle; the cycle (G81, G73, G82, G85) and its extra words (Q, P); spindle speed and feed for the spot and the drill; G98 or G99 between holes.</p>"}, {"label": "Model", "title": "Model", "html": "<ul><li>A drill point of angle $\\sigma$ adds a cone of length $\\dfrac{D/2}{\\tan(\\sigma/2)}$; a through hole needs the full diameter past the bottom face plus about 0.5 to 1 mm breakthrough.</li><li>A 90&deg; spot drill makes a chamfer of diameter $2\\times$ its depth.</li><li>G98 returns to the initial Z between holes; G99 returns only to R. G99 is safe only if the straight move between holes clears everything at R.</li><li>G82 dwells at the bottom (P in ms); G73 breaks chips with short retracts (Q = peck); G85 feeds in and out, so the reamer never rapids out of the finished bore.</li></ul><p class='note'>Cycle definitions: Fanuc 0i-MF operator's manual, canned cycles; Smid, <em>CNC Programming Handbook</em>.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$\\text{Spot: depth } 6/2=3.0\\Rightarrow Z15.\\qquad n=\\frac{1000(50)}{\\pi(10)}=1592\\ \\text{rpm},\\ F=1592(0.06)=96\\ \\text{mm/min}$$</div><div class='calc'>$$\\text{Drill }\\varnothing11:\\ \\text{cone}=\\frac{5.5}{\\tan59^\\circ}=3.305\\ \\Rightarrow\\ Z=0-3.305-0.7=-4.0\\qquad n=1736,\\ F=208$$</div><div class='calc'>$$\\varnothing7.8:\\ \\text{cone}=\\frac{3.9}{\\tan59^\\circ}=2.343\\Rightarrow Z-3.5\\qquad \\text{Counterbore: } Z=18-11.000=7.000\\qquad R=18+3=21$$</div><table class='results'><tr><th>Tool</th><th>Cycle block (first hole)</th></tr><tr><td>T1 spot</td><td><code>G98 G81 X60. Y0. Z15. R21. F96</code></td></tr><tr><td>T2 drill &Oslash;11</td><td><code>G98 G73 X60. Y0. Z-4. R21. Q4. F208</code></td></tr><tr><td>T3 counterbore</td><td><code>G98 G82 X60. Y0. Z7. R21. P300 F53</code></td></tr><tr><td>T4 drill &Oslash;7.8</td><td><code>G98 G73 X0. Y60. Z-3.5 R21. Q3. F245</code></td></tr><tr><td>T5 reamer</td><td><code>G98 G85 X0. Y60. Z-2. R21. F119</code></td></tr></table>"}, {"label": "Check", "title": "Check", "html": "<ul><li>Hole depth 18 mm is $1.64D$: G81 would do in aluminum, but 316L makes long stringy chips, so G73 with Q4 breaks them.</li><li>Dwell: one revolution at 884 rpm is 0.068 s, so P300 gives about 4.4 revolutions to clean the counterbore floor &check;.</li><li><strong>G98 or G99?</strong> The move between neighboring bolt holes passes $60\\cos30^\\circ=51.96$ mm from the axis. With G99 at R21 the &Oslash;11 drill clears the &Oslash;90 hub by $51.96-5.5-45=1.46$ mm, but the &Oslash;18 counterbore overlaps it by 2.04 mm: G99 crashes T3 into the hub. G98 (initial Z90, above the hub top Z70) is required for T3 and costs only a few seconds for the rest.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Cycles:</strong> G81 spot to Z15; G73 Q4 drill to Z&minus;4; G82 P300 counterbore to Z7.000; G73 Q3 pre-drill to Z&minus;3.5; G85 ream to Z&minus;2; all with R21 and G98 from Z90. Each Z is computed from the drawing and the tool geometry, not copied from a template, and the G98 choice is set by the hub, a feature no hole callout mentions.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

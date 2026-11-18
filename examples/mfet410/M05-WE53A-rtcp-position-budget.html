@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 5.3-A: Where the Port Lands, and What Moves It | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 5.3-A: Where the Port Lands, and What Moves It", "statement": "<p>For OP50 the SPH-410 sits face A down on a 40 mm fixture plate, centered on the C axis by a pin in the bore; the C table top is 50 mm above the B axis, so face A is 90 mm above it. Find the oil port entry point in machine coordinates (relative to the B axis) at B70 C135. Then budget the port position against its &Oslash;0.2 tolerance, first for a program posted with the part's height built in, then with the control's dynamic work offset (DWO, Haas G254; Fanuc G68.2 tilted work plane) and a probed part.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> entry point after C: (&minus;45.000, 0, 43.915); face A 90 above the B axis; VMC-R1 B and C positioning 20 arcsec; rotary center (MRZP) calibration &plusmn;0.010; fixture plate thickness known to &plusmn;0.05; bore pin clearance 0.02. Position tolerance &Oslash;0.2 (radius 0.1), measured across the port axis.</p><p><strong>Find:</strong> the machine position; the lateral error from each source; the budget with and without DWO and probing.</p>"}, {"label": "Model", "title": "Model", "html": "<p>A point on the part reaches machine space through the table: $\\mathbf p_m=R_y(B)\\left[R_z(C)\\,\\mathbf p+(0,0,z_0)\\right]$. Without RTCP or DWO the program must contain $\\mathbf p_m$, computed by the post from an <em>assumed</em> $z_0$ and pivot location, so any difference moves the hole. With DWO the control computes $\\mathbf p_m$ from the active work offset and the stored rotary centers. Angular errors act through a lever: $e=L\\,\\delta$ (radians).</p><p class='note'>Haas G254 (DWO) and G234 (TCPC): Haas mill G-code reference. Fanuc G68.2 and G43.4: FANUC 0i-MF Plus operator&rsquo;s manual.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$\\mathbf p_m=R_y(70^\\circ)(-45.000,\\ 0,\\ 133.915)=(110.448,\\ 0,\\ 88.088)\\ \\text{mm from the B axis}$$</div><div class='calc'>$$\\delta z_0=0.05:\\ \\ \\Delta\\mathbf p_m=(0.047,\\ 0,\\ 0.017)\\quad\\Rightarrow\\ \\text{lateral }0.05\\sin70^\\circ=0.047\\ \\text{mm}$$</div><table class='results'><tr><th>Source</th><th class='num'>Lateral error (mm)</th></tr><tr><td>B angle (20 arcsec at 141 mm)</td><td class='num'>0.0137</td></tr><tr><td>C angle (20 arcsec at 45 mm)</td><td class='num'>0.0044</td></tr><tr><td>MRZP calibration</td><td class='num'>0.0100</td></tr><tr><td>fixture height 0.05 (x sin70)</td><td class='num'>0.0470</td></tr><tr><td>bore pin clearance</td><td class='num'>0.0200</td></tr><tr><td><strong>RSS (posted with assumed height)</strong></td><td class='num'><strong>0.054</strong></td></tr><tr><td>Worst case</td><td class='num'>0.095</td></tr><tr><td><strong>RSS with DWO and a probed part</strong> (B, C, MRZP only)</td><td class='num'><strong>0.018</strong></td></tr></table>"}, {"label": "Check", "title": "Check", "html": "<ul><li>B lever: the entry point is $\\sqrt{45^2+133.9^2}=141.3$ mm from the B axis, so 20 arcsec ($9.7\\times10^{-5}$ rad) moves it 0.014 mm.</li><li>The 0.017 mm component along the port axis changes depth, not position.</li><li>Posted with an assumed height, the worst case (0.095) nearly uses the whole 0.1 radius: one mis-measured plate and the port is out. With DWO and a probed part the fixture and pin terms drop out, and the budget is 0.018, under a fifth of the tolerance.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Decision:</strong> run OP50 with the dynamic work offset (G254 on the Haas-style control) and G54 probed on the part, not on the fixture. The port then lands within about 0.018 mm (RSS) of nominal against a 0.1 mm radius, and a fixture change does not require a re-post. The remaining terms are machine terms (rotary accuracy and the rotary center calibration), which is why the trunnion is calibrated before the job.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

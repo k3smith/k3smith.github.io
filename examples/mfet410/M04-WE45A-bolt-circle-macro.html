@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 4.5-A: A Bolt-Circle Macro That Generalizes | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 4.5-A: A Bolt-Circle Macro That Generalizes", "statement": "<p>Write a Fanuc Macro B program O9010 that drills any bolt circle: center (X, Y), radius I, start angle A, number of holes B, depth Z, R plane R, peck Q (0 for G81), feed F. Trace it for the SPH-410 call <code>G65 P9010 X0. Y0. I60. A0. B6. Z-4. R21. Q4. F208</code>, then use it for a family member with 8 holes on a &Oslash;140 circle starting at 22.5&deg;.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Find:</strong> the argument-to-variable map, the loop that computes each hole, the six SPH-410 hole positions the macro produces, and the one-line call for the 8-hole part.</p>"}, {"label": "Model", "title": "Model", "html": "<p>G65 passes letter arguments to local variables (argument specification I): A&rarr;#1, B&rarr;#2, I&rarr;#4, F&rarr;#9, Q&rarr;#17, R&rarr;#18, X&rarr;#24, Y&rarr;#25, Z&rarr;#26. Angles in SIN and COS are degrees.</p><pre style='background:#f5f8fc;border:1px solid #dbe6f2;padding:8px;font-size:.82rem;overflow-x:auto'>O9010 (BOLT CIRCLE)\nIF [#2 LE 0] GOTO 900\n#30 = 0\nWHILE [#30 LT #2] DO1\n#31 = #1 + #30 * 360 / #2\n#32 = #24 + #4 * COS[#31]\n#33 = #25 + #4 * SIN[#31]\nIF [#17 LE 0] GOTO 100\nG98 G73 X#32 Y#33 Z#26 R#18 Q#17 F#9\nGOTO 200\nN100 G98 G81 X#32 Y#33 Z#26 R#18 F#9\nN200 #30 = #30 + 1\nEND1\nG80\nM99\nN900 #3000 = 1 (NUMBER OF HOLES MUST BE ABOVE 0)</pre><p class='note'>Fanuc 0i-MF operator's manual, custom macro; Smid, <em>Fanuc CNC Custom Macros</em> (Industrial Press, 2005).</p>"}, {"label": "Compute", "title": "Compute", "html": "<p>SPH-410 call: #24 = 0, #25 = 0, #4 = 60, #1 = 0, #2 = 6, #26 = &minus;4, #18 = 21, #17 = 4, #9 = 208.</p><table class='results'><tr><th class='num'>#30</th><th class='num'>#31 (deg)</th><th class='num'>#32 = X</th><th class='num'>#33 = Y</th></tr><tr><td class='num'>0</td><td class='num'>0</td><td class='num'>60.000</td><td class='num'>0.000</td></tr><tr><td class='num'>1</td><td class='num'>60</td><td class='num'>30.000</td><td class='num'>51.962</td></tr><tr><td class='num'>2</td><td class='num'>120</td><td class='num'>-30.000</td><td class='num'>51.962</td></tr><tr><td class='num'>3</td><td class='num'>180</td><td class='num'>-60.000</td><td class='num'>0.000</td></tr><tr><td class='num'>4</td><td class='num'>240</td><td class='num'>-30.000</td><td class='num'>-51.962</td></tr><tr><td class='num'>5</td><td class='num'>300</td><td class='num'>30.000</td><td class='num'>-51.962</td></tr></table><p>#17 = 4 &gt; 0, so each hole is a G73 block. Family part: <code>G65 P9010 X0. Y0. I70. A22.5 B8. Z-4. R21. Q4. F208</code>; first holes at (64.672, 26.788), (26.788, 64.672), (-26.788, 64.672), ...</p>"}, {"label": "Check", "title": "Check", "html": "<ul><li>The six positions match the drawing (6 &times; &Oslash;11 equally spaced on &Oslash;120) and the explicit program O4103 &check;.</li><li>B0 or a negative count jumps to N900 and raises alarm 3001 instead of drilling nothing silently.</li><li>What the macro does <em>not</em> check: whether the holes are on the part, whether the R plane clears the hub, or whether G98 is needed. Those are still verification-against-intent questions, so the macro program is run through the checker or a simulator like any other.</li><li>Rounding: the control computes #32 and #33 in floating point and rounds to 0.001 mm on output, so 51.9615 becomes 51.962.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Result:</strong> one 16-line macro replaces six (or eight) hand-calculated blocks per tool, and changing the part family is a change of arguments, not of code. The program generalizes because the pattern is described once, by the numbers the drawing gives (center, BC diameter, count, start angle), and the trap at N900 refuses an impossible call.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

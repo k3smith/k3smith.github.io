@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 4.2-A: What the Tool Nose Leaves on a Taper and an Arc | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 4.2-A: What the Tool Nose Leaves on a Taper and an Arc", "statement": "<p>Practice shaft PS-1 (6061-T6) is finish-turned on the TC-R1 with a DNMG 150608 insert, nose radius $r_\\varepsilon=0.8$ mm, tool tip code 3. The profile has a taper from &Oslash;30 at Z&minus;25 to &Oslash;40 at Z&minus;45 and a convex R5 corner from the \u00d850 shoulder face to the &Oslash;60 diameter. The programmer wrote the drawing coordinates for the imaginary tool tip and forgot G42. How far off are the taper and the arc, and does it matter for &plusmn;0.05 mm on diameter?</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Given:</strong> $r_\\varepsilon=0.8$ mm; taper rises 5 mm in radius over 20 mm of length; R5 convex arc; diameter tolerance &plusmn;0.05 mm.</p><p><strong>Find:</strong> the error on the taper (normal to the surface and on diameter) and the largest error on the arc; whether the uncompensated program can make the part.</p>"}, {"label": "Model", "title": "Model", "html": "<p>The <em>imaginary tool tip</em> is the corner of the square that encloses the nose radius: it touches the X and Z tangents of the nose, so faces and diameters come out right. On a line at angle $\\theta$ to the Z axis, the nose center sits $r_\\varepsilon(\\cos\\theta+\\sin\\theta)$ from the programmed line instead of $r_\\varepsilon$, so the nose stands off by</p>$$\\varepsilon=r_\\varepsilon(\\cos\\theta+\\sin\\theta-1)\\quad\\text{normal to the surface},\\qquad \\Delta D=\\frac{2\\varepsilon}{\\cos\\theta}\\ \\text{on diameter}$$<p>$\\varepsilon$ is zero at 0&deg; and 90&deg; and largest at 45&deg;, where it is $(\\sqrt2-1)r_\\varepsilon=0.414\\,r_\\varepsilon$. On an OD the stand-off leaves material, so tapers and convex arcs come out oversize.</p><p class='note'>Geometry: Smid, <em>CNC Programming Handbook</em>, chapter on tool nose radius compensation; Fanuc 0i-TF operator's manual, tool nose radius compensation and imaginary tool nose direction.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$\\theta=\\tan^{-1}\\frac{5}{20}=14.04^\\circ\\qquad \\varepsilon=0.8(\\cos14.04^\\circ+\\sin14.04^\\circ-1)=0.8(0.2127)=0.170\\ \\text{mm}$$</div><div class='calc'>$$\\Delta D_{\\text{taper}}=\\frac{2(0.170)}{\\cos14.04^\\circ}=0.351\\ \\text{mm oversize}$$</div><div class='calc'>$$\\text{Arc, at its }45^\\circ\\text{ point: }\\ \\varepsilon=0.8(\\sqrt2-1)=0.331\\ \\text{mm}\\qquad \\text{(zero where it meets the face and the diameter)}$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>Limits: at $\\theta=0$ (a diameter) $\\varepsilon=0$ and at $\\theta=90^\\circ$ (a face) $\\varepsilon=0$, as the imaginary-tip model requires &check;.</li><li>Size: 0.351 mm on diameter is seven times the &plusmn;0.05 tolerance. The R5 arc becomes a flattened curve, standing 0.33 mm proud at its middle.</li><li>A 45&deg; chamfer would be off by $2\\varepsilon/\\cos45^\\circ=0.94$ mm on diameter: why a 1&times;45&deg; edge break programmed without compensation barely appears.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Result:</strong> the uncompensated program cannot make PS-1: the taper is 0.35 mm oversize on diameter and the arc is 0.33 mm off at its middle. Fix: program the drawing profile with <strong>G42</strong> (OD, cutting toward the chuck), enter $r_\\varepsilon=0.8$ and tip code 3 in the tool offset page, and let the control offset the nose center. Diameters and faces were never the problem, which is why the error hides until a taper or an arc is measured.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
