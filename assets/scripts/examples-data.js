@@ -562,6 +562,37 @@ const EXAMPLE_COURSES = [
           },
         ],
       },
+      {
+        number: 8,
+        title: 'Capability and Verification',
+        examples: [
+          {
+            file: 'M08-WE81A-capability.html',
+            name: 'Worked Example 8.1-A: Is the Journal Capable?',
+            description: 'Stability from an individuals chart, Cp and Cpk with a lower confidence bound, and the centering decision.',
+          },
+          {
+            file: 'M08-WE82A-designed-study.html',
+            name: 'Worked Example 8.2-A: Which Factors Move the Size?',
+            description: 'A 2 x 2 factorial with replicates: coefficients, which effects are real, and the settings and offset that center the process.',
+          },
+          {
+            file: 'M08-WE83A-tolerance-allocation.html',
+            name: 'Worked Example 8.3-A: From the Error Budget to Cpk',
+            description: 'The error budget as a prediction of capability, and tolerance allocation run backwards from a Cpk target.',
+          },
+          {
+            file: 'M08-WE84A-cmm-plan.html',
+            name: 'Worked Example 8.4-A: Planning the CMM Check',
+            description: 'Datum setup, sampling, test uncertainty ratio, gauge share, and the ISO 14253-1 acceptance zone.',
+          },
+          {
+            file: 'M08-WE85A-closing-the-loop.html',
+            name: 'Worked Example 8.5-A: Closing the Loop on Thermal Drift',
+            description: 'A probing and MTConnect monitoring loop, and what G-code cannot carry compared with STEP-NC and QIF.',
+          },
+        ],
+      },
     ],
   },
   {

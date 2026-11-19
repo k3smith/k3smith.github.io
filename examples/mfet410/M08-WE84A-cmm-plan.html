@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 8.4-A: Planning the CMM Check | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 8.4-A: Planning the CMM Check", "statement": "<p>The PB-12 bushing (Worked Example 6.3-A) has a &Oslash;40 H7 bore (0 to +0.025) perpendicular to datum A within 0.012. The course CMM measures a bore diameter with an expanded uncertainty U = 2.0 &micro;m (k = 2). The pilot run shows s = 3.0 &micro;m on the bore. Plan the measurement and judge whether the CMM is good enough.</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Find:</strong> the datum setup and sampling for the bore and its perpendicularity; the test uncertainty ratio; the process &sigma; with the measurement removed; and the acceptance rule.</p>"}, {"label": "Model", "title": "Model", "html": "<p><strong>Datums first:</strong> the CMM builds the same reference frame as the drawing: datum A from points on the face (a plane fitted with the constrained, tangent-plane rule of ASME Y14.5), then the bore. <strong>Sampling:</strong> diameter from at least 3 circles of 8 or more points (or scanning), spread over the bore length, because perpendicularity and cylindricity need the axis at several heights. <strong>Uncertainty:</strong> test uncertainty ratio TUR = (tolerance/2)/U, aim &ge; 4. The observed spread contains the measurement spread: $s_p=\\sqrt{s_{obs}^2-(U/2)^2}$. <strong>Decision rule (ISO 14253-1):</strong> to prove conformance, accept only inside the tolerance shrunk by U at each end (guard band).</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$TUR=\\frac{25/2}{2.0}=6.25\\qquad s_p=\\sqrt{3.0^2-1.0^2}=2.83\\ \\mu\\text{m}$$</div><div class='calc'>$$\\text{Acceptance zone: }40.002\\ \\text{to}\\ 40.023\\ \\text{mm (guard band 2.0 }\\mu\\text{m each end)}$$</div><div class='calc'>$$\\text{Gauge R\\&R (repeatability and reproducibility }\\sigma=0.5\\ \\mu\\text{m}):\\ \\%GRR=\\frac{6\\times0.5}{25}=\\ 12\\%$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>TUR 6.3 and %GRR 12% (AIAG: under 10% good, 10% to 30% conditionally acceptable): adequate for the diameter, marginal for tighter features.</li><li>Removing measurement spread changes s only from 3.0 to 2.83 &micro;m here; with a tight tolerance and a weaker gauge the correction matters much more (your capstone dowels).</li><li>Perpendicularity needs the axis, not one circle: a single-height check would miss a tilted bore entirely.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Plan:</strong> align on A (plane, at least 8 points spread over the face), measure the bore by scanning three circles at 5, 20, and 35 mm depth, report diameter (least-squares) and perpendicularity of the axis to A; accept the diameter only between 40.002 and 40.023; first article plus one part in ten, and every part after a tool change. The 20 &deg;C lab and a part soak time go on the inspection plan, because temperature is a contributor too.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

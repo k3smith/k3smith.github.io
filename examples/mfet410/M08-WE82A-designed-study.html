@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 8.2-A: Which Factors Move the Size? | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 8.2-A: Which Factors Move the Size?", "statement": "<p>The journal of Worked Example 8.1-A runs high. Before changing anything, the shop runs a 2 &times; 2 factorial with three replicates, in random order: factor A, finishing depth of cut (&minus;1 = 0.10 mm, +1 = 0.30 mm); factor B, coolant concentration (&minus;1 = 5%, +1 = 8%). Response: diameter minus 29.987, in &micro;m.</p><table class='results'><tr><th class='num'>A</th><th class='num'>B</th><th class='num'>Replicates (&micro;m)</th><th class='num'>Cell mean</th></tr><tr><td class='num'>&minus;1</td><td class='num'>&minus;1</td><td class='num'>5.8, 6.4, 5.5</td><td class='num'>5.90</td></tr><tr><td class='num'>+1</td><td class='num'>&minus;1</td><td class='num'>2.1, 2.9, 2.4</td><td class='num'>2.47</td></tr><tr><td class='num'>&minus;1</td><td class='num'>+1</td><td class='num'>8.9, 9.6, 9.2</td><td class='num'>9.23</td></tr><tr><td class='num'>+1</td><td class='num'>+1</td><td class='num'>5.3, 6.0, 5.6</td><td class='num'>5.63</td></tr></table>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<p><strong>Find:</strong> the effects of A, B, and their interaction; which are real; a fitted model; and the settings and offset that put the diameter at the middle of its tolerance (6.5 &micro;m above 29.987).</p>"}, {"label": "Model", "title": "Model", "html": "<p>With factors coded &minus;1 and +1, each coefficient is half an effect, and the fitted model is</p>$$\\hat y=b_0+b_A x_A+b_B x_B+b_{AB}x_Ax_B,\\qquad b_A=\\tfrac14\\left(\\bar y_{+-}+\\bar y_{++}-\\bar y_{--}-\\bar y_{-+}\\right)$$<p>and similarly for B and AB. The replicates give the pure error s<sub>e</sub> with 12 &minus; 4 = 8 degrees of freedom, and each coefficient has standard error $s_e/\\sqrt{12}$. A coefficient more than about 2.3 standard errors from zero (t with 8 d.f., 95%) is real (Montgomery, <em>Design and Analysis of Experiments</em>).</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='calc'>$$b_0=5.81,\\quad b_A=-1.76,\\quad b_B=1.62,\\quad b_{AB}=-0.04\\ \\ \\mu\\text{m}$$</div><div class='calc'>$$s_e=0.39\\ \\mu\\text{m},\\qquad SE(b)=0.11\\ \\mu\\text{m}:\\quad t_A=-15.5,\\ t_B=14.3,\\ t_{AB}=-0.4$$</div><div class='calc'>$$\\hat y=5.81-1.76\\,x_A+1.62\\,x_B$$</div>"}, {"label": "Check", "title": "Check", "html": "<ul><li>A and B are real (|t| far above 2.3); the interaction is not, so it drops from the model.</li><li>A deeper finishing cut makes the diameter smaller by about 3.5 &micro;m over the range: more force, more deflection of the part between centers, less material removed on the far side. That is Page 6.2&rsquo;s deflection showing up in the data.</li><li>B matters too, and it is not something the shop thought was a size factor: a designed study finds what you would not have guessed.</li><li>Checking the model: predicted cell means are within s<sub>e</sub> of the measured ones.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='decision'><strong>Decision:</strong> fix coolant at 5% (x<sub>B</sub> = &minus;1) and finishing depth at 0.20 mm (x<sub>A</sub> = 0), where the model predicts 4.2 &micro;m, and apply a wear offset of +2.3 &micro;m on diameter to land at 6.5. Hold both settings on the setup sheet, because each moves the size by several micrometers.</div>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
