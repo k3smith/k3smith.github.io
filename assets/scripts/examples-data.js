@@ -736,6 +736,84 @@ const EXAMPLE_COURSES = [
           },
         ],
       },
+      {
+        number: 6,
+        title: 'Differential Equations',
+        examples: [
+          {
+            file: 'M06-WE61A-classify.html',
+            name: 'Worked Example 6.1-A: Classifying Four Equations',
+            description: 'Classifies four differential equations by order, linearity, and type, and tells initial conditions from boundary conditions.',
+          },
+          {
+            file: 'M06-WE62A-first-order.html',
+            name: 'Worked Example 6.2-A: Heating an Oven',
+            description: 'Solves a first-order linear ODE for oven temperature, reads the time constant and steady state, and plots the approach.',
+          },
+          {
+            file: 'M06-WE63A-damping.html',
+            name: 'Worked Example 6.3-A: Damping of a Suspension',
+            description: 'Finds the damping ratio of a suspension from its characteristic equation and classifies the response as under-, critically, or overdamped.',
+          },
+          {
+            file: 'M06-WE64A-ode45.html',
+            name: 'Worked Example 6.4-A: Numerical and Exact Side by Side',
+            description: 'Solves an ODE with ode45 and overlays the exact solution to check the numerical result.',
+          },
+          {
+            file: 'M06-WE65A-simulink.html',
+            name: 'Worked Example 6.5-A: Building a Second-Order Model',
+            description: 'Builds a second-order system from integrator blocks in Simulink and compares the Scope output to the analytic response.',
+          },
+        ],
+      },
+      {
+        number: 7,
+        title: 'Probability & Statistics',
+        examples: [
+          {
+            file: 'M07-WE71A-probability.html',
+            name: 'Worked Example 7.1-A: Redundant Defect Sensors',
+            description: 'Applies independence, the complement rule, and Bayes\' rule to a redundant pair of defect sensors.',
+          },
+          {
+            file: 'M07-WE72A-distributions.html',
+            name: 'Worked Example 7.2-A: Weld Inspection',
+            description: 'Models weld defects with the binomial and Poisson distributions and reads a normal probability from z-scores.',
+          },
+          {
+            file: 'M07-WE73A-statistics.html',
+            name: 'Worked Example 7.3-A: Tensile Strength with Uncertainty',
+            description: 'Computes the mean, standard deviation, standard error, and a confidence interval for a tensile-strength sample.',
+          },
+          {
+            file: 'M07-WE74A-matlab-stats.html',
+            name: 'Worked Example 7.4-A: From a Dataset to a Reported Result',
+            description: 'Takes a raw dataset to a reported mean with uncertainty using mean, std, and a Monte Carlo check in MATLAB.',
+          },
+        ],
+      },
+      {
+        number: 8,
+        title: 'Curve Fitting & Regression',
+        examples: [
+          {
+            file: 'M08-WE81A-linear-fit.html',
+            name: 'Worked Example 8.1-A: Ohm\'s Law from Measurements',
+            description: 'Fits a least-squares line to current and voltage data, reports the slope as resistance, and quantifies the fit with mean squared error and R-squared.',
+          },
+          {
+            file: 'M08-WE82A-polynomial.html',
+            name: 'Worked Example 8.2-A: Choosing a Polynomial Degree',
+            description: 'Fits polynomials of increasing degree with polyfit and uses the fit statistics to choose a degree without overfitting.',
+          },
+          {
+            file: 'M08-WE83A-correlation.html',
+            name: 'Worked Example 8.3-A: Correlation of Process Variables',
+            description: 'Computes the correlation coefficient for two process variables, interprets its sign and strength, and separates correlation from causation.',
+          },
+        ],
+      },
     ],
   },
 ];
