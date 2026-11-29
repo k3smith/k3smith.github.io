@@ -85,7 +85,7 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
 <div class="card">
   <div class="card-header">
     <h1>MFET 410 Program Checker</h1>
-    <p>Reads a Fanuc program the way the TC-R1 and VMC-R1 controls would, runs it, and checks it against the course rules, the course cutting data, and the SPH-410 drawing. Use it to verify your Capstone Part 4 programs against intent before you submit them.</p>
+    <p>Reads a Fanuc program the way the TC-R1 and VMC-R1 controls would, runs it, and checks it against the course rules, the course cutting data, and the part drawing (the SPH-430 capstone part, or the SPH-410 from the course examples). Use it to verify your Capstone Part 4 programs against intent before you submit them.</p>
   </div>
 
   <div class="status" id="status" role="status" aria-live="polite">Loading the checker. The first visit downloads about 20 MB (Python in your browser); later visits load from your browser cache.</div>
@@ -94,7 +94,7 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
     <div class="pane">
       <div class="panel-title">Program</div>
       <label class="flabel" for="prog">Main program (paste it here, or open the .nc file)</label>
-      <textarea id="prog" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="%&#10;O4101 (SPH-410 OP10 ...)&#10;N10 G21 G18 G40 G80 G99&#10;..."></textarea>
+      <textarea id="prog" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="%&#10;O4301 (SPH-430 OP10 ...)&#10;N10 G21 G18 G40 G80 G99&#10;..."></textarea>
       <div class="row">
         <label class="filebtn">Open file...<input type="file" id="progFile" accept=".nc,.txt,.tap,.ngc,.NC,.TXT"></label>
         <button type="button" id="clearBtn">Clear</button>
@@ -120,13 +120,19 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
         <option value="316L">316L stainless steel</option>
         <option value="17-4">17-4 PH stainless (H1150)</option>
       </select>
-      <label class="flabel" for="setup">SPH-410 setup</label>
+      <label class="flabel" for="part">Part</label>
+      <select id="part">
+        <option value="SPH-430">SPH-430 (your capstone part)</option>
+        <option value="SPH-410">SPH-410 (course examples)</option>
+        <option value="auto">Detect from the program</option>
+      </select>
+      <label class="flabel" for="setup">Setup</label>
       <select id="setup">
-        <option value="auto">Detect from the program (O4101 to O4104, or SPH-410 in a comment)</option>
+        <option value="auto">Detect from the program (O4301 to O4304 or O4101 to O4104, or the part name in a comment)</option>
         <option value="op10">OP10: lathe, hub end (Z0 at the hub end face)</option>
         <option value="op20">OP20: lathe, face A (Z0 at face A)</option>
         <option value="op30">OP30: mill (G54 on datum B, Z0 on face A)</option>
-        <option value="none">Not the SPH-410 (rules only)</option>
+        <option value="none">Not the course part (rules only)</option>
       </select>
       <div class="row">
         <button type="button" class="primary" id="checkBtn" disabled>Check program</button>
@@ -154,7 +160,7 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
   <div class="results" id="results" hidden>
     <div class="sum" id="sum"></div>
     <p class="meta" id="meta"></p>
-    <div id="intentBox"><h2 class="sec">SPH-410 features (verification against intent)</h2><div class="tablewrap"><table class="res" id="intent"></table></div></div>
+    <div id="intentBox"><h2 class="sec" id="intentTitle">Part features (verification against intent)</h2><div class="tablewrap"><table class="res" id="intent"></table></div></div>
     <h2 class="sec">Findings</h2>
     <div class="tablewrap"><table class="res" id="findings"></table></div>
     <h2 class="sec">Tool paths</h2>
@@ -226,7 +232,7 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
     try {
       var r = await fetch(BASE + map[v][0]); var t = await r.text();
       $('prog').value = t; $('sub').value = ''; progName = map[v][0].split('/').pop(); $('progName').textContent = progName;
-      $('mat').value = map[v][1]; $('setup').value = 'auto';
+      $('mat').value = map[v][1]; $('setup').value = 'auto'; $('part').value = 'auto';
       setStatus('Practice program loaded. Predict what is wrong with it, then check it.', 'ok');
     } catch (e) { setStatus('Could not load the practice program.', 'bad'); }
     this.value = '';
@@ -240,7 +246,7 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
     setTimeout(function () {
       try {
         var t0 = performance.now();
-        var js = runFn(text, $('sub').value, $('mat').value, $('setup').value, progName, subName);
+        var js = runFn(text, $('sub').value, $('mat').value, $('setup').value, progName, subName, $('part').value);
         var r = JSON.parse(js);
         if (!r.ok) { setStatus('The checker could not read this program: ' + r.error, 'bad'); $('results').hidden = true; }
         else {
@@ -268,7 +274,8 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
     $('results').hidden = false;
     var c = r.summary;
     $('sum').innerHTML = '<span class="chip e">' + c.ERROR + ' errors</span><span class="chip w">' + c.WARN + ' warnings</span><span class="chip i">' + c.INFO + ' notes</span>';
-    $('meta').innerHTML = esc(r.files.join(', ')) + '<br>Machine ' + esc(r.machine) + '; material ' + esc(r.material) + '; SPH-410 setup ' + esc(r.setup === 'none' ? 'not the SPH-410 (rules only)' : r.setup.toUpperCase());
+    $('meta').innerHTML = esc(r.files.join(', ')) + '<br>Machine ' + esc(r.machine) + '; material ' + esc(r.material) + '; part ' + esc(r.part.name) + '; setup ' + esc(r.setup === 'none' ? 'not the course part (rules only)' : r.setup.toUpperCase());
+    $('intentTitle').textContent = r.part.name + ' features (verification against intent)';
     if (r.intent && r.intent.length) {
       $('intentBox').hidden = false;
       $('intent').innerHTML = '<tr><th scope="col">OK</th><th scope="col">Feature</th><th scope="col">Result</th></tr>' + r.intent.map(function (x) {
@@ -322,25 +329,26 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
     var html = '', svgs = [];
     if (r.kind === 'mill') {
       var part = '';
-      [[75, '#888', 0], [45, '#888', 0], [26, '#aaa', 1], [23, '#aaa', 1]].forEach(function (c) { part += circle(0, 0, c[0], c[1], c[2]); });
-      for (var a = 0; a < 360; a += 60) { var x = 60 * Math.cos(a * Math.PI / 180), y = 60 * Math.sin(a * Math.PI / 180); part += circle(f2(x), f2(y), 5.5, '#888') + circle(f2(x), f2(y), 9, '#bbb'); }
-      part += circle(0, 60, 4, '#888') + circle(0, -60, 4, '#888');
-      part += '<line x1="-20.6" y1="-40" x2="20.6" y2="-40" stroke="#666" vector-effect="non-scaling-stroke"/><line x1="-20.6" y1="40" x2="20.6" y2="40" stroke="#666" vector-effect="non-scaling-stroke"/>';
+      var PT = r.part;
+      PT.circles.forEach(function (c) { part += circle(0, 0, c[0], c[1] ? '#aaa' : '#888', c[1]); });
+      PT.bolts.forEach(function (b) { part += circle(f2(b[0]), f2(b[1]), PT.rb, '#888') + circle(f2(b[0]), f2(b[1]), PT.rcb, '#bbb'); });
+      PT.dowels.forEach(function (d) { part += circle(f2(d[0]), f2(d[1]), PT.rd, '#888'); });
+      PT.flats.forEach(function (l) { part += '<line x1="' + f2(l[0]) + '" y1="' + f2(-l[1]) + '" x2="' + f2(l[2]) + '" y2="' + f2(-l[3]) + '" stroke="#666" vector-effect="non-scaling-stroke"/>'; });
       var holes = (r.holes || []).map(function (h) { return '<circle cx="' + f2(h[1]) + '" cy="' + f2(-h[2]) + '" r="1.6" fill="' + COLORS[h[0] % 10] + '"/>'; }).join('');
-      var sph = r.setup === 'op30', vbTop = '-115 -115 230 230', vbSide = '-115 -105 230 125';
+      var sph = r.setup === 'op30', vbTop = '-115 -115 230 230', vbSide = '-115 -' + Math.round(PT.L + 35) + ' 230 ' + Math.round(PT.L + 55);
       if (!sph) { part = ''; vbTop = vbox(ext(r.moves, [2, 3], [5, 6])); vbSide = vbox(ext(r.moves, [2, 4], [5, 7])); }
       var top = svgWrap(vbTop, part + pathsByTool(r.moves, function (m) { return [m[2], -m[3], m[5], -m[6]]; }) + holes, 'Top view of the tool paths');
-      var prof = [[-75, 0], [-75, 18], [-45, 18], [-45, 70], [-26, 70], [-26, 30], [-23, 30], [-23, 0]];
+      var prof = PT.side;
       var poly = function (s) { return prof.map(function (p) { return (s * p[0]) + ',' + (-p[1]); }).join(' '); };
       var side = sph ? '<polygon points="' + poly(1) + '" fill="#e3e7ec" stroke="#888" vector-effect="non-scaling-stroke"/><polygon points="' + poly(-1) + '" fill="#e3e7ec" stroke="#888" vector-effect="non-scaling-stroke"/>' : '';
       side += '<line x1="-9999" y1="0" x2="9999" y2="0" stroke="#aaa" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>';
       var sv = svgWrap(vbSide, side + pathsByTool(r.moves, function (m) { return [m[2], -m[4], m[5], -m[7]]; }), 'Side view of the tool paths, X and Z');
       svgs = [top, sv];
-      html = '<div class="plot">' + top + '<div class="cap">Top view (X right, Y up)' + (sph ? '. SPH-410 outline in grey' : '') + '; hole cycles are dots.</div></div>' +
+      html = '<div class="plot">' + top + '<div class="cap">Top view (X right, Y up)' + (sph ? '. ' + PT.name + ' outline in grey' : '') + '; hole cycles are dots.</div></div>' +
              '<div class="plot">' + sv + '<div class="cap">Side view (X right, Z up' + (sph ? '; face A at Z0). Turned part section in grey.' : ').') + '</div></div>';
       $('plots').className = 'plots';
     } else {
-      var sphL = r.setup === 'op10' || r.setup === 'op20', le = sphL ? [-12, -4, 86, 88] : ext(r.moves, [2, 3], [4, 5]);
+      var sphL = r.setup === 'op10' || r.setup === 'op20', le = sphL ? [-12, -4, r.part.L + 16, r.part.rF + 13] : ext(r.moves, [2, 3], [4, 5]);
       if (!sphL) le[1] = Math.min(le[1], -2);
       var inner = '';
       if (r.stock) {
@@ -352,7 +360,7 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
         inner += '<g fill="#e8a58c" fill-opacity="0.85">' + rects + '</g>';
       }
       if (sphL) {
-        var sec = [[0, 23], [0, 75], [18, 75], [18, 45], [53, 45], [53, 43.25], [58, 43.25], [58, 45], [70, 45], [70, 26], [30, 26], [30, 23]];
+        var sec = r.part.section;
         inner += '<polygon points="' + sec.map(function (p) { return p[0] + ',' + (-p[1]); }).join(' ') + '" fill="#d9dee5" stroke="#666" vector-effect="non-scaling-stroke"/>';
       }
       inner += '<line x1="-9999" y1="0" x2="9999" y2="0" stroke="#aaa" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>';
@@ -360,7 +368,7 @@ td.no { color: #b3261e; font-weight: 700; text-align: center; }
       inner += '<clipPath id="lc"><rect x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '"/></clipPath><g clip-path="url(#lc)">' + pathsByTool(r.moves, function (m) { return [m[2], -m[3], m[4], -m[5]]; }) + '</g>';
       var lv = svgWrap(lvb, inner, 'Lathe tool paths in the part section');
       svgs = [lv];
-      var cap = sphL ? 'Part section above the centerline (part z right, face A at 0; radius up). Grey: finished SPH-410. Orange: stock this program leaves outside the finished part (none when the setup is complete).' : 'Tool paths above the centerline (Z right, radius up).';
+      var cap = sphL ? 'Part section above the centerline (part z right, face A at 0; radius up). Grey: finished ' + esc(r.part.name) + '. Orange: stock this program leaves outside the finished part (none when the setup is complete).' : 'Tool paths above the centerline (Z right, radius up).';
       html = '<div class="plot">' + lv + '<div class="cap">' + cap + '</div></div>';
       $('plots').className = 'plots one';
       if (r.stock) leg += '<span><i class="box" style="background:#e8a58c"></i>stock left</span>';

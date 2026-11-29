@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Worked Example 6.3-B (Work Along): Cut the Depth From Its Own Datum | MFET 410</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+  :root { --navy:#1F3A5F; --light:#E7EDF4; --accent:#D85A30; --ink:#222; --muted:#5a6b80; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  .we { max-width:860px; margin:0 auto; padding:16px; }
+  h1 { color:var(--navy); font-size:1.3rem; margin:0 0 6px; }
+  .statement { margin:0 0 16px; color:#333; line-height:1.6; background:#f5f8fc; border-left:4px solid var(--navy); padding:10px 14px; border-radius:0 4px 4px 0; }
+  .stepper { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:.8rem; color:var(--navy); background:#eef3f9; border:1px solid #cfe0f2; border-radius:16px; padding:4px 10px; cursor:pointer; transition:background .15s,color .15s; }
+  .chip .num { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#cfe0f2; color:var(--navy); border-radius:50%; font-size:.72rem; font-weight:bold; }
+  .chip.done { color:#33628f; }
+  .chip.active { background:var(--navy); color:#fff; }
+  .chip.active .num { background:#fff; color:var(--navy); }
+  .card { border:1px solid var(--navy); border-radius:8px; overflow:hidden; min-height:280px; }
+  .card-head { background:var(--navy); color:#fff; padding:10px 16px; font-size:1.05rem; font-weight:bold; }
+  .card-body { padding:16px; font-size:.97rem; line-height:1.6; }
+  .card-body p { margin:0 0 10px; }
+  .calc { background:#f5f8fc; border:1px solid #dbe6f2; border-radius:6px; padding:8px 12px; margin:8px 0; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; margin:.3em 0; }
+  table.results { width:100%; border-collapse:collapse; margin-top:6px; font-size:.92rem; }
+  table.results th, table.results td { border:1px solid #cfe0f2; padding:6px 8px; text-align:left; }
+  table.results th { background:var(--navy); color:#fff; font-weight:bold; }
+  table.results tr:nth-child(even) td { background:#f5f8fc; }
+  table.results td.num, table.results th.num { text-align:right; }
+  .note { font-size:.86rem; color:var(--muted); margin-top:8px; }
+  .decision { border:2px solid var(--accent); border-radius:6px; padding:8px 12px; margin:10px 0; background:#fdf4f0; }
+  .controls { display:flex; align-items:center; gap:8px; margin-top:14px; }
+  button { background:var(--navy); color:#fff; border:none; border-radius:4px; padding:8px 14px; cursor:pointer; font-size:.9rem; }
+  button:hover { background:#16283f; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  button:disabled { opacity:.4; cursor:default; }
+  .stepcount { font-size:.85rem; color:var(--muted); margin-left:auto; }
+  svg { max-width:100%; height:auto; }
+  .fig { text-align:center; margin:8px 0; }
+  .fig .cap { font-size:.82rem; color:var(--muted); }
+  .yourturn { border:1px dashed var(--navy); background:#eef3f9; border-radius:6px; padding:8px 12px; margin:0 0 12px; }
+</style>
+</head>
+<body>
+<div class="we">
+  <h1 id="we-title"></h1>
+  <div class="statement" id="we-statement"></div>
+  <div class="stepper" id="stepper"></div>
+  <div class="card">
+    <div class="card-head"><span id="s-num"></span>. <span id="s-title"></span></div>
+    <div class="card-body" id="s-body"></div>
+  </div>
+  <div class="controls">
+    <button class="ghost" id="prev" type="button">Prev</button>
+    <button id="play" type="button">Play</button>
+    <button class="ghost" id="next" type="button">Next</button>
+    <span class="stepcount" id="count"></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+var PROBLEM = {"title": "Worked Example 6.3-B (Work Along): Cut the Depth From Its Own Datum", "statement": "<p><strong>Work along.</strong> Open the SPH-410 drawing and do each step yourself before you press Next; the step then shows a worked answer to check yours against.</p><p>The SPH-410 drawing calls for six &Oslash;18 counterbores <strong>11.000 &plusmn; 0.015 deep from face E</strong>, the front face of the 18 mm flange. The flange thickness 18 has no tolerance of its own, so the general tolerance applies (ISO 2768-m, note 3). The reference OP30 program on the VMC-R1 puts G54 Z0 on face A, the back face, which sits on the fixture plate, and cuts every counterbore floor to Z7.000 (18 &minus; 11). Will the depth hold, and if not, what should OP30 do instead?</p>"};
+var STEPS = [{"label": "Requirement", "title": "Requirement", "html": "<div class='yourturn'><strong>Your turn:</strong> before you read on, find the counterbore callout on the drawing. Write down the surface the 11.000 is measured from, the surface the OP30 program&rsquo;s Z0 is on, and every dimension that connects the two.</div><p><strong>Given:</strong> depth 11.000 &plusmn; 0.015 from face E; flange thickness 18, ISO 2768-m (&plusmn;0.2 for 6 to 30 mm); OP30 G54 Z0 on face A, set by probing the fixture plate (0.001); tool lengths on the offline presetter (0.003) or the on-machine setter (0.001); VMC-R1 spindle growth 14 &micro;m after 20 minutes and 24 &micro;m after two hours (reference machine page); OP30 strap clamps on face E over a full relieved plate (Worked Example 6.2-A: no flange bending at the counterbores).</p><p><strong>Find:</strong> the depth error budget as programmed, a process that cuts the depth from face E, its budget, and where to probe.</p>"}, {"label": "Model", "title": "Model", "html": "<div class='yourturn'><strong>Your turn:</strong> write the depth as an equation in the program&rsquo;s numbers and the part&rsquo;s real dimensions. Which term in it does the program not know?</div><p>The floor is cut at Z7.000 from face A, but the drawing measures from face E. Face E sits at the flange&rsquo;s <em>actual</em> thickness T above face A:</p>$$\\text{depth from E}=T-Z_{\\text{floor}}=T-7.000,\\qquad T=18\\pm0.2$$<p>So the whole tolerance of T lands on the counterbore. This is Page 6.3 rule 4, <em>cut each dimension from its own origin</em>: when the program&rsquo;s zero is on a different surface from the dimension&rsquo;s origin, every dimension in between is added to the feature. The remaining terms are those of any Z feature (Page 6.4): the work offset, the tool length, and the spindle growth between setting the length and cutting.</p><p>The fix is to give the program the origin the drawing uses: probe face E in OP30 with a single-surface cycle, set a second work offset (G55) with the same X and Y as G54 and Z0 on face E, and program the floor at G55 Z&minus;11.000, the drawing number.</p>"}, {"label": "Compute", "title": "Compute", "html": "<div class='yourturn'><strong>Your turn:</strong> list the terms for both processes in a two-column table, then add each column worst case and by root sum square. Compare both with 0.015.</div><table class='results'><tr><th>Term</th><th class='num'>Z0 on face A (mm)</th><th class='num'>Face E probed (mm)</th></tr><tr><td>Flange thickness T (ISO 2768-m)</td><td class='num'>0.200</td><td class='num'>0 (not in the chain)</td></tr><tr><td>Work offset Z (probe repeatability)</td><td class='num'>0.001</td><td class='num'>0.001</td></tr><tr><td>Tool length</td><td class='num'>0.003 (presetter)</td><td class='num'>0.001 (setter, warm)</td></tr><tr><td>Spindle growth after the length was set</td><td class='num'>0.024 (set cold)</td><td class='num'>0.010 (set after the 20 min warm-up: 24 &minus; 14)</td></tr><tr><td>Flange bending under the clamps</td><td class='num'>0</td><td class='num'>0</td></tr><tr><td><strong>Worst case</strong></td><td class='num'><strong>0.228</strong></td><td class='num'><strong>0.012</strong></td></tr><tr><td><strong>RSS</strong></td><td class='num'><strong>0.201</strong></td><td class='num'><strong>0.010</strong></td></tr></table><div class='calc'>$$\\frac{0.200}{0.015}=13\\ \\text{times the tolerance from T alone}\\qquad \\frac{0.012}{0.015}=80\\%\\ \\text{of it with face E probed}$$</div><p><strong>Where to probe:</strong> face E between the counterbores and the flange edge, at r 72 (counterbores reach r 69, the edge is r 75), at 90&deg; or 270&deg;: clear of the dowels (r 64 at most), the bolt holes at 60&deg; and 120&deg;, and the straps at 30&deg;, 150&deg;, 210&deg;, and 330&deg;.</p>"}, {"label": "Check", "title": "Check", "html": "<div class='yourturn'><strong>Your turn:</strong> check that the budget is honest. Is anything in it that does not belong, or missing that does?</div><ul><li>T is the only term that changes from part to part by more than the tolerance. Nothing at the machine shows it: the program runs clean, the checker and Fusion report the floor at exactly Z7.000, and the first part may even pass if its flange happens to be near 18.000. That is why this kind of error survives to production.</li><li>With face E probed, the largest term is the spindle growth still to come after warm-up (0.010). It is systematic (the floor gets deeper as the shift goes on), so the setup sheet needs a first-article depth check and a Z wear correction during the run, not just a better probe.</li><li>Units and sign: all terms are in mm along Z; growth moves the tool toward the part, so it makes the counterbore deeper, never shallower.</li><li>The alternative, holding T to about &plusmn;0.005 in OP20 and measuring it, also works, but it moves the problem to a lathe setup and an inspection step. Probing face E removes T from the chain.</li></ul>"}, {"label": "Defend", "title": "Defend", "html": "<div class='yourturn'><strong>Your turn:</strong> write the one-sentence decision you would put in Section 8 and the setup sheet line that enforces it.</div><div class='decision'><strong>Decision:</strong> cut the counterbore depth from face E. In OP30, after the warm-up and after setting the tool lengths on the machine, probe face E at r 72, 90&deg; with a single-surface cycle into G55 Z (G55 X and Y copied from the probed G54), and program the floor as G55 Z&minus;11.000. Budget 0.012 worst case of &plusmn;0.015; setup sheet: probe location, warm-up first, first-article depth check, Z wear offset for drift. As programmed from face A the depth could miss by 0.2, thirteen times the tolerance.</div><p class='note'>The same reasoning applies to your capstone part: find every toleranced Z dimension, write the surface it starts from, and compare it with the surface your program&rsquo;s Z0 is on.</p>"}];
+
+(function(){
+  function typeset(el){
+    if(window.renderMathInElement){
+      try{ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); }catch(e){}
+    }
+  }
+  var titleEl=document.getElementById('we-title'), stmtEl=document.getElementById('we-statement');
+  titleEl.textContent=PROBLEM.title; stmtEl.innerHTML=PROBLEM.statement; typeset(stmtEl);
+  var stepper=document.getElementById('stepper');
+  var sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), sBody=document.getElementById('s-body'), count=document.getElementById('count');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play');
+  var i=0, timer=null;
+  STEPS.forEach(function(s,idx){
+    var c=document.createElement('div'); c.className='chip'; c.setAttribute('data-i',idx);
+    c.innerHTML='<span class="num">'+(idx+1)+'</span>'+s.label;
+    c.addEventListener('click',function(){ stop(); go(idx); });
+    stepper.appendChild(c);
+  });
+  var chips=Array.prototype.slice.call(stepper.querySelectorAll('.chip'));
+  function render(){
+    var s=STEPS[i]; sNum.textContent=(i+1); sTitle.textContent=s.title; sBody.innerHTML=s.html; typeset(sBody);
+    count.textContent='Step '+(i+1)+' of '+STEPS.length;
+    chips.forEach(function(c,idx){ c.classList.toggle('active',idx===i); c.classList.toggle('done',idx<i); });
+    prev.disabled=(i===0); next.disabled=(i===STEPS.length-1);
+  }
+  function go(n){ i=Math.max(0,Math.min(STEPS.length-1,n)); render(); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; play.textContent='Play'; } }
+  prev.addEventListener('click',function(){ stop(); go(i-1); });
+  next.addEventListener('click',function(){ stop(); go(i+1); });
+  play.addEventListener('click',function(){
+    if(timer){ stop(); return; }
+    play.textContent='Pause';
+    timer=setInterval(function(){ if(i>=STEPS.length-1){ stop(); return; } go(i+1); }, 9000);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

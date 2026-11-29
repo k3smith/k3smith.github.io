@@ -1,8 +1,8 @@
-"""MFET 410 program checker: rules, SPH-410 intent checks, plots, and reports.
+"""MFET 410 program checker: rules, SPH-410 and SPH-430 intent checks, plots, and reports.
 
 Usage:
   python mfet410_gcheck.py MAIN.nc [SUBPROGRAM.nc ...] --material 6061|NAB|316L|17-4
-                           [--setup auto|op10|op20|op30|none] [--html report.html] [--plot plot.png]
+                           [--part auto|SPH-410|SPH-430] [--setup auto|op10|op20|op30|none] [--html report.html] [--plot plot.png]
 
 A finding is ERROR (the program is wrong or unsafe), WARN (a process or programming problem
 to fix or justify), or INFO (worth knowing). The checker reads programs; it does not replace a
@@ -48,7 +48,8 @@ def tool_op(kind, tool, mat):
     k = tool.get('kind', '')
     if kind == 'lathe':
         T = tool['T']
-        return {1: 'turn_rough', 2: 'turn_finish', 3: 'groove', 4: 'thread', 5: 'lathe_drill', 6: 'bore_rough', 7: 'bore_finish'}.get(T)
+        return {1: 'turn_rough', 2: 'turn_finish', 3: 'groove', 4: 'thread', 5: 'lathe_drill', 6: 'bore_rough', 7: 'bore_finish',
+                8: 'groove', 9: 'bore_rough', 10: 'bore_finish'}.get(T)
     if k == 'spot drill': return 'spot'
     if k == 'drill': return 'drill' if tool.get('D', 0) >= 10 else 'drill_small'
     if k == 'counter bore': return 'cbore'
@@ -57,86 +58,131 @@ def tool_op(kind, tool, mat):
     if 'mill' in k: return 'mill'
     return None
 
-# ------------------------------------------------------------------ SPH-410 geometry (part coordinates = STEP model)
-BOLTS = [(60 * math.cos(math.radians(a)), 60 * math.sin(math.radians(a))) for a in range(0, 360, 60)]
-DOWELS = [(0.0, 60.0), (0.0, -60.0)]
+# ------------------------------------------------------------------ part geometry (part coordinates = STEP model)
+# Two parts: the SPH-410 (worked part in the course examples) and the SPH-430 (capstone part).
+# Origin on datum B (bore axis) in face A, +Z toward the hub end. The active part is set by set_part().
+class Part:
+    def __init__(self, **k): self.__dict__.update(k)
+
+def _bolts(n, r, a0): return [(r * math.cos(math.radians(a0 + 360.0 * k / n)), r * math.sin(math.radians(a0 + 360.0 * k / n))) for k in range(n)]
+
+PARTS = {
+ 'SPH-410': Part(name='SPH-410', L=70.0, zE=18.0, rF=75.0, rH=45.0, rT=23.0, rB=26.0, zB=30.0, rel=(53.0, 58.0, 43.25),
+                 flats=(18.0, 38.0, 40.0), bolts=_bolts(6, 60.0, 0.0), rb=5.5, Db=11.0, rcb=9.0, Dcb=18.0, cbz=7.0, cbtol=0.015, cbtxt='11.000 +/- 0.015',
+                 dowels=[(0.0, 60.0), (0.0, -60.0)], rd=4.0, Dd=8.0, key=(20.0, 29.0, 5.0, 50.0, 70.0), groove=None, gallow=None,
+                 prog=(4101, 4102, 4103, 4104), thread=dict(name='M90x2', major=90.0, P=2.0, zend=(-17.0, -12.0)),
+                 chamfers=[(45.0, 70.0, 1.0, -1, -1), (75.0, 18.0, 1.0, -1, -1), (75.0, 0.0, 1.0, -1, +1), (26.0, 70.0, 0.5, +1, -1), (23.0, 0.0, 0.5, +1, +1)],
+                 blank10=lambda R, PZ: (R <= 80) & (PZ >= -4) & (PZ <= 74),
+                 raw20=lambda R, PZ: (R <= 80) & (R >= 23) & (PZ >= -4) & (PZ < 10), split20=10.0,
+                 grid=(82.0, -80.0, 8.0)),
+ 'SPH-430': Part(name='SPH-430', L=82.0, zE=20.0, rF=88.0, rH=50.0, rT=27.5, rB=31.0, zB=22.0, rel=(63.0, 68.0, 48.25),
+                 flats=(20.0, 44.0, 45.0), bolts=_bolts(8, 73.0, 22.5), rb=6.75, Db=13.5, rcb=10.0, Dcb=20.0, cbz=8.0, cbtol=0.015, cbtxt='12.000 +/- 0.015',
+                 dowels=[(0.0, 65.0), (0.0, -65.0)], rd=5.0, Dd=10.0, key=(25.0, 34.3, 6.0, 58.0, 82.0),
+                 groove=(51.4, 56.0, 2.64), gallow=(51.35, 56.0, 2.72),  # drawing: OD 112.0 primary, 4.6 +0.1/0 wide, 2.64 +0.08/0 deep
+                 prog=(4301, 4302, 4303, 4304), thread=dict(name='M100x2', major=100.0, P=2.0, zend=(-19.0, -14.0)),
+                 chamfers=[(50.0, 82.0, 1.0, -1, -1), (88.0, 20.0, 1.0, -1, -1), (88.0, 0.0, 1.0, -1, +1), (31.0, 82.0, 0.5, +1, -1), (27.5, 0.0, 0.5, +1, +1)],
+                 # near-net blank: flange dia 190 from z -2 to 22, hub dia 106 to z 84, cored bore dia 50 through
+                 blank10=lambda R, PZ: (R >= 25) & (((R <= 95) & (PZ >= -2) & (PZ <= 22)) | ((R <= 53) & (PZ > 22) & (PZ <= 84))),
+                 raw20=lambda R, PZ: (R <= 95) & (R >= 27.5) & (PZ >= -2) & (PZ < 11), split20=11.0,
+                 grid=(97.0, -88.0, 8.0)),
+}
+PART = PARTS['SPH-410']
+
+def set_part(name):
+    global PART, BOLTS, DOWELS, MILL_FEATURES, CHAMFERS, LATHE_SURFACES
+    PART = PARTS[name]; P = PART
+    BOLTS, DOWELS = P.bolts, P.dowels
+    CHAMFERS = P.chamfers
+    MILL_FEATURES = (
+        [dict(name=f'Bolt hole {i+1} dia {P.Db:g} thru at ({x:.1f}, {y:.1f})', kind='hole', xy=(x, y), D=P.Db, top=P.zE, bottom=0.0, tol=0.3) for i, (x, y) in enumerate(BOLTS)] +
+        [dict(name=f'Counterbore {i+1} dia {P.Dcb:g} x {P.zE - P.cbz:.3f} deep at ({x:.1f}, {y:.1f})', kind='cbore', xy=(x, y), D=P.Dcb, top=P.zE, bottom=P.cbz, tol=P.cbtol) for i, (x, y) in enumerate(BOLTS)] +
+        [dict(name=f'Dowel hole {i+1} dia {P.Dd:g} H7 thru at ({x:.1f}, {y:.1f})', kind='dowel', xy=(x, y), D=P.Dd, top=P.zE, bottom=0.0, tol=0.0) for i, (x, y) in enumerate(DOWELS)] +
+        [dict(name=f'Wrench flat {s} at Y{P.flats[2]*sg:+.0f}, Z{P.flats[0]:g} to Z{P.flats[1]:g}', kind='flat', y=P.flats[2] * sg, sgn=sg) for s, sg in (('+Y', 1), ('-Y', -1))])
+    LATHE_SURFACES = lathe_surfaces(P)
 
 def turned_solid(x, y, z):
-    r = math.hypot(x, y)
-    if r < 23 - 1e-9: return False
-    if 30 <= z <= 70 and r < 26 - 1e-9: return False
-    if 0 <= z <= 18: return r <= 75
-    if 18 < z <= 70:
-        if 53 < z < 58 and r > 43.25: return False
-        return r <= 45
+    P = PART; r = math.hypot(x, y)
+    if r < P.rT - 1e-9: return False
+    if P.zB <= z <= P.L and r < P.rB - 1e-9: return False
+    if P.groove and P.groove[0] < r < P.groove[1] and 0 <= z < P.groove[2]: return False
+    if 0 <= z <= P.zE: return r <= P.rF
+    if P.zE < z <= P.L:
+        if P.rel[0] < z < P.rel[1] and r > P.rel[2]: return False
+        return r <= P.rH
     return False
 
 def final_solid(x, y, z):
+    P = PART
     if not turned_solid(x, y, z): return False
-    if 18 <= z <= 38 and abs(y) > 40: return False
-    for (bx, by) in BOLTS:
+    if P.flats[0] <= z <= P.flats[1] and abs(y) > P.flats[2]: return False
+    for (bx, by) in P.bolts:
         d = math.hypot(x - bx, y - by)
-        if d < 5.5 and 0 <= z <= 18: return False
-        if d < 9 and 7 <= z <= 18: return False
-    for (dx, dy) in DOWELS:
-        if math.hypot(x - dx, y - dy) < 4 and 0 <= z <= 18: return False
-    if 20 <= x <= 29 and abs(y) < 5 and 50 <= z <= 70: return False  # key slot (EDM)
+        if d < P.rb and 0 <= z <= P.zE: return False
+        if d < P.rcb and P.cbz <= z <= P.zE: return False
+    for (dx, dy) in P.dowels:
+        if math.hypot(x - dx, y - dy) < P.rd and 0 <= z <= P.zE: return False
+    k = P.key
+    if k[0] <= x <= k[1] and abs(y) < k[2] and k[3] <= z <= k[4]: return False  # key slot (EDM)
     return True
 
 def turned_solid_v(x, y, z):
     """Vectorized turned_solid for numpy arrays (same boundaries)."""
-    r = np.hypot(x, y)
-    bore = (r < 23 - 1e-9) | ((z >= 30) & (z <= 70) & (r < 26 - 1e-9))
-    flange = (z >= 0) & (z <= 18) & (r <= 75)
-    hub = (z > 18) & (z <= 70) & (r <= 45) & ~((z > 53) & (z < 58) & (r > 43.25))
-    return ~bore & (flange | hub)
-
-def final_solid_v(x, y, z):
-    s = turned_solid_v(x, y, z) & ~((z >= 18) & (z <= 38) & (np.abs(y) > 40))
-    for (bx, by) in BOLTS:
-        d = np.hypot(x - bx, y - by)
-        s &= ~((d < 5.5) & (z >= 0) & (z <= 18)) & ~((d < 9) & (z >= 7) & (z <= 18))
-    for (dx, dy) in DOWELS:
-        s &= ~((np.hypot(x - dx, y - dy) < 4) & (z >= 0) & (z <= 18))
-    s &= ~((x >= 20) & (x <= 29) & (np.abs(y) < 5) & (z >= 50) & (z <= 70))
+    P = PART; r = np.hypot(x, y)
+    bore = (r < P.rT - 1e-9) | ((z >= P.zB) & (z <= P.L) & (r < P.rB - 1e-9))
+    flange = (z >= 0) & (z <= P.zE) & (r <= P.rF)
+    hub = (z > P.zE) & (z <= P.L) & (r <= P.rH) & ~((z > P.rel[0]) & (z < P.rel[1]) & (r > P.rel[2]))
+    s = ~bore & (flange | hub)
+    if P.groove: s &= ~((r > P.groove[0]) & (r < P.groove[1]) & (z >= 0) & (z < P.groove[2]))
     return s
 
-MILL_FEATURES = (
-    [dict(name=f'Bolt hole {i+1} dia 11 thru at ({x:.1f}, {y:.1f})', kind='hole', xy=(x, y), D=11.0, top=18.0, bottom=0.0, tol=0.3) for i, (x, y) in enumerate(BOLTS)] +
-    [dict(name=f'Counterbore {i+1} dia 18 x 11.000 deep at ({x:.1f}, {y:.1f})', kind='cbore', xy=(x, y), D=18.0, top=18.0, bottom=7.0, tol=0.015) for i, (x, y) in enumerate(BOLTS)] +
-    [dict(name=f'Dowel hole {i+1} dia 8 H7 thru at ({x:.1f}, {y:.1f})', kind='dowel', xy=(x, y), D=8.0, top=18.0, bottom=0.0, tol=0.0) for i, (x, y) in enumerate(DOWELS)] +
-    [dict(name=f'Wrench flat {s} at Y{40*sg:+.0f}, Z18 to Z38', kind='flat', y=40.0 * sg, sgn=sg) for s, sg in (('+Y', 1), ('-Y', -1))]
-)
+def final_solid_v(x, y, z):
+    P = PART
+    s = turned_solid_v(x, y, z) & ~((z >= P.flats[0]) & (z <= P.flats[1]) & (np.abs(y) > P.flats[2]))
+    for (bx, by) in P.bolts:
+        d = np.hypot(x - bx, y - by)
+        s &= ~((d < P.rb) & (z >= 0) & (z <= P.zE)) & ~((d < P.rcb) & (z >= P.cbz) & (z <= P.zE))
+    for (dx, dy) in P.dowels:
+        s &= ~((np.hypot(x - dx, y - dy) < P.rd) & (z >= 0) & (z <= P.zE))
+    k = P.key
+    s &= ~((x >= k[0]) & (x <= k[1]) & (np.abs(y) < k[2]) & (z >= k[3]) & (z <= k[4]))
+    return s
 
 # lathe nominal boundary in (r, part z); chamfer zones allowed
 def lathe_map(setup):
-    if setup == 'op10': return lambda X, Z: (abs(X) / 2.0, 70.0 + Z)
+    L = PART.L
+    if setup == 'op10': return lambda X, Z: (abs(X) / 2.0, L + Z)
     if setup == 'op20': return lambda X, Z: (abs(X) / 2.0, -Z)
     return None
 
 def turned_section(r, z):  # 2D final turned part, revolved
     return turned_solid(r, 0.0, z)
 
-CHAMFERS = [  # (r corner, z corner, size, sign r toward solid, sign z toward solid): edge breaks the drawing allows
-    (45.0, 70.0, 1.0, -1, -1), (75.0, 18.0, 1.0, -1, -1), (75.0, 0.0, 1.0, -1, +1), (26.0, 70.0, 0.5, +1, -1), (23.0, 0.0, 0.5, +1, +1)]
+def _allowed(r, z):
+    g = PART.gallow  # material the drawing tolerance lets the program remove beyond the nominal (low-limit) groove
+    return bool(g) and g[0] < r < g[1] and 0 <= z < g[2]
 
 def turned_section_ch(r, z):
-    """Final turned section with the allowed corner chamfers removed."""
+    """Final turned section with the allowed corner chamfers (and tolerance zones) removed."""
     if not turned_section(r, z): return False
-    for (rc, zc, c, sr, sz) in CHAMFERS:
+    if _allowed(r, z): return False
+    for (rc, zc, c, sr, sz) in PART.chamfers:
         dr, dz = (r - rc) * sr, (z - zc) * sz
         if dr >= 0 and dz >= 0 and dr + dz < c: return False
     return True
 
 def turned_section_ch_v(r, z):
     s = turned_solid_v(r, np.zeros_like(r), z)
-    for (rc, zc, c, sr, sz) in CHAMFERS:
+    g = PART.gallow
+    if g: s &= ~((r > g[0]) & (r < g[1]) & (z >= 0) & (z < g[2]))
+    for (rc, zc, c, sr, sz) in PART.chamfers:
         dr, dz = (r - rc) * sr, (z - zc) * sz
         s &= ~((dr >= 0) & (dz >= 0) & (dr + dz < c))
     return s
 
-# surfaces each setup must finish: (name, points (r, part z), outward normal (nr, nz) in part coordinates)
-LATHE_SURFACES = {
+def lathe_surfaces(P):
+    """Surfaces each setup must finish: (name, points (r, part z), outward normal (nr, nz), allowed material left)."""
+    if P.name == 'SPH-410':
+        return {
  'op10': [('Hub OD dia 90, z 20 to 52', [(45.0, z) for z in np.linspace(20, 52, 17)], (1, 0)),
           ('Thread major dia 90 before threading, z 59 to 68', [(45.0, z) for z in np.linspace(59, 68, 7)], (1, 0)),
           ('Face E, r 46 to 73', [(r, 18.0) for r in np.linspace(46, 73, 10)], (0, 1)),
@@ -148,13 +194,43 @@ LATHE_SURFACES = {
           ('Thread relief dia 86.5, z 53.5 to 57.5', [(43.25, z) for z in np.linspace(53.5, 57.5, 5)], (1, 0))],
  'op20': [('Face A, r 24 to 73.5', [(r, 0.0) for r in np.linspace(24, 73.5, 15)], (0, -1)),
           ('Flange OD dia 150, z 1.5 to 10', [(75.0, z) for z in np.linspace(1.5, 10, 6)], (1, 0)),
-          ('Bore entry chamfer 0.5 x 45 at face A', [(23.25, 0.25)], (-1, -1))],
-}
+          ('Bore entry chamfer 0.5 x 45 at face A', [(23.25, 0.25)], (-1, -1))]}
+    return {
+ 'op10': [('Hub OD dia 100, z 21 to 62', [(50.0, z) for z in np.linspace(21, 62, 18)], (1, 0)),
+          ('Thread major dia 100 before threading, z 69 to 80.5', [(50.0, z) for z in np.linspace(69, 80.5, 7)], (1, 0)),
+          ('Face E, r 51 to 86.5', [(r, 20.0) for r in np.linspace(51, 86.5, 12)], (0, 1)),
+          ('Flange OD dia 176, z 12.5 to 18.5', [(88.0, z) for z in np.linspace(12.5, 18.5, 6)], (1, 0)),
+          ('Hub end face, r 32 to 48.5', [(r, 82.0) for r in np.linspace(32, 48.5, 8)], (0, 1)),
+          ('Bore dia 62 H7, z 23 to 81', [(31.0, z) for z in np.linspace(23, 81, 24)], (-1, 0)),
+          ('Bore shoulder at z 22', [(r, 22.0) for r in np.linspace(27.8, 30.7, 4)], (0, 1)),
+          ('Bore dia 55, z 1 to 21', [(27.5, z) for z in np.linspace(1, 21, 9)], (-1, 0)),
+          ('Thread relief dia 96.5, z 63.5 to 67.5', [(48.25, z) for z in np.linspace(63.5, 67.5, 5)], (1, 0))],
+ 'op20': [('Face A inside the groove, r 28.5 to 51', [(r, 0.0) for r in np.linspace(28.5, 51, 8)], (0, -1)),
+          ('Face A outside the groove, r 56.5 to 86.5', [(r, 0.0) for r in np.linspace(56.5, 86.5, 10)], (0, -1)),
+          ('Flange OD dia 176, z 1.5 to 11.5', [(88.0, z) for z in np.linspace(1.5, 11.5, 6)], (1, 0)),
+          ('Bore entry chamfer 0.5 x 45 at face A', [(27.75, 0.25)], (-1, -1)),
+          ('O-ring groove OD wall dia 112.0', [(56.0, z) for z in np.linspace(0.4, 2.4, 5)], (-1, 0), 0.03),
+          ('O-ring groove ID wall dia 102.8 max (width 4.6 +0.1/0)', [(51.4, z) for z in np.linspace(0.4, 2.4, 5)], (1, 0), 0.03),
+          ('O-ring groove floor 2.64 +0.08/0 deep', [(r, 2.64) for r in np.linspace(51.8, 55.6, 7)], (0, -1), 0.03)]}
+
+def part_outline(P):
+    """Outline data the browser page draws."""
+    sec = [(0, P.rT)]
+    if P.groove: sec += [(0, P.groove[0]), (P.groove[2], P.groove[0]), (P.groove[2], P.groove[1]), (0, P.groove[1])]
+    sec += [(0, P.rF), (P.zE, P.rF), (P.zE, P.rH), (P.rel[0], P.rH), (P.rel[0], P.rel[2]), (P.rel[1], P.rel[2]), (P.rel[1], P.rH),
+            (P.L, P.rH), (P.L, P.rB), (P.zB, P.rB), (P.zB, P.rT)]
+    side = [(-P.rF, 0), (-P.rF, P.zE), (-P.rH, P.zE), (-P.rH, P.L), (-P.rB, P.L), (-P.rB, P.zB), (-P.rT, P.zB), (-P.rT, 0)]
+    yf = P.flats[2]; half = math.sqrt(max(P.rH ** 2 - yf ** 2, 0))
+    return dict(name=P.name, circles=[[P.rF, 0], [P.rH, 0], [P.rB, 1], [P.rT, 1]] + ([[P.groove[1], 1], [P.groove[0], 1]] if P.groove else []),
+                bolts=[[x, y] for x, y in P.bolts], rb=P.rb, rcb=P.rcb, dowels=[[x, y] for x, y in P.dowels], rd=P.rd,
+                flats=[[-half, yf, half, yf], [-half, -yf, half, -yf]], side=side, section=sec, L=P.L, rF=P.rF)
+
+set_part('SPH-410')
 
 # ------------------------------------------------------------------ the checker
 class Checker:
-    def __init__(self, files, material=None, setup='auto', tooltable=None):
-        self.files = files; self.material = material; self.setup = setup
+    def __init__(self, files, material=None, setup='auto', tooltable=None, part='auto'):
+        self.files = files; self.material = material; self.setup = setup; self.part = part
         progs = []; LOAD_ERRORS.clear()
         for f in files:
             progs += load_programs(open(f, encoding='utf-8', errors='replace').read(), os.path.basename(f))
@@ -205,6 +281,8 @@ class Checker:
         self.I.run()
         self.F += self.I.findings
         m = self.I.m
+        if self.part in (None, '', 'auto'): self.part = self.detect_part()
+        set_part(self.part)
         if self.setup == 'auto': self.setup = self.detect_setup()
         self.structure_rules()
         self.tool_rules()
@@ -226,12 +304,21 @@ class Checker:
         self.F.sort(key=lambda f: (order[f.sev], f.where or ''))
         return self
 
-    def detect_setup(self):
+    def _ids(self):
         nums = [p.number for p in self.I.order]
         txt = ' '.join(c for p in self.I.order for _, _, cs in p.lines for c in cs).upper()
-        if 'SPH-410' not in txt and 4101 not in nums and 4102 not in nums and 4103 not in nums and 4104 not in nums: return 'none'
+        return nums, txt
+
+    def detect_part(self):
+        nums, txt = self._ids()
+        if 'SPH-430' in txt or any(n in nums for n in PARTS['SPH-430'].prog): return 'SPH-430'
+        return 'SPH-410'
+
+    def detect_setup(self):
+        nums, txt = self._ids(); P = PART
+        if P.name not in txt and not any(n in nums for n in P.prog): return 'none'
         if self.kind == 'mill': return 'op30'
-        if 4102 in nums or 'OP20' in txt: return 'op20'
+        if P.prog[1] in nums or 'OP20' in txt: return 'op20'
         return 'op10'
 
     # ---------------------------------------------------------- structure
@@ -389,10 +476,10 @@ class Checker:
 
     # ---------------------------------------------------------- mill canned cycles
     def surface_top(self, x, y):
-        r = math.hypot(x, y)
-        if r < 23: return None
-        if r <= 45: return 70.0
-        if r <= 75: return 18.0
+        r = math.hypot(x, y); P = PART
+        if r < P.rT: return None
+        if r <= P.rH: return P.L
+        if r <= P.rF: return P.zE
         return None
 
     def mill_cycle_rules(self):
@@ -419,7 +506,7 @@ class Checker:
                 self.add('INFO', 'REAM', f'T{T}: reamer with {e["cycle"]} retracts at rapid; G85 (feed out) protects the finished bore', e['where'])
         # tool changes / rapid cleanliness handled in collision checks
 
-    # ---------------------------------------------------------- mill intent (SPH-410 OP30)
+    # ---------------------------------------------------------- mill intent (OP30)
     def tool_shape(self, t):
         """Return list of (z_from_tip_lo, z_from_tip_hi, radius) bands for the cutting part, plus holder band."""
         D = t.get('D', 0); R = D / 2
@@ -447,23 +534,23 @@ class Checker:
             ok = False; note = ''
             if f['kind'] == 'hole':
                 good = [e for e, D in zip(hits, Ds) if D and abs(D - f['D']) < 0.3 and e['Z'] <= f['bottom'] - 2.0]
-                ok = bool(good); note = 'drilled through' if ok else ('no dia 11 drill reaches Z-2 or below' if hits else 'no hole cycle at this position')
+                ok = bool(good); note = 'drilled through' if ok else (f'no dia {f["D"]:g} drill reaches Z-2 or below' if hits else 'no hole cycle at this position')
             elif f['kind'] == 'cbore':
-                good = [e for e, D, k in zip(hits, Ds, kinds) if D and abs(D - 18) < 0.05 and k in ('counter bore', 'flat end mill')]
+                good = [e for e, D, k in zip(hits, Ds, kinds) if D and abs(D - f['D']) < 0.05 and k in ('counter bore', 'flat end mill')]
                 if good:
                     dz = good[-1]['Z'] - f['bottom']
-                    ok = abs(dz) <= f['tol']; note = f'floor at Z{good[-1]["Z"]:.3f} (depth {18 - good[-1]["Z"]:.3f}, drawing 11.000 +/- 0.015)'
-                else: note = 'no dia 18 flat-bottom tool at this position'
+                    ok = abs(dz) <= f['tol']; note = f'floor at Z{good[-1]["Z"]:.3f} (depth {f["top"] - good[-1]["Z"]:.3f}, drawing {PART.cbtxt})'
+                else: note = f'no dia {f["D"]:g} flat-bottom tool at this position'
             elif f['kind'] == 'dowel':
-                pre = [e for e, D, k in zip(hits, Ds, kinds) if k == 'drill' and D and 7.6 <= D <= 7.9 and e['Z'] <= -2]
-                ream = [e for e, D, k in zip(hits, Ds, kinds) if k == 'reamer' and D and abs(D - 8) < 0.005 and e['Z'] <= -1.0]
+                pre = [e for e, D, k in zip(hits, Ds, kinds) if k == 'drill' and D and f['D'] - 0.4 <= D <= f['D'] - 0.1 and e['Z'] <= -2]
+                ream = [e for e, D, k in zip(hits, Ds, kinds) if k == 'reamer' and D and abs(D - f['D']) < 0.005 and e['Z'] <= -1.0]
                 ok = bool(pre and ream); note = ('drilled and reamed' if ok else ('missing the reamer pass for H7' if pre else 'missing the pre-drill'))
                 if ream and pre and ream[0]['line'] < pre[0]['line']: ok = False; note = 'reamed before drilling'
             res.append((f['name'], ok, note))
         # extra holes not on the drawing
         for e in holes:
             if not any(math.hypot(e['X'] - x, e['Y'] - y) < 0.02 for (x, y) in BOLTS + DOWELS):
-                self.add('ERROR', 'INTENT', f'T{e["tool"]} {e["cycle"]} at X{e["X"]:.3f} Y{e["Y"]:.3f} is not a hole on the SPH-410 drawing', e['where'])
+                self.add('ERROR', 'INTENT', f'T{e["tool"]} {e["cycle"]} at X{e["X"]:.3f} Y{e["Y"]:.3f} is not a hole on the {PART.name} drawing', e['where'])
         # 2. flats, gouges, rapids, holder: sample the swept cutter
         gouges = []; rapids = []; holder_hits = []; shank_hits = []
         tmpl = {}
@@ -527,14 +614,16 @@ class Checker:
             seen.add(k); T = mv['tool']; t = self.tool(T)
             if shown.get(T, 0) < 6:
                 shown[T] = shown.get(T, 0) + 1
-                self.add('ERROR', 'HOLDER', f'T{T}: holder hits the part at tool tip Z{cz:.2f} (stick-out {t.get("stick")} mm; the hub top is Z70)', mv['where'])
+                self.add('ERROR', 'HOLDER', f'T{T}: holder hits the part at tool tip Z{cz:.2f} (stick-out {t.get("stick")} mm; the hub top is Z{PART.L:g})', mv['where'])
             else: extra[T] = extra.get(T, 0) + 1
         for T, n in extra.items():
             self.add('ERROR', 'HOLDER', f'T{T}: {n} more block{"s" if n > 1 else ""} with the same HOLDER finding (not listed)')
         # flats coverage: sample the removal region and test against the swept cutter (from feed moves)
         for f in MILL_FEATURES:
             if f['kind'] != 'flat': continue
-            samples = [(x, f['sgn'] * yy, z) for x in np.linspace(-19, 19, 9) for yy in (40.3, 42.0, 44.5) for z in (18.5, 28.0, 37.5)]
+            P = PART; yf = P.flats[2]; hx = math.sqrt(P.rH ** 2 - yf ** 2) - 1.5
+            samples = [(x, f['sgn'] * yy, z) for x in np.linspace(-hx, hx, 9) for yy in (yf + 0.3, yf + 2.0, (yf + P.rH) / 2 + 2.0)
+                       for z in (P.flats[0] + 0.5, (P.flats[0] + P.flats[1]) / 2, P.flats[1] - 0.5)]
             samples = [p for p in samples if turned_solid(*p)]
             covered = self.covered(samples)
             ok = covered == len(samples)
@@ -591,27 +680,31 @@ class Checker:
 
     def lathe_intent(self):
         """Raster stock simulation in lathe coordinates (r = X/2, Zl), free end toward +Zl in both setups."""
-        m = self.I.m; mp = lathe_map(self.setup); res = []; tol = 0.02; h = 0.05
-        rr = np.arange(0, 82 + h / 2, h); zl = np.arange(-80, 8 + h / 2, h)
+        m = self.I.m; mp = lathe_map(self.setup); res = []; tol = 0.02; h = 0.05; P = PART
+        rmax, zlo, zhi = P.grid
+        rr = np.arange(0, rmax + h / 2, h); zl = np.arange(zlo, zhi + h / 2, h)
         R, Z = np.meshgrid(rr, zl, indexing='ij')
         if self.setup == 'op10':
-            stock = (R <= 80) & (Z >= -74) & (Z <= 4)
+            stock = P.blank10(R, Z + P.L)
         else:
             PZ = -Z  # part z
-            raw = (R <= 80) & (R >= 23) & (PZ >= -4) & (PZ < 10)
-            sec = turned_section_ch_v(R, PZ) & (PZ >= 10)
+            raw = P.raw20(R, PZ)
+            sec = turned_section_ch_v(R, PZ) & (PZ >= P.split20)
             stock = raw | sec
         stock0 = stock.copy()
         nR, nZ = len(rr) - 1, len(zl) - 1
-        ir = lambda r: min(max(int(round(r / h)), 0), nR); iz = lambda z: min(max(int(round((z + 80) / h)), 0), nZ)
+        ir = lambda r: min(max(int(round(r / h)), 0), nR); iz = lambda z: min(max(int(round((z - zlo) / h)), 0), nZ)
         def remove(kind, r, z, t):
             if kind == 'od': stock[ir(r):, iz(z):] = False
             elif kind == 'id': stock[:ir(r) + 1, iz(z):] = False
             elif kind == 'drill': stock[:ir(t['D'] / 2) + 1, iz(z):] = False
             elif kind == 'groove': stock[ir(r):, iz(z - t.get('width', 3.0)):iz(z) + 1] = False
+            elif kind == 'facegroove': stock[ir(r - t.get('width', 3.0)):ir(r) + 1, iz(z):] = False
         def kind_of(t):
             k = (t or {}).get('kind', '')
-            return {'turning general': 'od', 'turning boring': 'id', 'drill': 'drill', 'turning grooving': 'groove', 'turning threading': 'thread'}.get(k, 'od')
+            return {'turning general': 'od', 'turning boring': 'id', 'drill': 'drill', 'turning grooving': 'groove',
+                    'turning face grooving': 'facegroove', 'turning threading': 'thread'}.get(k, 'od')
+        fg_small = []; fg = dict(rmax=None, rmin=None, zmin=None)
         gouge = []; rapid_hits = []
         for mv in m.moves:
             T = mv['tool']; t = self.tool(T) or {}; kind = kind_of(t)
@@ -626,9 +719,18 @@ class Checker:
                     continue
                 if kind == 'thread': continue
                 pr, pz = mp(X, Zt)
-                if kind in ('od', 'id', 'groove') and r > tol:
-                    if all(turned_section_ch(pr + dr * tol, pz + dz * tol) for dr in (-1, 0, 1) for dz in (-1, 0, 1)):
-                        gouge.append((mv, (pr, pz)))
+                if kind in ('od', 'id', 'groove', 'facegroove') and r > tol:
+                    pts = [(pr, pz)]
+                    if kind == 'facegroove':
+                        pts.append((pr - t.get('width', 3.0), pz))
+                        w_ = t.get('width', 3.0)
+                        fg['rmax'] = pr if fg['rmax'] is None else max(fg['rmax'], pr)
+                        fg['rmin'] = pr - w_ if fg['rmin'] is None else min(fg['rmin'], pr - w_)
+                        fg['zmin'] = pz if fg['zmin'] is None else max(fg['zmin'], pz)
+                        if t.get('dmin') and 2 * (r - t.get('width', 3.0)) < t['dmin'] - 1e-6: fg_small.append((mv, (pr, pz)))
+                    for (qr, qz) in pts:
+                        if all(turned_section_ch(qr + dr * tol, qz + dz * tol) for dr in (-1, 0, 1) for dz in (-1, 0, 1)):
+                            gouge.append((mv, (qr, qz))); break
                 remove(kind, r, Zt, t)
         def rep(lst, code, fmt, cap=5):
             seen = set()
@@ -639,25 +741,34 @@ class Checker:
                 if len(seen) >= cap: break
         rep(gouge, 'GOUGE', 'T{T} cuts into the finished part at r {r:.2f}, part z {z:.2f} ({info})')
         rep(rapid_hits, 'RAPID', 'T{T} rapid move goes through stock at r {r:.2f}, part z {z:.2f}')
+        rep(fg_small, 'TOOL', 'T{T}: the face grooving tool cuts inside its minimum first-cut diameter near r {r:.2f}, part z {z:.2f}; the holder blade will rub the groove wall')
         # material left on each finished surface: stock thickness along the outward normal
         zsign = 1 if self.setup == 'op10' else -1
-        def lathe_from_part(pr, pz): return pr, (pz - 70.0) if self.setup == 'op10' else -pz
-        for name, pts, (nr, nz) in LATHE_SURFACES[self.setup]:
+        def lathe_from_part(pr, pz): return pr, (pz - P.L) if self.setup == 'op10' else -pz
+        for surf in LATHE_SURFACES[self.setup]:
+            name, pts, (nr, nz) = surf[:3]; allow = surf[3] if len(surf) > 3 else 0.05
             worst = 0.0; nl = math.hypot(nr, nz); nr, nz = nr / nl, nz / nl
             for (pr, pz) in pts:
                 thick = 0.0
                 for d in np.arange(h / 2, 1.0, h / 2):
                     qr, qz = lathe_from_part(pr + nr * d, pz + nz * d)
-                    if 0 <= qr < 82 and stock[ir(qr), iz(qz)]: thick = d
+                    if 0 <= qr < rmax and stock[ir(qr), iz(qz)]: thick = d
                 worst = max(worst, thick)
-            ok = worst <= 0.05
+            ok = worst <= allow
             res.append((name, ok, 'finished to size' if ok else f'up to {worst:.2f} mm of material left'))
+        if self.setup == 'op20' and P.groove:
+            if fg['rmax'] is None:
+                res.append(('O-ring face groove: OD 112.0, width 4.6 +0.1/0, depth 2.64 +0.08/0', False, 'no face grooving tool cut the groove'))
+            else:
+                od, wd, dp = 2 * fg['rmax'], fg['rmax'] - fg['rmin'], fg['zmin']
+                ok = abs(od - 112.0) <= 0.15 and 4.6 - 1e-6 <= wd <= 4.7 + 1e-6 and 2.64 - 1e-6 <= dp <= 2.72 + 1e-6
+                res.append(('O-ring face groove: OD 112.0, width 4.6 +0.1/0, depth 2.64 +0.08/0', ok, f'OD {od:.3f}, width {wd:.3f}, depth {dp:.3f} (tool path, face grooving tool)'))
         if self.setup == 'op10':
-            th = getattr(self, 'thread', None)
+            th = getattr(self, 'thread', None); spec = P.thread
             if th:
-                good = abs(th['major'] - 90) < 0.01 and abs(th['P'] - 2.0) < 1e-6 and -17 < th['zend'] < -12
-                res.append(('Thread M90x2: major 90, pitch 2.0, runs out in the relief', good, f'major {th["major"]:.3f}, minor {th["minor"]:.3f}, pitch {th["P"]:g}, ends at Z{th["zend"]:g}, {th["passes"]} passes'))
-            else: res.append(('Thread M90x2', False, 'no G76 thread found'))
+                good = abs(th['major'] - spec['major']) < 0.01 and abs(th['P'] - spec['P']) < 1e-6 and spec['zend'][0] < th['zend'] < spec['zend'][1]
+                res.append((f'Thread {spec["name"]}: major {spec["major"]:g}, pitch {spec["P"]:g}, runs out in the relief', good, f'major {th["major"]:.3f}, minor {th["minor"]:.3f}, pitch {th["P"]:g}, ends at Z{th["zend"]:g}, {th["passes"]} passes'))
+            else: res.append((f'Thread {spec["name"]}', False, 'no G76 thread found'))
         self.intent = res
         for name, ok, note in res:
             if not ok: self.add('ERROR', 'INTENT', f'{name}: {note}')
@@ -681,10 +792,10 @@ class Checker:
         L = []
         c = self.summary()
         L.append(f'MFET 410 program check: {", ".join(os.path.basename(f) for f in self.files)}')
-        L.append(f'Machine: {MACHINES[self.kind]["name"]} ({self.kind}); material: {MAT_NAMES.get(self.material, "not given")}; SPH-410 setup: {self.setup}')
+        L.append(f'Machine: {MACHINES[self.kind]["name"]} ({self.kind}); material: {MAT_NAMES.get(self.material, "not given")}; part: {PART.name}; setup: {self.setup}')
         L.append(f'Result: {c["ERROR"]} errors, {c["WARN"]} warnings, {c["INFO"]} notes')
         if hasattr(self, 'intent'):
-            L.append('\nSPH-410 features (verification against intent):')
+            L.append(f'\n{PART.name} features (verification against intent):')
             for name, ok, note in self.intent: L.append(f'  [{"OK " if ok else "NO "}] {name}: {note}')
         L.append('\nFindings:')
         for f in self.F: L.append(f'  {f.sev:5s} {f.code:11s} {f.where or "":22s} {f.msg}')
@@ -692,7 +803,7 @@ class Checker:
         L.append('\nTools used:')
         for r in self.tool_table():
             L.append(f'  T{r["T"]}: {r["desc"]}; S {sorted(x for x in r["S"] if x)}{" (G96 m/min)" if r["css"] else " rpm"}; F {sorted(x for x in r["F"] if x)}')
-        L.append('\nThis report checks the program against course rules and the SPH-410 drawing. It does not replace a simulator, and a clean report does not prove a program is safe to run on a machine.')
+        L.append(f'\nThis report checks the program against course rules and the {PART.name} drawing. It does not replace a simulator, and a clean report does not prove a program is safe to run on a machine.')
         return '\n'.join(L)
 
     def plot(self, path):
@@ -703,10 +814,11 @@ class Checker:
             fig, axs = plt.subplots(1, 2, figsize=(14, 6.5))
             ax = axs[0]
             th = np.linspace(0, 2 * math.pi, 200)
-            for r, st in ((75, '-'), (45, '-'), (26, '--'), (23, '--')): ax.plot(r * np.cos(th), r * np.sin(th), color='0.6', ls=st, lw=1)
-            for (x, y) in BOLTS: ax.add_patch(plt.Circle((x, y), 5.5, fill=False, color='0.5')); ax.add_patch(plt.Circle((x, y), 9, fill=False, color='0.75'))
-            for (x, y) in DOWELS: ax.add_patch(plt.Circle((x, y), 4, fill=False, color='0.5'))
-            ax.plot([-20.6, 20.6], [40, 40], color='0.4'); ax.plot([-20.6, 20.6], [-40, -40], color='0.4')
+            O = part_outline(PART)
+            for r, st in O['circles']: ax.plot(r * np.cos(th), r * np.sin(th), color='0.6', ls='--' if st else '-', lw=1)
+            for (x, y) in O['bolts']: ax.add_patch(plt.Circle((x, y), O['rb'], fill=False, color='0.5')); ax.add_patch(plt.Circle((x, y), O['rcb'], fill=False, color='0.75'))
+            for (x, y) in O['dowels']: ax.add_patch(plt.Circle((x, y), O['rd'], fill=False, color='0.5'))
+            for (x0, y0, x1, y1) in O['flats']: ax.plot([x0, x1], [y0, y1], color='0.4')
             for mv in m.moves:
                 T = mv['tool'] or 0; a, b = mv['a'], mv['b']
                 ax.plot([a['X'], b['X']], [a['Y'], b['Y']], color=colors[T % 10], lw=0.6 if mv['rapid'] else 1.6, ls=':' if mv['rapid'] else '-')
@@ -714,7 +826,7 @@ class Checker:
                 if e['kind'] == 'hole': ax.plot(e['X'], e['Y'], 'o', ms=3, color=colors[(e['tool'] or 0) % 10])
             ax.set_aspect('equal'); ax.set_title('Top view (G54, X right, Y up): feed solid, rapid dotted'); ax.set_xlim(-110, 110); ax.set_ylim(-110, 110)
             ax = axs[1]
-            prof = [(-75, 0), (-75, 18), (-45, 18), (-45, 70), (-26, 70), (-26, 30), (-23, 30), (-23, 0), (-75, 0)]
+            prof = O['side'] + [O['side'][0]]
             ax.plot(*zip(*prof), color='0.5'); ax.plot(*zip(*[(-x, y) for x, y in prof]), color='0.5')
             for mv in m.moves:
                 T = mv['tool'] or 0; a, b = mv['a'], mv['b']
@@ -727,9 +839,9 @@ class Checker:
             fig, ax = plt.subplots(figsize=(14, 6.5))
             if hasattr(self, 'stock_final'):
                 rr, zl, st = self.stock_final
-                pzz = (zl + 70.0) if self.setup == 'op10' else -zl
+                pzz = (zl + PART.L) if self.setup == 'op10' else -zl
                 ax.contourf(pzz, rr, st.astype(float), levels=[0.5, 1.5], colors=['#e8a58c'], alpha=0.8)
-            sec = [(0, 23), (0, 75), (18, 75), (18, 45), (53, 45), (53, 43.25), (58, 43.25), (58, 45), (70, 45), (70, 26), (30, 26), (30, 23), (0, 23)]
+            sec = part_outline(PART)['section']; sec = sec + [sec[0]]
             ax.fill([s[0] for s in sec], [s[1] for s in sec], color='0.85', zorder=0); ax.plot([s[0] for s in sec], [s[1] for s in sec], color='0.4', lw=1)
             for mv in m.moves:
                 T = mv['tool'] or 0; (r0, z0), (r1, z1) = mp(mv['a']['X'], mv['a']['Z']), mp(mv['b']['X'], mv['b']['Z'])
@@ -738,7 +850,7 @@ class Checker:
             handles.append(matplotlib.patches.Patch(color='#e8a58c', label='stock left after this program'))
             ax.legend(handles=handles, loc='upper right', fontsize=8)
             ax.set_xlabel('part z (mm), face A at 0'); ax.set_ylabel('radius (mm)'); ax.set_aspect('equal')
-            ax.set_xlim(-10, 82); ax.set_ylim(0, 85)
+            ax.set_xlim(-10, PART.L + 12); ax.set_ylim(0, PART.rF + 10)
             ax.set_title(f'Lathe {self.setup.upper()}: part section (grey), tool paths (rapid dotted)')
         fig.suptitle(f'{", ".join(os.path.basename(f) for f in self.files)}  |  {MAT_NAMES.get(self.material, "")}', fontsize=10)
         fig.tight_layout(); fig.savefig(path, dpi=110); plt.close(fig)
@@ -749,23 +861,24 @@ class Checker:
         rows = ''.join(f'<tr><td style="color:{col[f.sev]};font-weight:700">{f.sev}</td><td>{f.code}</td><td>{H.escape(f.where or "")}</td><td>{H.escape(f.msg)}</td></tr>' for f in self.F)
         intent = ''
         if hasattr(self, 'intent'):
-            intent = '<h2>SPH-410 features</h2><table><tr><th></th><th>Feature</th><th>Result</th></tr>' + ''.join(
+            intent = f'<h2>{PART.name} features</h2><table><tr><th></th><th>Feature</th><th>Result</th></tr>' + ''.join(
                 f'<tr><td>{"&#10004;" if ok else "&#10008;"}</td><td>{H.escape(n)}</td><td>{H.escape(note)}</td></tr>' for n, ok, note in self.intent) + '</table>'
         doc = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MFET 410 program check</title>
 <style>body{{font-family:Arial,Helvetica,sans-serif;max-width:1100px;margin:24px auto;color:#222;padding:0 16px}}h1{{color:#1F3A5F}}table{{border-collapse:collapse;width:100%;margin:12px 0}}td,th{{border:1px solid #ccd;padding:5px 8px;text-align:left;vertical-align:top;font-size:14px}}th{{background:#E7EDF4}}.sum{{font-size:18px}}</style></head><body>
-<h1>MFET 410 program check</h1><p>{H.escape(", ".join(os.path.basename(f) for f in self.files))}<br>Machine {MACHINES[self.kind]["name"]}; material {H.escape(MAT_NAMES.get(self.material, "not given"))}; SPH-410 setup {self.setup}</p>
+<h1>MFET 410 program check</h1><p>{H.escape(", ".join(os.path.basename(f) for f in self.files))}<br>Machine {MACHINES[self.kind]["name"]}; material {H.escape(MAT_NAMES.get(self.material, "not given"))}; part {PART.name}; setup {self.setup}</p>
 <p class="sum"><b style="color:#b3261e">{c["ERROR"]} errors</b>, <b style="color:#8a5a00">{c["WARN"]} warnings</b>, {c["INFO"]} notes</p>{intent}
 <h2>Findings</h2><table><tr><th>Severity</th><th>Rule</th><th>Where</th><th>Message</th></tr>{rows or "<tr><td colspan=4>none</td></tr>"}</table>
-<p style="color:#5a6b80">This report checks the program against course rules and the SPH-410 drawing. It does not replace a simulator, and a clean report does not prove a program is safe to run on a machine.</p></body></html>'''
+<p style="color:#5a6b80">This report checks the program against course rules and the {PART.name} drawing. It does not replace a simulator, and a clean report does not prove a program is safe to run on a machine.</p></body></html>'''
         open(path, 'w', encoding='utf-8').write(doc)
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description='MFET 410 G-code checker')
     ap.add_argument('files', nargs='+'); ap.add_argument('--material', choices=MATERIALS)
     ap.add_argument('--setup', default='auto', choices=['auto', 'op10', 'op20', 'op30', 'none'])
+    ap.add_argument('--part', default='auto', choices=['auto', 'SPH-410', 'SPH-430'])
     ap.add_argument('--tools'); ap.add_argument('--html'); ap.add_argument('--plot'); ap.add_argument('--json')
     a = ap.parse_args(argv)
-    ck = Checker(a.files, a.material, a.setup, a.tools).run()
+    ck = Checker(a.files, a.material, a.setup, a.tools, a.part).run()
     print(ck.text())
     if a.html: ck.html(a.html)
     if a.plot: ck.plot(a.plot)

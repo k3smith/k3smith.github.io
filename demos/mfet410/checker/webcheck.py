@@ -1,11 +1,12 @@
 """Browser entry point for the MFET 410 checker (runs under Pyodide; also works in CPython).
 
-run(main_text, sub_text, material, setup, main_name, sub_name) returns a JSON string with the
-report (summary, findings, SPH-410 feature results, tools) and the geometry the page plots.
+run(main_text, sub_text, material, setup, main_name, sub_name, part) returns a JSON string with the
+report (summary, findings, part feature results, tools) and the geometry the page plots.
 """
 import json, math, os, re
 import numpy as np
-from gcheck import Checker, MAT_NAMES, MACHINES, lathe_map
+import gcheck
+from gcheck import Checker, MAT_NAMES, MACHINES, lathe_map, part_outline
 
 WORK = '/tmp/mfet410check'
 MAX_MOVES = 40000
@@ -28,7 +29,7 @@ def _clean(o):
     return o
 
 
-def run(main_text, sub_text='', material='', setup='auto', main_name='program.nc', sub_name='subprogram.nc'):
+def run(main_text, sub_text='', material='', setup='auto', main_name='program.nc', sub_name='subprogram.nc', part='auto'):
     os.makedirs(WORK, exist_ok=True)
     for f in os.listdir(WORK):
         os.remove(os.path.join(WORK, f))
@@ -42,11 +43,11 @@ def run(main_text, sub_text='', material='', setup='auto', main_name='program.nc
         open(q, 'w', encoding='utf-8').write(sub_text)
         files.append(q)
     try:
-        ck = Checker(files, material or None, setup or 'auto').run()
+        ck = Checker(files, material or None, setup or 'auto', None, part or 'auto').run()
     except Exception as e:  # a program the interpreter cannot read at all
         return json.dumps(dict(ok=False, error=f'{type(e).__name__}: {e}'))
 
-    out = dict(ok=True, kind=ck.kind, machine=MACHINES[ck.kind]['name'], setup=ck.setup,
+    out = dict(ok=True, kind=ck.kind, machine=MACHINES[ck.kind]['name'], setup=ck.setup, part=part_outline(gcheck.PART),
                material=MAT_NAMES.get(ck.material, 'not given'), files=[os.path.basename(f) for f in files],
                summary=ck.summary(), findings=[vars(f) for f in ck.F], intent=getattr(ck, 'intent', None),
                text=ck.text())
@@ -72,7 +73,7 @@ def run(main_text, sub_text='', material='', setup='auto', main_name='program.nc
             k = 10  # 0.5 mm cells for the plot
             nr, nz = st.shape[0] // k, st.shape[1] // k
             ds = st[:nr * k, :nz * k].reshape(nr, k, nz, k).mean(axis=(1, 3)) > 0.5
-            pz = (zl[:nz * k].reshape(nz, k).mean(axis=1) + 70.0) if ck.setup == 'op10' else -zl[:nz * k].reshape(nz, k).mean(axis=1)
+            pz = (zl[:nz * k].reshape(nz, k).mean(axis=1) + gcheck.PART.L) if ck.setup == 'op10' else -zl[:nz * k].reshape(nz, k).mean(axis=1)
             runs = []
             for i in range(nr):
                 row = ds[i]; j = 0
@@ -98,14 +99,14 @@ def report_html(result_json, svg=''):
     rows = ''.join(f'<tr><td style="color:{col[f["sev"]]};font-weight:700">{f["sev"]}</td><td>{f["code"]}</td><td>{H.escape(f["where"] or "")}</td><td>{H.escape(f["msg"])}</td></tr>' for f in r['findings'])
     intent = ''
     if r.get('intent'):
-        intent = '<h2>SPH-410 features</h2><table><tr><th></th><th>Feature</th><th>Result</th></tr>' + ''.join(
+        intent = f'<h2>{r.get("part", {}).get("name", "Part")} features</h2><table><tr><th></th><th>Feature</th><th>Result</th></tr>' + ''.join(
             f'<tr><td>{"&#10004;" if ok else "&#10008;"}</td><td>{H.escape(n)}</td><td>{H.escape(note)}</td></tr>' for n, ok, note in r['intent']) + '</table>'
     tools = ''.join(f'<tr><td>T{t["T"]}</td><td>{H.escape(t["desc"])}</td><td>{", ".join(f"{v:g}" for v in t["S"])} {"m/min (G96)" if t["css"] else "rpm"}</td><td>{", ".join(f"{v:g}" for v in t["F"])}</td></tr>' for t in r['tools'])
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MFET 410 program check</title>
 <style>body{{font-family:Arial,Helvetica,sans-serif;max-width:1100px;margin:24px auto;color:#222;padding:0 16px}}h1{{color:#1F3A5F}}table{{border-collapse:collapse;width:100%;margin:12px 0}}td,th{{border:1px solid #ccd;padding:5px 8px;text-align:left;vertical-align:top;font-size:14px}}th{{background:#E7EDF4}}.sum{{font-size:18px}}svg{{max-width:100%;height:auto}}</style></head><body>
-<h1>MFET 410 program check</h1><p>{H.escape(", ".join(r["files"]))}<br>Machine {r["machine"]}; material {H.escape(r["material"])}; SPH-410 setup {r["setup"]}</p>
+<h1>MFET 410 program check</h1><p>{H.escape(", ".join(r["files"]))}<br>Machine {r["machine"]}; material {H.escape(r["material"])}; part {r.get("part", {}).get("name", "")}; setup {r["setup"]}</p>
 <p class="sum"><b style="color:#b3261e">{c["ERROR"]} errors</b>, <b style="color:#8a5a00">{c["WARN"]} warnings</b>, {c["INFO"]} notes</p>{intent}
 <h2>Findings</h2><table><tr><th>Severity</th><th>Rule</th><th>Where</th><th>Message</th></tr>{rows or "<tr><td colspan=4>none</td></tr>"}</table>
 <h2>Tools used</h2><table><tr><th>Tool</th><th>Description</th><th>Speed</th><th>Feed</th></tr>{tools}</table>
 <h2>Tool paths</h2>{svg}
-<p style="color:#5a6b80">MFET 410 Program Checker. This report checks the program against course rules and the SPH-410 drawing. It does not replace a simulator, and a clean report does not prove a program is safe to run on a machine.</p></body></html>'''
+<p style="color:#5a6b80">MFET 410 Program Checker. This report checks the program against course rules and the {r.get("part", {}).get("name", "part")} drawing. It does not replace a simulator, and a clean report does not prove a program is safe to run on a machine.</p></body></html>'''

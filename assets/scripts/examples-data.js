@@ -520,6 +520,11 @@ const EXAMPLE_COURSES = [
             description: 'Perpendicularity lost when a datum moves between lathe setups, the chip a seat can tolerate, and the same-setup alternative.',
           },
           {
+            file: 'M06-WE63B-counterbore-datum.html',
+            name: 'Worked Example 6.3-B (Work Along): Cut the Depth From Its Own Datum',
+            description: 'SPH-410 counterbore depth from face E: the error budget with Z0 on face A, probing face E into G55, and where to probe.',
+          },
+          {
             file: 'M06-WE64A-probing-budget.html',
             name: 'Worked Example 6.4-A: Probe the Bore or Trust the Pin?',
             description: 'Dowel position budget with a probed bore versus a locating pin with H7/g6 clearance.',
