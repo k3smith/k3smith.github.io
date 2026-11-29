@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stability Lobe Explorer: MFET 410</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #ecf1f6; padding: 8px; color: #222; }
+.card { max-width: 960px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 3px 16px rgba(0,0,0,0.14); overflow: hidden; }
+.card-header { background: linear-gradient(135deg, #1F3A5F 0%, #2c5f8a 100%); color: #fff; padding: 10px 22px 8px; }
+.card-header h1 { font-size: 1.12em; font-weight: 600; margin-bottom: 3px; }
+.card-header p { font-size: 0.78em; opacity: 0.92; line-height: 1.4; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; background: #f7f9fc; border-bottom: 1px solid #dde4ec; align-items: center; }
+.presets span { font-size: 0.74em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #1F3A5F; margin-right: 4px; }
+button { font: inherit; font-size: 0.78em; border: 1px solid #c0cad4; border-radius: 5px; background: #f4f7fb; color: #1F3A5F; cursor: pointer; padding: 6px 9px; line-height: 1.25; }
+button:hover { background: #e6edf5; }
+button[aria-pressed="true"] { background: #1F3A5F; color: #fff; border-color: #1F3A5F; }
+.note { font-size: 0.76em; color: #5a4a2a; background: #fff8ec; border-left: 3px solid #D85A30; padding: 6px 12px; margin: 8px 16px 0; border-radius: 0 5px 5px 0; line-height: 1.45; min-height: 1.4em; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.pane { padding: 8px 16px 8px; min-width: 0; }
+.pane + .pane { border-left: 1px solid #e8ecf1; }
+.ptitle { font-size: 0.7em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #1F3A5F; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 2px solid #dde8f2; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ptitle .tg { display: flex; gap: 4px; }
+.ptitle button { font-size: 0.95em; padding: 3px 7px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; }
+.row { display: grid; grid-template-columns: 1fr 96px; gap: 8px; align-items: center; margin: 4px 0; font-size: 0.8em; color: #444; }
+.row input, .row select, .wide select { font: inherit; font-size: 0.95em; padding: 3px 5px; border: 1px solid #c0cad4; border-radius: 4px; width: 100%; background: #fff; }
+.wide { margin: 4px 0; font-size: 0.8em; color: #444; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.seg { display: flex; gap: 6px; margin: 2px 0 6px; }
+.seg button { flex: 1; }
+table.out { width: 100%; border-collapse: collapse; font-size: 0.8em; }
+table.out td { padding: 3px 4px; border-bottom: 1px solid #eef2f6; }
+table.out td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: #1F3A5F; white-space: nowrap; }
+.verdict { margin: 6px 16px 0; padding: 7px 12px; border-radius: 6px; font-size: 0.84em; line-height: 1.4; border-left: 5px solid #2a7a3a; background: #eaf5ec; color: #1d4f27; }
+.verdict.bad { border-left-color: #b03030; background: #fbeaea; color: #7a1f1f; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.78em; color: #444; margin-top: 4px; }
+.checks label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+.foot { font-size: 0.7em; color: #5a6b80; padding: 6px 16px 10px; line-height: 1.4; border-top: 1px solid #e8ecf1; }
+.axl { font-size: 11px; fill: #5a6b80; }
+.axt { font-size: 10px; fill: #5a6b80; }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .pane + .pane { border-left: none; border-top: 1px solid #e8ecf1; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <h1>Stability Lobe Explorer</h1>
+    <p>MFET 410 · Module 7 &nbsp;|&nbsp; Fit a single-mode model to a tap test, then see which speeds and depths of cut are stable.</p>
+  </div>
+  <div class="presets" id="presets"><span>Presets</span></div>
+  <div class="note" id="note"></div>
+
+  <div class="grid">
+    <div class="pane">
+      <div class="ptitle"><span>1. Tap test (frequency response)</span>
+        <span class="tg"><button type="button" id="bMag" aria-pressed="true">|G|</button><button type="button" id="bReIm" aria-pressed="false">Re, Im</button><button type="button" id="bOverlay" aria-pressed="false">Model overlay</button></span></div>
+      <svg id="frf" viewBox="0 0 460 212" role="img" aria-label="Frequency response plot"></svg>
+      <table class="out" style="margin-top:4px">
+        <tr><td>Peak: f<sub>n</sub> and |G|<sub>max</sub></td><td id="oPeak"></td></tr>
+        <tr><td>Half-power level, 0.707 |G|<sub>max</sub></td><td id="oHalf"></td></tr>
+        <tr><td>Markers f<sub>1</sub>, f<sub>2</sub> (|G| at each)</td><td id="oMark"></td></tr>
+        <tr><td>Fitted &zeta; = (f<sub>2</sub> &minus; f<sub>1</sub>) / 2f<sub>n</sub></td><td id="oZeta"></td></tr>
+        <tr><td>Fitted k = 1 / (2&zeta; |G|<sub>max</sub>)</td><td id="oK"></td></tr>
+      </table>
+      <div class="seg" style="margin-top:6px"><button type="button" id="bUseFit">Use the fitted model in the inputs</button></div>
+    </div>
+
+    <div class="pane">
+      <div class="ptitle"><span>2. Inputs</span></div>
+      <div class="seg"><button type="button" id="bTurn" aria-pressed="false">Turning or boring</button><button type="button" id="bMill" aria-pressed="true">Milling</button></div>
+      <div class="cols">
+        <div>
+          <div class="row"><label for="iFn">f<sub>n</sub> (Hz)</label><input id="iFn" type="number" step="10" min="50"></div>
+          <div class="row"><label for="iK">k (N/&micro;m)</label><input id="iK" type="number" step="0.5" min="0.1"></div>
+          <div class="row"><label for="iZeta">&zeta;</label><input id="iZeta" type="number" step="0.005" min="0.001"></div>
+          <div class="row"><label for="iMu">&mu; (directional factor)</label><input id="iMu" type="number" step="0.05" min="0.05"></div>
+          <div class="row"><label for="iNmin">Speed from (rpm)</label><input id="iNmin" type="number" step="100" min="50"></div>
+          <div class="row"><label for="iNmax">Speed to (rpm)</label><input id="iNmax" type="number" step="100" min="100"></div>
+        </div>
+        <div>
+          <div id="millRows">
+            <div class="row"><label for="iZ">Teeth z</label><input id="iZ" type="number" step="1" min="1"></div>
+            <div class="row"><label for="iD">Cutter &Oslash; (mm)</label><input id="iD" type="number" step="1" min="1"></div>
+            <div class="row"><label for="iImm">Radial immersion (%)</label><input id="iImm" type="number" step="5" min="1" max="100"></div>
+            <div class="row"><label for="iFz">f<sub>z</sub> (mm/tooth)</label><input id="iFz" type="number" step="0.01" min="0.005"></div>
+          </div>
+          <div id="turnRows" hidden>
+            <div class="row"><label for="iF">f (mm/rev)</label><input id="iF" type="number" step="0.01" min="0.01"></div>
+            <div class="row"><label for="iKr">&kappa;<sub>r</sub> (degrees)</label><input id="iKr" type="number" step="1" min="10" max="170"></div>
+            <div class="row"><label for="iDw">Cut &Oslash; (mm)</label><input id="iDw" type="number" step="1" min="1"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wide"><label for="selMat">Material (k<sub>c1</sub> N/mm&sup2;, m<sub>c</sub>)</label><select id="selMat"></select></div>
+      <table class="out" style="margin-top:6px">
+        <tr><td id="lH">Average chip thickness h<sub>m</sub></td><td id="oH"></td></tr>
+        <tr><td>Specific cutting force K<sub>s</sub> = k<sub>c1</sub> h<sup>&minus;m<sub>c</sub></sup></td><td id="oKs"></td></tr>
+        <tr id="rowNs"><td>Engagement &phi;<sub>e</sub> and N* = z&phi;<sub>e</sub>/2&pi;</td><td id="oNs"></td></tr>
+        <tr><td>Most negative Re G = &minus;1 / (4k&zeta;(1 + &zeta;))</td><td id="oRe"></td></tr>
+        <tr><td><b>Floor b<sub>crit</sub></b> (stable at every speed below it)</td><td id="oFloor"></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="pane" style="border-top:1px solid #e8ecf1">
+    <div class="ptitle"><span>3. Stability lobes: limiting depth b<sub>lim</sub> against spindle speed. Drag the point.</span></div>
+    <svg id="lobe" viewBox="0 0 930 262" role="img" aria-label="Stability lobe diagram"></svg>
+    <div class="checks">
+      <label><input type="checkbox" id="cPower"> Spindle power limit (<span id="machName"></span>, 11 kW continuous, &eta; 0.85)</label>
+      <label><input type="checkbox" id="cQ"> Removal-rate contours</label>
+      <label><input type="checkbox" id="cPlan"> Planning line, 0.8 b<sub>lim</sub></label>
+    </div>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <div class="pane">
+    <table class="out">
+      <tr><td>Operating point: speed and depth</td><td id="oOp"></td></tr>
+      <tr><td>Limiting depth at this speed, and 0.8 of it</td><td id="oLim"></td></tr>
+      <tr><td id="lWaves">Vibration waves between one tooth and the next, 60 f<sub>n</sub> / (z n)</td><td id="oWaves"></td></tr>
+      <tr><td>Removal rate Q, and spindle power P = K<sub>s</sub> Q / (60 &times; 10<sup>6</sup> &eta;)</td><td id="oQ"></td></tr>
+      <tr><td id="lVc">Cutting speed v<sub>c</sub></td><td id="oVc"></td></tr>
+    </table>
+  </div>
+  <div class="foot">
+    <b>Model.</b> G = (1/k) / (1 &minus; r&sup2; + 2i&zeta;r), r = f/f<sub>n</sub>. For each chatter frequency f<sub>c</sub> above f<sub>n</sub> (where Re G is negative):
+    b<sub>lim</sub> = &minus;1 / (2 K<sub>s</sub> &mu; N* Re G), &epsilon; = 3&pi; + 2&ang;G, n = 60 f<sub>c</sub> / (z (N + &epsilon;/2&pi;)) for N = 0, 1, 2, ... In turning and boring z = 1, N* = 1, and b is the depth of cut a<sub>p</sub>; in milling b is the axial depth.
+    <b>Limits.</b> This is the single-mode, average-direction model of Pages 7.2 and 7.3. Real tools have several modes, and the shop result can differ: confirm a predicted pocket with a test cut. The TC-R1 and VMC-R1 are the course reference machines (fictional composites). Tap-test and tool data are course data.
+  </div>
+</div>
+
+<script>
+//CORE-START
+const ETA = 0.85;
+const MACH = { tc: { name: 'TC-R1', Tc: 105, Pc: 11, base: 1000, nmax: 4500 }, vmc: { name: 'VMC-R1', Tc: 70, Pc: 11, base: 1500, nmax: 12000 } };
+const MATS = [
+  { id: 'al',   name: '6061-T6 aluminum',              kc1: 800,  mc: 0.25 },
+  { id: 'c958', name: 'C95800 nickel-aluminum bronze', kc1: 1065, mc: 0.29 },
+  { id: '316',  name: '316L stainless',                kc1: 2150, mc: 0.20 },
+  { id: '174',  name: '17-4 PH stainless',             kc1: 1875, mc: 0.21 }
+];
+// Receptance in micrometers per newton, k in N/um
+function G(f, fn, k, zeta) {
+  const r = f / fn, a = 1 - r * r, b = 2 * zeta * r, d = a * a + b * b;
+  return { re: a / d / k, im: -b / d / k, mag: 1 / Math.sqrt(d) / k };
+}
+function cutModel(s) {
+  const mat = MATS.find(m => m.id === s.mat);
+  const o = { mat };
+  if (s.op === 'mill') {
+    const ae = s.D * s.imm / 100;
+    o.ae = ae; o.z = s.z;
+    o.phi = Math.acos(1 - 2 * ae / s.D);
+    o.h = s.fz * (1 - Math.cos(o.phi)) / o.phi;
+    o.Nstar = s.z * o.phi / (2 * Math.PI);
+  } else {
+    o.z = 1; o.Nstar = 1; o.phi = 0;
+    o.h = s.f * Math.sin(s.kr * Math.PI / 180);
+  }
+  o.Ks = mat.kc1 * Math.pow(o.h, -mat.mc);
+  o.reMin = -1 / (4 * s.k * s.zeta * (1 + s.zeta));                       // um/N
+  o.floor = 2 * (s.k * 1000) * s.zeta * (1 + s.zeta) / (o.Ks * s.mu * o.Nstar);   // mm
+  return o;
+}
+// One table of (fc, b, eps) along the chatter-frequency sweep, 1.0005 fn to 1.6 fn
+function sweep(s, c, npts) {
+  const out = [], n = npts || 500;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const x = 0.0005 * Math.pow(0.6 / 0.0005, t);             // geometric spacing in fc/fn - 1
+    const fc = s.fn * (1 + x), g = G(fc, s.fn, s.k, s.zeta);
+    if (g.re >= 0) continue;
+    const b = -1 / (2 * c.Ks * s.mu * c.Nstar * (g.re / 1000));   // re in mm/N
+    const eps = 3 * Math.PI + 2 * Math.atan2(g.im, g.re);
+    out.push({ fc, b, eps });
+  }
+  return out;
+}
+function lobeSpeed(p, N, z) { return 60 * p.fc / (z * (N + p.eps / (2 * Math.PI))); }
+function lobeCount(s, c) { return Math.min(600, Math.ceil(60 * 1.6 * s.fn / (c.z * s.nmin)) + 1); }
+// Limiting depth at speed n: the lowest lobe there
+function bLim(n, sw, z, Nmax) {
+  let best = Infinity;
+  const kappa = n * z / 60;                                   // tooth passing frequency
+  const Nlo = Math.max(0, Math.floor(sw[0].fc / kappa - 1.01)), Nhi = Math.min(Nmax, Math.ceil(sw[sw.length - 1].fc / kappa));
+  for (let N = Nlo; N <= Nhi; N++) {
+    // n(fc) rises with fc along one lobe: bisect for the point at speed n
+    let lo = 0, hi = sw.length - 1;
+    if (lobeSpeed(sw[lo], N, z) > n || lobeSpeed(sw[hi], N, z) < n) continue;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (lobeSpeed(sw[mid], N, z) <= n) lo = mid; else hi = mid; }
+    const n0 = lobeSpeed(sw[lo], N, z), n1 = lobeSpeed(sw[hi], N, z), t = n1 > n0 ? (n - n0) / (n1 - n0) : 0;
+    const b = sw[lo].b + t * (sw[hi].b - sw[lo].b);
+    if (b < best) best = b;
+  }
+  return best;
+}
+function envelope(s, c, sw, npts) {
+  const Nmax = lobeCount(s, c), pts = [], n = npts || 700;
+  for (let i = 0; i < n; i++) { const sp = s.nmin + (s.nmax - s.nmin) * i / (n - 1); pts.push({ n: sp, b: bLim(sp, sw, c.z, Nmax) }); }
+  return pts;
+}
+function removal(s, c, n, b) {                                // mm^3/min
+  return s.op === 'mill' ? c.ae * b * s.fz * s.z * n : Math.PI * s.Dw * n * s.f * b;
+}
+function powerKW(c, Q) { return c.Ks * Q / (60e6 * ETA); }
+function availKW(m, n) { return Math.min(m.Pc, m.Tc * 2 * Math.PI * n / 60 / 1000); }
+// Half-power fit from a table of {f, mag}
+function peakOf(data) { let p = data[0]; data.forEach(d => { if (d.mag > p.mag) p = d; }); return p; }
+function magAt(data, f) {
+  if (f <= data[0].f) return data[0].mag;
+  for (let i = 1; i < data.length; i++) if (f <= data[i].f) { const a = data[i - 1], b = data[i]; return a.mag + (b.mag - a.mag) * (f - a.f) / (b.f - a.f); }
+  return data[data.length - 1].mag;
+}
+function halfPower(data) {
+  const p = peakOf(data), lvl = p.mag / Math.SQRT2; let f1 = null, f2 = null;
+  for (let i = 1; i < data.length; i++) {
+    const a = data[i - 1], b = data[i];
+    if (a.mag < lvl && b.mag >= lvl && b.f <= p.f) f1 = a.f + (lvl - a.mag) * (b.f - a.f) / (b.mag - a.mag);
+    if (a.mag >= lvl && b.mag < lvl && a.f >= p.f && f2 === null) f2 = a.f + (lvl - a.mag) * (b.f - a.f) / (b.mag - a.mag);
+  }
+  return { f1, f2, fn: p.f, gmax: p.mag, lvl };
+}
+function fitFrom(fn, gmax, f1, f2) { const zeta = (f2 - f1) / (2 * fn); return { zeta, k: 1 / (2 * zeta * gmax) }; }
+// Worked Example 7.1-A table (the printed rows), receptance in um/N
+const WE71 = [[1160,1.432,1.319,-0.557],[1180,1.698,1.498,-0.799],[1200,2.091,1.700,-1.219],[1220,2.592,1.757,-1.906],[1240,3.147,1.308,-2.862],[1260,3.370,0.000,-3.370],
+              [1280,3.052,-1.253,-2.784],[1300,2.476,-1.649,-1.847],[1320,1.925,-1.539,-1.157],[1340,1.573,-1.367,-0.777],[1360,1.287,-1.170,-0.536]];
+function frfTable(preset) {
+  const out = [], m = preset.model;
+  if (preset.table) {
+    // printed rows as printed; the rest of 1,000 to 1,500 Hz from the fitted model with a fixed 1% ripple standing in for measurement noise
+    for (let f = 1000; f <= 1500; f += 20) {
+      const row = WE71.find(r => r[0] === f);
+      if (row) out.push({ f, mag: row[1], re: row[2], im: row[3] });
+      else { const g = G(f, 1260, 4.08, 0.0364), e = 1 + 0.01 * Math.sin(f * 0.37); out.push({ f, mag: g.mag * e, re: g.re * e, im: g.im * e }); }
+    }
+    return out;
+  }
+  const f0 = m.fn * 0.8, f1 = m.fn * 1.2, n = 80;
+  for (let i = 0; i <= n; i++) { const f = f0 + (f1 - f0) * i / n, g = G(f, m.fn, m.k, m.zeta); out.push({ f, mag: g.mag, re: g.re, im: g.im }); }
+  return out;
+}
+const PRESETS = [
+  { id: 'bar16', label: 'Practice bar Ø16', table: true, model: { fn: 1260, k: 4.08, zeta: 0.0364 },
+    set: { op: 'turn', mat: '316', f: 0.12, kr: 95, Dw: 40, mu: 0.4, nmin: 800, nmax: 4500 }, op: { n: 2000, b: 0.5 },
+    note: 'Worked Example 7.1-A: the tap test of a Ø16 steel boring bar (a practice tool). Points are 20 Hz apart. Drag the two markers to the half-power level, then compare the fitted ζ and k with the worked example.' },
+  { id: 'em12', label: 'End mill Ø12, 6061', model: { fn: 2100, k: 15, zeta: 0.03 },
+    set: { op: 'mill', mat: 'al', z: 3, D: 12, imm: 50, fz: 0.06, mu: 0.6, nmin: 4000, nmax: 12000 }, op: { n: 6000, b: 1.5 },
+    note: 'Worked Example 7.3-A: a Ø12, 3-flute carbide end mill in 6061 at 50% radial immersion on the VMC-R1. The response shown is the single-mode model, not a measured table.' },
+  { id: 'b20', label: 'Boring bar Ø20 × 80, steel', model: { fn: 1480, k: 6.5, zeta: 0.04 },
+    set: { op: 'turn', mat: 'al', f: 0.12, kr: 95, Dw: 50, mu: 0.4, nmin: 800, nmax: 4500 }, op: { n: 2000, b: 1.0 },
+    note: 'Steel boring bar Ø20 × 80 (course tap-test data). The response shown is the single-mode model. Choose your material and feed.' },
+  { id: 'b20c', label: 'Carbide-shank Ø20', model: { fn: 1880, k: 15.5, zeta: 0.03 },
+    set: { op: 'turn', mat: 'al', f: 0.12, kr: 95, Dw: 50, mu: 0.4, nmin: 800, nmax: 4500 }, op: { n: 2000, b: 1.0 },
+    note: 'Carbide-shank boring bar Ø20 (course tap-test data). The response shown is the single-mode model. Choose your material and feed.' },
+  { id: 'b20d', label: 'Damped Ø20', model: { fn: 1350, k: 6.0, zeta: 0.10 },
+    set: { op: 'turn', mat: 'al', f: 0.12, kr: 95, Dw: 50, mu: 0.4, nmin: 800, nmax: 4500 }, op: { n: 2000, b: 1.0 },
+    note: 'Damped boring bar Ø20 (course tap-test data). The response shown is the single-mode model. Choose your material and feed.' },
+  { id: 'b32', label: 'Steel Ø32', model: { fn: 2400, k: 30, zeta: 0.03 },
+    set: { op: 'turn', mat: 'al', f: 0.12, kr: 95, Dw: 50, mu: 0.4, nmin: 800, nmax: 4500 }, op: { n: 2000, b: 1.0 },
+    note: 'Steel boring bar Ø32 (course tap-test data). The response shown is the single-mode model. Choose your material and feed.' }
+];
+//CORE-END
+
+// ---------------- page state ----------------
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+let S = {}, DATA = [], MARK = { f1: 0, f2: 0 }, OP = { n: 0, b: 0 }, VIEW = { reim: false, overlay: false }, PRESET = null;
+const fx = (v, d) => isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : 'none';
+
+function loadPreset(p) {
+  PRESET = p;
+  S = Object.assign({ op: 'mill', mat: 'al', z: 3, D: 12, imm: 50, fz: 0.06, f: 0.12, kr: 95, Dw: 50, mu: 0.6, nmin: 4000, nmax: 12000 }, p.set, p.model);
+  DATA = frfTable(p);
+  const pk = peakOf(DATA);
+  MARK = { f1: pk.f - 0.5 * (pk.f - DATA[0].f), f2: pk.f + 0.5 * (DATA[DATA.length - 1].f - pk.f) };
+  OP = Object.assign({}, p.op);
+  $('note').textContent = p.note;
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === p.id ? 'true' : 'false'));
+  writeInputs(); render();
+}
+const FIELDS = [['iFn', 'fn', 0], ['iK', 'k', 2], ['iZeta', 'zeta', 4], ['iMu', 'mu', 2], ['iNmin', 'nmin', 0], ['iNmax', 'nmax', 0], ['iZ', 'z', 0], ['iD', 'D', 1], ['iImm', 'imm', 0], ['iFz', 'fz', 3], ['iF', 'f', 3], ['iKr', 'kr', 0], ['iDw', 'Dw', 1]];
+function writeInputs() { FIELDS.forEach(([id, k, d]) => { if (document.activeElement !== $(id)) $(id).value = +(+S[k]).toFixed(d); }); $('selMat').value = S.mat; }
+function readInputs() {
+  FIELDS.forEach(([id, k]) => { const v = parseFloat($(id).value); if (isFinite(v) && v > 0) S[k] = v; });
+  S.imm = Math.min(100, Math.max(1, S.imm)); S.z = Math.max(1, Math.round(S.z));
+  if (S.nmax <= S.nmin + 100) S.nmax = S.nmin + 100;
+  S.mat = $('selMat').value;
+}
+
+// ---------------- drawing helpers ----------------
+function el(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; }
+function niceStep(span, target) { const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function svgPoint(svg, evt) { const pt = svg.createSVGPoint(); pt.x = evt.clientX; pt.y = evt.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function path(pts, X, Y) { return pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' '); }
+
+// ---------------- panel 1: tap test ----------------
+const FR = { l: 46, r: 444, t: 8, b: 178 };
+function drawFRF() {
+  const svg = $('frf'); svg.innerHTML = '';
+  const f0 = DATA[0].f, f1 = DATA[DATA.length - 1].f, pk = peakOf(DATA);
+  let y0 = 0, y1 = pk.mag * 1.08;
+  if (VIEW.reim) { y0 = Math.min(...DATA.map(d => Math.min(d.re, d.im))) * 1.1; y1 = Math.max(...DATA.map(d => d.re)) * 1.25; }
+  const X = f => FR.l + (f - f0) / (f1 - f0) * (FR.r - FR.l), Y = v => FR.b - (v - y0) / (y1 - y0) * (FR.b - FR.t);
+  svg.appendChild(el('rect', { x: FR.l, y: FR.t, width: FR.r - FR.l, height: FR.b - FR.t, fill: '#f7f9fc', stroke: '#c9d3de' }));
+  const xs = niceStep(f1 - f0, 6); for (let f = Math.ceil(f0 / xs) * xs; f <= f1 + 1e-6; f += xs) { svg.appendChild(el('line', { x1: X(f), x2: X(f), y1: FR.t, y2: FR.b, stroke: '#e3e9f0' })); svg.appendChild(el('text', { x: X(f), y: FR.b + 13, 'text-anchor': 'middle', class: 'axt' }, fx(f, 0))); }
+  const ys = niceStep(y1 - y0, 5); for (let v = Math.ceil(y0 / ys) * ys; v <= y1 + 1e-9; v += ys) { svg.appendChild(el('line', { x1: FR.l, x2: FR.r, y1: Y(v), y2: Y(v), stroke: Math.abs(v) < 1e-9 ? '#9aa8b8' : '#e3e9f0' })); svg.appendChild(el('text', { x: FR.l - 5, y: Y(v) + 3, 'text-anchor': 'end', class: 'axt' }, fx(v, ys < 0.1 ? 2 : ys < 1 ? 1 : 0))); }
+  svg.appendChild(el('text', { x: (FR.l + FR.r) / 2, y: 207, 'text-anchor': 'middle', class: 'axl' }, 'Frequency (Hz)'));
+  svg.appendChild(el('text', { x: 12, y: (FR.t + FR.b) / 2, 'text-anchor': 'middle', class: 'axl', transform: 'rotate(-90 12 ' + (FR.t + FR.b) / 2 + ')' }, VIEW.reim ? 'Re G, Im G (µm/N)' : '|G| (µm/N)'));
+  if (VIEW.overlay) {
+    const hp = currentFit(), m = hp.ok ? { fn: hp.fn, k: hp.k, zeta: hp.zeta } : S, mp = [];
+    for (let i = 0; i <= 200; i++) { const f = f0 + (f1 - f0) * i / 200; mp.push([f, G(f, m.fn, m.k, m.zeta)]); }
+    const keys = VIEW.reim ? ['re', 'im'] : ['mag'];
+    keys.forEach(kk => svg.appendChild(el('path', { d: path(mp.map(p => [p[0], Math.max(y0, Math.min(y1, p[1][kk]))]), X, Y), fill: 'none', stroke: '#D85A30', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' })));
+  }
+  const series = VIEW.reim ? [['re', '#1F3A5F'], ['im', '#2a7a3a']] : [['mag', '#1F3A5F']];
+  series.forEach(([kk, col]) => {
+    svg.appendChild(el('path', { d: path(DATA.map(d => [d.f, d[kk]]), X, Y), fill: 'none', stroke: col, 'stroke-width': 1.4 }));
+    if (DATA.length < 40) DATA.forEach(d => svg.appendChild(el('circle', { cx: X(d.f), cy: Y(d[kk]), r: 2.4, fill: col })));
+  });
+  if (VIEW.reim) { svg.appendChild(el('text', { x: FR.r - 6, y: FR.t + 13, 'text-anchor': 'end', class: 'axt', fill: '#1F3A5F' }, 'Re G (blue)   Im G (green)')); }
+  else {
+    const lvl = pk.mag / Math.SQRT2;
+    svg.appendChild(el('line', { x1: FR.l, x2: FR.r, y1: Y(lvl), y2: Y(lvl), stroke: '#b05a10', 'stroke-dasharray': '4 3' }));
+    svg.appendChild(el('text', { x: FR.l + 5, y: Y(lvl) - 4, class: 'axt', fill: '#b05a10' }, '0.707 of peak'));
+    ['f1', 'f2'].forEach(key => {
+      const x = X(MARK[key]), g = el('g', { style: 'cursor:ew-resize' });
+      g.appendChild(el('line', { x1: x, x2: x, y1: FR.t, y2: FR.b, stroke: '#D85A30', 'stroke-width': 1.5 }));
+      g.appendChild(el('rect', { x: x - 9, y: FR.t, width: 18, height: FR.b - FR.t, fill: 'transparent' }));
+      g.appendChild(el('circle', { cx: x, cy: Y(magAt(DATA, MARK[key])), r: 5, fill: '#D85A30', stroke: '#fff', 'stroke-width': 1.5 }));
+      g.appendChild(el('text', { x: x, y: FR.t + 11, 'text-anchor': 'middle', class: 'axt', fill: '#D85A30' }, key === 'f1' ? 'f₁' : 'f₂'));
+      g.addEventListener('pointerdown', e => { g.setPointerCapture(e.pointerId); const mv = ev => { const p = svgPoint(svg, ev); let f = f0 + (p.x - FR.l) / (FR.r - FR.l) * (f1 - f0); f = key === 'f1' ? Math.min(pk.f - 0.5, Math.max(f0, f)) : Math.max(pk.f + 0.5, Math.min(f1, f)); MARK[key] = f; drawFRF(); fitOut(); }; const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); e.preventDefault(); });
+      svg.appendChild(g);
+    });
+  }
+}
+function currentFit() { const pk = peakOf(DATA), ft = fitFrom(pk.f, pk.mag, MARK.f1, MARK.f2); return { fn: pk.f, gmax: pk.mag, zeta: ft.zeta, k: ft.k, ok: ft.zeta > 0 && isFinite(ft.k) }; }
+function fitOut() {
+  const pk = peakOf(DATA), ft = currentFit(), lvl = pk.mag / Math.SQRT2;
+  $('oPeak').textContent = fx(pk.f, 0) + ' Hz, ' + fx(pk.mag, 3) + ' µm/N';
+  $('oHalf').textContent = fx(lvl, 3) + ' µm/N';
+  $('oMark').textContent = fx(MARK.f1, 1) + ' Hz (' + fx(magAt(DATA, MARK.f1), 2) + '), ' + fx(MARK.f2, 1) + ' Hz (' + fx(magAt(DATA, MARK.f2), 2) + ')';
+  $('oZeta').textContent = fx(ft.zeta, 4);
+  $('oK').textContent = fx(ft.k, 2) + ' N/µm';
+}
+
+// ---------------- panel 3: lobes ----------------
+const LB = { l: 52, r: 904, t: 8, b: 226 };
+let CACHE = null;
+function compute() {
+  const c = cutModel(S), sw = sweep(S, c), env = envelope(S, c, sw), Nmax = lobeCount(S, c);
+  const finite = env.filter(p => isFinite(p.b)).map(p => p.b);
+  let ymax = Math.max(c.floor * 3.4, OP.b * 1.15);
+  if (finite.length) ymax = Math.max(ymax, Math.min(c.floor * 6, Math.max(...finite) * 1.1));
+  CACHE = { c, sw, env, Nmax, ymax };
+  return CACHE;
+}
+function drawLobes() {
+  const svg = $('lobe'); svg.innerHTML = '';
+  const { c, sw, env, Nmax, ymax } = CACHE, n0 = S.nmin, n1 = S.nmax;
+  const X = n => LB.l + (n - n0) / (n1 - n0) * (LB.r - LB.l), Y = b => LB.b - Math.min(b, ymax) / ymax * (LB.b - LB.t);
+  svg.appendChild(el('rect', { x: LB.l, y: LB.t, width: LB.r - LB.l, height: LB.b - LB.t, fill: '#fbeaea', stroke: '#c9d3de' }));
+  // stable region under the envelope
+  let d = 'M' + LB.l + ' ' + LB.b; env.forEach(p => { d += ' L' + X(p.n).toFixed(1) + ' ' + Y(isFinite(p.b) ? p.b : ymax).toFixed(1); }); d += ' L' + LB.r + ' ' + LB.b + ' Z';
+  svg.appendChild(el('path', { d, fill: '#dff0e2' }));
+  const xs = niceStep(n1 - n0, 9); for (let n = Math.ceil(n0 / xs) * xs; n <= n1 + 1e-6; n += xs) { svg.appendChild(el('line', { x1: X(n), x2: X(n), y1: LB.t, y2: LB.b, stroke: '#ffffff', 'stroke-opacity': 0.7 })); svg.appendChild(el('text', { x: X(n), y: LB.b + 14, 'text-anchor': 'middle', class: 'axt' }, fx(n, 0))); }
+  const ys = niceStep(ymax, 6); for (let v = 0; v <= ymax + 1e-9; v += ys) { svg.appendChild(el('line', { x1: LB.l, x2: LB.r, y1: Y(v), y2: Y(v), stroke: '#ffffff', 'stroke-opacity': 0.7 })); svg.appendChild(el('text', { x: LB.l - 6, y: Y(v) + 3, 'text-anchor': 'end', class: 'axt' }, fx(v, ys < 0.1 ? 2 : ys < 1 ? 1 : 0))); }
+  svg.appendChild(el('text', { x: (LB.l + LB.r) / 2, y: 257, 'text-anchor': 'middle', class: 'axl' }, 'Spindle speed n (rpm)'));
+  svg.appendChild(el('text', { x: 13, y: (LB.t + LB.b) / 2, 'text-anchor': 'middle', class: 'axl', transform: 'rotate(-90 13 ' + (LB.t + LB.b) / 2 + ')' }, S.op === 'mill' ? 'Axial depth b (mm)' : 'Depth of cut b = aₚ (mm)'));
+  // individual lobes, only when few enough to read
+  const visible = [];
+  for (let N = 0; N <= Nmax; N++) { const a = lobeSpeed(sw[0], N, c.z), b = lobeSpeed(sw[sw.length - 1], N, c.z); if (b >= n0 && a <= n1) visible.push(N); }
+  if (visible.length <= 14) visible.forEach(N => {
+    const pts = sw.map(p => [lobeSpeed(p, N, c.z), p.b]).filter(p => p[0] >= n0 && p[0] <= n1 && p[1] <= ymax * 1.5);
+    if (pts.length > 1) svg.appendChild(el('path', { d: path(pts, X, Y), fill: 'none', stroke: '#8fa3b8', 'stroke-width': 1 }));
+    const nf = 60 * S.fn * (1 + S.zeta) / (c.z * (N + 0.75));
+    if (nf > n0 && nf < n1 && X(nf) > LB.l + 150) svg.appendChild(el('text', { x: X(nf), y: Y(c.floor) + 13, 'text-anchor': 'middle', class: 'axt' }, 'N = ' + N));
+  });
+  svg.appendChild(el('path', { d: path(env.filter(p => isFinite(p.b)).map(p => [p.n, p.b]), X, Y), fill: 'none', stroke: '#1F3A5F', 'stroke-width': 2 }));
+  if ($('cPlan').checked) svg.appendChild(el('path', { d: path(env.filter(p => isFinite(p.b)).map(p => [p.n, 0.8 * p.b]), X, Y), fill: 'none', stroke: '#2a7a3a', 'stroke-width': 1.3, 'stroke-dasharray': '6 3' }));
+  svg.appendChild(el('line', { x1: LB.l, x2: LB.r, y1: Y(c.floor), y2: Y(c.floor), stroke: '#1F3A5F', 'stroke-dasharray': '3 4' }));
+  svg.appendChild(el('text', { x: LB.l + 8, y: Y(c.floor) - 5, class: 'axt', fill: '#1F3A5F', 'font-weight': 700 }, 'floor b crit = ' + fx(c.floor, c.floor < 1 ? 3 : 2) + ' mm'));
+  const grid = []; for (let i = 0; i <= 160; i++) grid.push(n0 + (n1 - n0) * i / 160);
+  if ($('cQ').checked) {
+    const qTop = removal(S, c, n1, ymax) / 1000, qs = niceStep(qTop, 5);
+    for (let q = qs; q < qTop; q += qs) {
+      const pts = grid.map(n => [n, q * 1000 / removal(S, c, n, 1)]).filter(p => p[1] <= ymax);
+      if (pts.length > 1) { svg.appendChild(el('path', { d: path(pts, X, Y), fill: 'none', stroke: '#7b61a8', 'stroke-width': 0.9, 'stroke-dasharray': '2 3' })); const last = pts[pts.length - 1]; svg.appendChild(el('text', { x: X(last[0]) - 4, y: Y(last[1]) - 3, 'text-anchor': 'end', class: 'axt', fill: '#7b61a8' }, fx(q, qs < 1 ? 1 : 0) + ' cm³/min')); }
+    }
+  }
+  if ($('cPower').checked) {
+    const m = MACH[S.op === 'mill' ? 'vmc' : 'tc'];
+    const pts = grid.map(n => [n, availKW(m, n) / powerKW(c, removal(S, c, n, 1))]);
+    if (pts.some(p => p[1] <= ymax)) svg.appendChild(el('path', { d: path(pts.map(p => [p[0], Math.min(p[1], ymax * 1.2)]), X, Y), fill: 'none', stroke: '#b05a10', 'stroke-width': 1.6 }));
+    const mn = Math.min(...pts.map(p => p[1]));
+    svg.appendChild(el('text', { x: LB.l + 8, y: LB.t + 14, class: 'axt', fill: '#b05a10' }, mn > ymax ? 'Spindle power limit is above this chart (lowest: ' + fx(mn, 1) + ' mm): stability is the limit here.' : 'Spindle power limit (orange)'));
+    if (n1 > m.nmax) { svg.appendChild(el('line', { x1: X(m.nmax), x2: X(m.nmax), y1: LB.t, y2: LB.b, stroke: '#b05a10', 'stroke-dasharray': '5 3' })); svg.appendChild(el('text', { x: X(m.nmax) - 4, y: LB.t + 28, 'text-anchor': 'end', class: 'axt', fill: '#b05a10' }, m.name + ' maximum ' + fx(m.nmax, 0) + ' rpm')); }
+  }
+  // operating point
+  const lim = bLim(OP.n, sw, c.z, Nmax), ok = OP.b < lim, g = el('g', { style: 'cursor:move' });
+  g.appendChild(el('circle', { cx: X(OP.n), cy: Y(OP.b), r: 16, fill: 'transparent' }));
+  g.appendChild(el('circle', { cx: X(OP.n), cy: Y(OP.b), r: 7, fill: ok ? '#2a7a3a' : '#b03030', stroke: '#fff', 'stroke-width': 2 }));
+  g.addEventListener('pointerdown', e => { g.setPointerCapture(e.pointerId); const mv = ev => { const p = svgPoint(svg, ev); OP.n = Math.max(n0, Math.min(n1, n0 + (p.x - LB.l) / (LB.r - LB.l) * (n1 - n0))); OP.b = Math.max(0.01, Math.min(ymax, (LB.b - p.y) / (LB.b - LB.t) * ymax)); drawLobes(); opOut(); }; const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); e.preventDefault(); });
+  svg.appendChild(g);
+}
+function opOut() {
+  const { c, sw, Nmax } = CACHE, lim = bLim(OP.n, sw, c.z, Nmax), ok = OP.b < lim;
+  const Q = removal(S, c, OP.n, OP.b), P = powerKW(c, Q), m = MACH[S.op === 'mill' ? 'vmc' : 'tc'], avail = availKW(m, OP.n);
+  $('oOp').textContent = fx(OP.n, 0) + ' rpm, ' + fx(OP.b, 2) + ' mm';
+  $('oLim').textContent = fx(lim, lim < 1 ? 3 : 2) + ' mm, ' + fx(0.8 * lim, lim < 1 ? 3 : 2) + ' mm';
+  $('oWaves').textContent = fx(60 * S.fn / (c.z * OP.n), 1);
+  $('oQ').textContent = fx(Q / 1000, 1) + ' cm³/min, ' + fx(P, 2) + ' kW of ' + fx(avail, 1) + ' kW';
+  const Dv = S.op === 'mill' ? S.D : S.Dw; $('oVc').textContent = fx(Math.PI * Dv * OP.n / 1000, 0) + ' m/min';
+  const v = $('verdict'), over = P > avail, fast = OP.n > m.nmax;
+  v.className = 'verdict' + (ok && !over && !fast ? '' : ' bad');
+  let t = ok ? '<b>Stable.</b> ' + fx(OP.b, 2) + ' mm is below the limit of ' + fx(lim, 2) + ' mm at ' + fx(OP.n, 0) + ' rpm' + (OP.b <= 0.8 * lim ? ', and inside the 0.8 planning rule.' : ', but above 0.8 of it: outside the planning rule.')
+               : '<b>Chatter predicted.</b> ' + fx(OP.b, 2) + ' mm is above the limit of ' + fx(lim, 2) + ' mm at ' + fx(OP.n, 0) + ' rpm.' ;
+  if (over) t += ' <b>Spindle power:</b> the cut needs ' + fx(P, 1) + ' kW and ' + fx(avail, 1) + ' kW is available.';
+  if (fast) t += ' <b>Speed:</b> above the ' + m.name + ' maximum of ' + fx(m.nmax, 0) + ' rpm.';
+  v.innerHTML = t;
+}
+function render() {
+  const mill = S.op === 'mill';
+  $('bMill').setAttribute('aria-pressed', mill); $('bTurn').setAttribute('aria-pressed', !mill);
+  $('millRows').hidden = !mill; $('turnRows').hidden = mill; $('rowNs').hidden = !mill;
+  $('machName').textContent = MACH[mill ? 'vmc' : 'tc'].name;
+  $('lH').innerHTML = mill ? 'Average chip thickness h<sub>m</sub> = f<sub>z</sub>(1 &minus; cos &phi;<sub>e</sub>)/&phi;<sub>e</sub>' : 'Chip thickness h = f sin &kappa;<sub>r</sub>';
+  $('lWaves').innerHTML = mill ? 'Vibration waves between one tooth and the next, 60 f<sub>n</sub> / (z n)' : 'Vibration waves per revolution, 60 f<sub>n</sub> / n';
+  $('lVc').innerHTML = mill ? 'Cutting speed v<sub>c</sub> at the cutter &Oslash;' : 'Cutting speed v<sub>c</sub> at the cut &Oslash;';
+  OP.n = Math.max(S.nmin, Math.min(S.nmax, OP.n));
+  const { c } = compute();
+  $('oH').textContent = fx(c.h, 4) + ' mm';
+  $('oKs').textContent = fx(c.Ks, 0) + ' N/mm²';
+  $('oNs').textContent = fx(c.phi * 180 / Math.PI, 0) + '°, ' + fx(c.Nstar, 3);
+  $('oRe').textContent = fx(c.reMin, 3) + ' µm/N';
+  $('oFloor').textContent = fx(c.floor, c.floor < 1 ? 3 : 2) + ' mm';
+  drawFRF(); fitOut(); drawLobes(); opOut();
+}
+
+// ---------------- wire up ----------------
+PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.label; b.dataset.id = p.id; b.addEventListener('click', () => loadPreset(p)); $('presets').appendChild(b); });
+MATS.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name + ' (' + m.kc1 + ', ' + m.mc.toFixed(2) + ')'; $('selMat').appendChild(o); });
+FIELDS.forEach(([id]) => $(id).addEventListener('input', () => { readInputs(); render(); }));
+$('selMat').addEventListener('change', () => { readInputs(); render(); });
+['cPower', 'cQ', 'cPlan'].forEach(id => $(id).addEventListener('change', () => { drawLobes(); }));
+$('bMill').addEventListener('click', () => { if (S.op !== 'mill') { S.op = 'mill'; S.mu = 0.6; writeInputs(); render(); } });
+$('bTurn').addEventListener('click', () => { if (S.op !== 'turn') { S.op = 'turn'; S.mu = 0.4; writeInputs(); render(); } });
+$('bMag').addEventListener('click', () => { VIEW.reim = false; $('bMag').setAttribute('aria-pressed', 'true'); $('bReIm').setAttribute('aria-pressed', 'false'); drawFRF(); });
+$('bReIm').addEventListener('click', () => { VIEW.reim = true; $('bMag').setAttribute('aria-pressed', 'false'); $('bReIm').setAttribute('aria-pressed', 'true'); drawFRF(); });
+$('bOverlay').addEventListener('click', () => { VIEW.overlay = !VIEW.overlay; $('bOverlay').setAttribute('aria-pressed', VIEW.overlay); drawFRF(); });
+$('bUseFit').addEventListener('click', () => { const ft = currentFit(); if (!ft.ok) return; S.fn = ft.fn; S.zeta = +ft.zeta.toFixed(4); S.k = +ft.k.toFixed(2); writeInputs(); render(); $('note').textContent = 'Inputs now use the fitted model: f n = ' + fx(S.fn, 0) + ' Hz, ζ = ' + fx(S.zeta, 4) + ', k = ' + fx(S.k, 2) + ' N/µm.'; });
+loadPreset(PRESETS[1]);
+</script>
+</body>
+</html>

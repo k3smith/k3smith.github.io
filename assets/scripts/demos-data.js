@@ -361,6 +361,17 @@ const DEMO_COURSES = [
             description: 'Run a Fanuc lathe or mill program in the browser and check it against course rules, course cutting data, and the SPH-410 drawing, with tool path plots.',
           },
         ]
+      },
+      {
+        number: 7,
+        title: 'Machining Dynamics and Stability',
+        demos: [
+          {
+            file: 'M07-DEMO-StabilityLobes.html',
+            name: 'Stability Lobe Explorer',
+            description: 'Fit a single-mode model to a tap test, draw the stability lobes for turning, boring, or milling, and drag an operating point to see whether the cut is stable.',
+          },
+        ]
       }
     ]
   }
