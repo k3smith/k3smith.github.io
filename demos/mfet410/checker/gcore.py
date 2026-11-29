@@ -428,6 +428,10 @@ class Interpreter:
             else:
                 m.pos = {'X': 400.0, 'Z': 300.0}
             self.event('home'); return None
+        if m.kind == 'lathe' and 92.0 in g:  # Fanuc lathe (G-code system A): G92 single-pass threading cycle, modal
+            m.modal['motion'] = 'G92'; self.g92 = dict(start=dict(m.pos), zend=m.pos['Z'], ev=None)
+            if any(L in w for L in 'XUZW'): self.lathe_g92(w)
+            return None
         if 10.0 in g or 92.0 in g: self.unsupported.add('G10/G92'); return None
         if 50.0 in g and m.kind == 'lathe' and val('S') is not None and not any(L in w for L in 'XZ'):
             return None
@@ -453,6 +457,8 @@ class Interpreter:
             for L in 'ZRQP':
                 if L in w: m.cyc[L] = val(L)
             self.do_hole(w); return None
+        if m.kind == 'lathe' and m.modal['motion'] == 'G92' and any(L in w for L in 'XUZW'):
+            self.lathe_g92(w); return None
         # plain motion
         axes = 'XYZ' if m.kind == 'mill' else 'XZUW'
         if any(L in w for L in axes):
@@ -512,13 +518,15 @@ class Interpreter:
         if 'R' in w:
             r = w['R'][0]; dx, dy = p1[0] - p0[0], p1[1] - p0[1]; d = math.hypot(dx, dy)
             h = math.sqrt(max(r * r - d * d / 4, 0)); mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
-            ccw = (mode == 'G03') ^ (r < 0) ^ (m.kind == 'lathe')
+            ccw = (mode == 'G03') ^ (r < 0)
             sgn = 1 if ccw else -1
             c = (mx - sgn * h * dy / d, my + sgn * h * dx / d)
         else:
             c = (p0[0] + (w[ax[2]][0] if ax[2] in w else 0), p0[1] + (w[ax[3]][0] if ax[3] in w else 0))
         a0 = math.atan2(p0[1] - c[1], p0[0] - c[0]); a1 = math.atan2(p1[1] - c[1], p1[0] - c[0])
-        ccw = (mode == 'G03') != (m.kind == 'lathe')
+        # G18 on a lathe: Fanuc defines G02/G03 as seen with +Z to the right and +X up (radius view),
+        # the same sense as the mill's XY view, so no flip is needed.
+        ccw = (mode == 'G03')
         if ccw and a1 <= a0: a1 += 2 * math.pi
         if not ccw and a1 >= a0: a1 -= 2 * math.pi
         n = max(4, int(abs(a1 - a0) / math.radians(5)))
@@ -704,6 +712,26 @@ class Interpreter:
         m.pos = dict(start)
         self.event('thread', minor=xminor, k=k, pitch=F, zend=t['Z'], zstart=start['Z'], passes=len(depths), S=m.S, css=m.modal['css'], angle=g['a'])
         return None
+
+    def lathe_g92(self, w):
+        """One G92 threading pass: rapid in to X, thread to Z, rapid out to the start X, rapid back to the start Z."""
+        m = self.m; c = self.g92; start = c['start']; F = m.F
+        t = dict(start)
+        if 'X' in w: t['X'] = w['X'][0]
+        if 'U' in w: t['X'] = start['X'] + w['U'][0]
+        if 'Z' in w: c['zend'] = w['Z'][0]
+        if 'W' in w: c['zend'] = start['Z'] + w['W'][0]
+        x = t['X']; ze = c['zend']
+        a = dict(X=x, Z=start['Z']); self.record(start, a, True, 'G92 infeed')
+        b = dict(X=x, Z=ze); mv = self.record(a, b, False, 'G92 thread'); mv['thread'] = True
+        self.record(b, dict(X=start['X'], Z=ze), True, 'G92 out'); self.record(dict(X=start['X'], Z=ze), start, True, 'G92 back')
+        m.pos = dict(start)
+        e = c['ev']
+        if e is None:
+            c['ev'] = self.event('thread', minor=x, k=None, pitch=F, zend=ze, zstart=start['Z'], passes=1, S=m.S,
+                                 css=m.modal['css'], angle=0, cycle='G92', first=x)
+        else:
+            e['minor'] = min(e['minor'], x) if start['X'] > x else max(e['minor'], x); e['passes'] += 1; e['zend'] = ze
 
     def cur_prog(self):
         # the program currently executing is the one whose 'where' prefix matches

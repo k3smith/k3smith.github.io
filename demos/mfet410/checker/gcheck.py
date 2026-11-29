@@ -408,8 +408,8 @@ class Checker:
                     vc = math.pi * D * (mv['S'] or 0) / 1000
             else:
                 vc = math.pi * t['D'] * (mv['S'] or 0) / 1000
-            if mv['info'].startswith('G76') and mv['css']:
-                self.add('WARN', 'G76', f'T{T}: threading under G96; use G97 so the spindle speed does not change between passes', mv['where'])
+            if mv.get('thread') and mv['css']:
+                self.add('WARN', mv['info'][:3], f'T{T}: threading under G96; use G97 so the spindle speed does not change between passes', mv['where'])
             if mv['info'].startswith('G74') and mv['css']:
                 self.add('WARN', 'G74', f'T{T}: drilling on center under G96 runs the spindle to the clamp; use G97', mv['where'])
             self.band(f'T{T} cutting speed', vc, ref['vc'][k], 'm/min', mv['where'], op)
@@ -417,7 +417,7 @@ class Checker:
             DREF = {'spot': 10, 'drill': 11, 'drill_small': 7.8, 'cbore': 18, 'ream': 8, 'lathe_drill': 25}
             if op in DREF and t.get('D'):
                 ref = dict(ref); ref['f'] = tuple(x * t['D'] / DREF[op] for x in ref['f'])  # drill feed scales with diameter
-            if 'f' in ref and not mv['info'].startswith('G76'):
+            if 'f' in ref and not mv.get('thread'):
                 if self.kind == 'lathe':
                     if mv['feedmode'] == 'G98': self.add('WARN', 'FEED', f'T{T}: G98 feed per minute on the lathe; course programs use G99 feed per revolution', mv['where']); continue
                     f = mv['F']
@@ -669,12 +669,19 @@ class Checker:
                 if e['comp'] == 'G42' and ID: self.add('ERROR', 'TNR', f'G70 P{e["P"]} Q{e["Q"]}: G42 on an ID (bore) contour; boring toward the chuck uses G41', e['where'])
                 if e['comp'] == 'G41' and not ID: self.add('ERROR', 'TNR', f'G70 P{e["P"]} Q{e["Q"]}: G41 on an OD contour; turning toward the chuck uses G42', e['where'])
             if e['kind'] == 'thread':
-                P = e['pitch']; k = e['k']; kexp = 0.6134 * P
-                if abs(k - kexp) > 0.01: self.add('WARN', 'G76', f'thread height P{k*1000:.0f} ({k:.3f} mm); ISO external thread height is 0.6134 x pitch = {kexp:.3f} mm', e['where'])
+                P = e['pitch']; kexp = 0.6134 * P; cyc = e.get('cycle', 'G76')
+                if cyc == 'G92':
+                    # G92 gives only the X of each pass; the last (deepest) X is the minor diameter, and the
+                    # major diameter is the turned diameter, taken as minor + 2 x the ISO thread height
+                    k = kexp
+                    self.add('INFO', 'G92', f'G92 threading: {e["passes"]} passes from X{e["first"]:g} to X{e["minor"]:g} (straight radial infeed, minor dia {e["minor"]:.3f}); the checker takes the major dia as minor + 2 x 0.6134 x pitch', e['where'])
+                else:
+                    k = e['k']
+                    if abs(k - kexp) > 0.01: self.add('WARN', 'G76', f'thread height P{k*1000:.0f} ({k:.3f} mm); ISO external thread height is 0.6134 x pitch = {kexp:.3f} mm', e['where'])
+                    if e['angle'] != 60: self.add('WARN', 'G76', f'G76 infeed angle {e["angle"]} deg; ISO metric threads use 60', e['where'])
                 major = e['minor'] + 2 * k
-                if e['zstart'] < 2 * P: self.add('WARN', 'G76', f'thread starts only {e["zstart"]:.1f} mm before the part; allow at least 2 x pitch ({2*P:.1f} mm) to reach full feed', e['where'])
-                if e['angle'] != 60: self.add('WARN', 'G76', f'G76 infeed angle {e["angle"]} deg; ISO metric threads use 60', e['where'])
-                self.thread = dict(major=major, minor=e['minor'], P=P, zend=e['zend'], passes=e['passes'])
+                if e['zstart'] < 2 * P: self.add('WARN', cyc, f'thread starts only {e["zstart"]:.1f} mm before the part; allow at least 2 x pitch ({2*P:.1f} mm) to reach full feed', e['where'])
+                self.thread = dict(major=major, minor=e['minor'], P=P, zend=e['zend'], passes=e['passes'], cycle=cyc)
             if e['kind'] == 'g71' and e['comp'] is None:
                 pass
 
@@ -719,6 +726,19 @@ class Checker:
                     continue
                 if kind == 'thread': continue
                 pr, pz = mp(X, Zt)
+                # Without G41/G42 the programmed point is the tool's imaginary tip (CAM output). Model the
+                # round nose so ramps and corners are judged by the real cutting edge, not the imaginary tip.
+                RE = t.get('RE', 0.0) if (mv['comp'] == 'G40' and kind in ('od', 'id') and not mv['info']) else 0.0
+                if RE > 0 and r > tol:
+                    sg = 1 if kind == 'od' else -1; rc, zc = r + sg * RE, Zt + RE
+                    arc = [(rc - sg * RE * math.sin(a_), zc - RE * math.cos(a_)) for a_ in np.linspace(0, math.pi / 2, 5)]
+                    for k_, (qr, qz) in enumerate(arc):
+                        if k_ in (0, 2, 4):
+                            ppr, ppz = mp(2 * qr, qz)
+                            if all(turned_section_ch(ppr + dr * tol, ppz + dz * tol) for dr in (-1, 0, 1) for dz in (-1, 0, 1)):
+                                gouge.append((mv, (ppr, ppz))); break
+                    for (qr, qz) in arc: remove(kind, max(qr, 0.0), qz, t)
+                    continue
                 if kind in ('od', 'id', 'groove', 'facegroove') and r > tol:
                     pts = [(pr, pz)]
                     if kind == 'facegroove':
@@ -748,14 +768,28 @@ class Checker:
         for surf in LATHE_SURFACES[self.setup]:
             name, pts, (nr, nz) = surf[:3]; allow = surf[3] if len(surf) > 3 else 0.05
             worst = 0.0; nl = math.hypot(nr, nz); nr, nz = nr / nl, nz / nl
+            bad = []; raw = []
             for (pr, pz) in pts:
-                thick = 0.0
+                thick = 0.0; untouched = True
                 for d in np.arange(h / 2, 1.0, h / 2):
                     qr, qz = lathe_from_part(pr + nr * d, pz + nz * d)
-                    if 0 <= qr < rmax and stock[ir(qr), iz(qz)]: thick = d
+                    if 0 <= qr < rmax:
+                        if stock[ir(qr), iz(qz)]: thick = d
+                        if stock[ir(qr), iz(qz)] != stock0[ir(qr), iz(qz)] or not stock0[ir(qr), iz(qz)]: untouched = False
                 worst = max(worst, thick)
+                if thick > allow:
+                    c_ = pz if abs(nr) > abs(nz) else pr
+                    bad.append(c_)
+                    if untouched: raw.append(c_)
             ok = worst <= allow
-            res.append((name, ok, 'finished to size' if ok else f'up to {worst:.2f} mm of material left'))
+            if ok: note = 'finished to size'
+            else:
+                ax = 'z' if abs(nr) > abs(nz) else 'r'; amt = '1 mm or more' if worst >= 0.97 else f'{worst:.2f} mm'
+                if len(raw) == len(pts): note = 'not machined by this program (still blank stock)'
+                elif len(bad) == len(pts): note = f'up to {amt} of material left'
+                else: note = f'material left from {ax} {min(bad):g} to {max(bad):g} (up to {amt})'
+                if raw and len(raw) < len(pts): note += f'; still blank stock from {ax} {min(raw):g} to {max(raw):g}'
+            res.append((name, ok, note))
         if self.setup == 'op20' and P.groove:
             if fg['rmax'] is None:
                 res.append(('O-ring face groove: OD 112.0, width 4.6 +0.1/0, depth 2.64 +0.08/0', False, 'no face grooving tool cut the groove'))
@@ -767,8 +801,8 @@ class Checker:
             th = getattr(self, 'thread', None); spec = P.thread
             if th:
                 good = abs(th['major'] - spec['major']) < 0.01 and abs(th['P'] - spec['P']) < 1e-6 and spec['zend'][0] < th['zend'] < spec['zend'][1]
-                res.append((f'Thread {spec["name"]}: major {spec["major"]:g}, pitch {spec["P"]:g}, runs out in the relief', good, f'major {th["major"]:.3f}, minor {th["minor"]:.3f}, pitch {th["P"]:g}, ends at Z{th["zend"]:g}, {th["passes"]} passes'))
-            else: res.append((f'Thread {spec["name"]}', False, 'no G76 thread found'))
+                res.append((f'Thread {spec["name"]}: major {spec["major"]:g}, pitch {spec["P"]:g}, runs out in the relief', good, f'major {th["major"]:.3f}, minor {th["minor"]:.3f}, pitch {th["P"]:g}, ends at Z{th["zend"]:g}, {th["passes"]} passes ({th.get("cycle", "G76")})'))
+            else: res.append((f'Thread {spec["name"]}', False, 'no thread cycle (G76 or G92) found'))
         self.intent = res
         for name, ok, note in res:
             if not ok: self.add('ERROR', 'INTENT', f'{name}: {note}')
