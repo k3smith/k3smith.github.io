@@ -161,7 +161,7 @@ class Checker:
         self.I = Interpreter(progs)
         self.kind = self.I.kind
         self.tt = load_tooltable(tooltable)[self.kind]
-        self.F = []
+        self.F = []; self._tool_cache = {}; self.assumed_tools = set()
         for (src, ln, msg) in LOAD_ERRORS: self.add('ERROR', 'COMMENT', msg, f'{src} line {ln}')
 
     def add(self, sev, code, msg, where=None): self.F.append(Finding(sev, code, msg, where))
@@ -169,14 +169,35 @@ class Checker:
     POST_KINDS = [('SPOT DRILL', 'spot drill'), ('COUNTER BORE', 'counter bore'), ('COUNTERBORE', 'counter bore'), ('REAMER', 'reamer'),
                   ('TAP', 'tap'), ('SLOT MILL', 'slot mill'), ('FACE MILL', 'face mill'), ('BALL', 'ball end mill'), ('BULL', 'bull nose end mill'),
                   ('CHAMFER', 'chamfer mill'), ('END MILL', 'flat end mill'), ('DRILL', 'drill'), ('BORING', 'boring bar')]
+    # tool kinds that may describe the same physical tool in a post comment and in the course table
+    KIND_GROUPS = [{'drill'}, {'spot drill', 'chamfer mill'}, {'counter bore', 'flat end mill'}, {'reamer'}, {'tap'},
+                   {'slot mill'}, {'face mill'}, {'ball end mill'}, {'bull nose end mill', 'flat end mill'}, {'boring bar'}]
+    ASSUMED_STICK, ASSUMED_HOLDER = 60, 32
+    def kinds_compatible(self, a, b):
+        if a == b or 'unknown' in (a, b): return True
+        return any(a in g and b in g for g in self.KIND_GROUPS)
     def tool(self, T):
         tc = getattr(self.I, 'tool_comments', {}).get(T)
         if tc:  # the program's own tool comment (Fusion post) describes the tool actually used
+            if T in self._tool_cache: return self._tool_cache[T]
             txt = tc['text'].upper().split(' - ')[-1]; kind = 'unknown'
             for key, k in self.POST_KINDS:
                 if key in txt: kind = k; break
             sig = re.search(r'TAPER=(\d+)DEG', tc['text'].upper())
-            return dict(T=T, kind=kind, D=tc['D'], desc=tc['text'], SIG=float(sig.group(1)) if sig else 118, LCF=max(3 * tc['D'], 1.0), stick=60, holder=32)
+            ct = self.tt.get(T) or self.tt.get(str(T))
+            if ct and ct.get('D') is not None and abs(ct['D'] - tc['D']) <= 0.05 and self.kinds_compatible(kind, ct.get('kind', '')):
+                # same tool as the course table: the post comment names it, the course table gives the geometry the post leaves out
+                t = dict(T=T, kind=kind if kind != 'unknown' else ct.get('kind', 'unknown'), D=tc['D'], desc=tc['text'],
+                         SIG=float(sig.group(1)) if sig else ct.get('SIG', 118), source='course table')
+                for k in ('stick', 'holder', 'LCF', 'OAL', 'arbor', 'NOF'):
+                    if k in ct: t[k] = ct[k]
+                t.setdefault('LCF', max(3 * tc['D'], 1.0))
+            else:
+                t = dict(T=T, kind=kind, D=tc['D'], desc=tc['text'], SIG=float(sig.group(1)) if sig else 118, LCF=max(3 * tc['D'], 1.0),
+                         stick=self.ASSUMED_STICK, holder=self.ASSUMED_HOLDER, source='assumed')
+                self.assumed_tools.add(T)
+            self._tool_cache[T] = t
+            return t
         return self.tt.get(T) or self.tt.get(str(T))
 
     # ---------------------------------------------------------- main
@@ -195,6 +216,10 @@ class Checker:
         else:
             self.lathe_rules()
             if self.setup in ('op10', 'op20'): self.lathe_intent()
+        if self.assumed_tools:
+            ts = sorted(self.assumed_tools); names = ', '.join(f'T{t}' for t in ts)
+            self.add('INFO', 'ASSUMED', f'{names}: stick-out assumed {self.ASSUMED_STICK} mm (holder dia {self.ASSUMED_HOLDER}) because the posted file does not carry it '
+                     f'and the course tool table has no matching tool; a HOLDER or SHANK finding for {"this tool" if len(ts) == 1 else "these tools"} may be wrong')
         if self.I.unsupported:
             self.add('INFO', 'UNSUPPORTED', 'not simulated by this checker (check them in a simulator): ' + ', '.join(sorted(self.I.unsupported)))
         order = {'ERROR': 0, 'WARN': 1, 'INFO': 2}
@@ -480,23 +505,32 @@ class Checker:
             if bad.any():
                 k = int(np.argmax(bad.ravel())); p = (float(PX.ravel()[k]), float(PY.ravel()[k]), float(PZ.ravel()[k]))
                 (rapids if mv['rapid'] else gouges).append((mv, p))
-        def report(lst, code, msg):
-            seen = set()
+        def report(lst, code, msg, cap=6):
+            # list each offending block once, up to `cap` blocks per tool, then say how many more there are
+            seen = set(); shown = {}; extra = {}
             for mv, p in lst:
                 k = (mv['tool'], mv['line'])
                 if k in seen: continue
-                seen.add(k); self.add('ERROR', code, msg.format(T=mv['tool'], x=p[0], y=p[1], z=p[2]), mv['where'])
-                if len(seen) >= 6: break
+                seen.add(k); T = mv['tool']
+                if shown.get(T, 0) < cap:
+                    shown[T] = shown.get(T, 0) + 1; self.add('ERROR', code, msg.format(T=T, x=p[0], y=p[1], z=p[2]), mv['where'])
+                else: extra[T] = extra.get(T, 0) + 1
+            for T, n in extra.items():
+                self.add('ERROR', code, f'T{T}: {n} more block{"s" if n > 1 else ""} with the same {code} finding (not listed)')
         report(gouges, 'GOUGE', 'T{T} cuts into the finished part near X{x:.2f} Y{y:.2f} Z{z:.2f} (material the drawing keeps)')
         report(shank_hits, 'SHANK', 'T{T}: the tool body above the flutes (shank or arbor) runs into the part near X{x:.2f} Y{y:.2f} Z{z:.2f}; the cutting length or the tool cannot reach this feature')
         report(rapids, 'RAPID', 'T{T} rapid move passes through stock near X{x:.2f} Y{y:.2f} Z{z:.2f}')
-        seen = set()
+        seen = set(); shown = {}; extra = {}
         for mv, cz in holder_hits:
             k = (mv['tool'], mv['line'])
             if k in seen: continue
-            seen.add(k); t = self.tool(mv['tool'])
-            self.add('ERROR', 'HOLDER', f'T{mv["tool"]}: holder hits the part at tool tip Z{cz:.2f} (stick-out {t.get("stick")} mm; the hub top is Z70)', mv['where'])
-            if len(seen) >= 4: break
+            seen.add(k); T = mv['tool']; t = self.tool(T)
+            if shown.get(T, 0) < 6:
+                shown[T] = shown.get(T, 0) + 1
+                self.add('ERROR', 'HOLDER', f'T{T}: holder hits the part at tool tip Z{cz:.2f} (stick-out {t.get("stick")} mm; the hub top is Z70)', mv['where'])
+            else: extra[T] = extra.get(T, 0) + 1
+        for T, n in extra.items():
+            self.add('ERROR', 'HOLDER', f'T{T}: {n} more block{"s" if n > 1 else ""} with the same HOLDER finding (not listed)')
         # flats coverage: sample the removal region and test against the swept cutter (from feed moves)
         for f in MILL_FEATURES:
             if f['kind'] != 'flat': continue
