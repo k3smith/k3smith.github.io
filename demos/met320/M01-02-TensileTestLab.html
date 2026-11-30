@@ -30,7 +30,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px;
 .ro { padding: 10px 14px; text-align: center; border-right: 1px solid #f0f3f7; }
 .ro:last-child { border-right: none; }
 .ro .v { font-size: 1.25em; font-weight: 800; color: #2c5f8a; }
-.ro .l { font-size: 0.68em; color: #889; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+.ro .l { font-size: 0.72em; color: #889; letter-spacing: 0.03em; margin-top: 2px; }   /* no uppercase: it turned σ into Σ and ε into Ε */
 .caption { margin: 12px 22px; padding: 12px 16px; border-radius: 7px; background: #fff8ec;
   border-left: 4px solid #e67300; font-size: 0.86em; line-height: 1.6; min-height: 66px; }
 .caption strong { color: #b05a10; }
@@ -122,23 +122,33 @@ const MATS = {
     ],
   },
   alum: {
-    label: '6061-T6 aluminum', E: 69000, epsF: 0.12, sigMax: 360, epsAxis: 0.135,
-    exag: 4.0, ductile: true, color: '#2a7a3a',
+    label: '6061-T6 aluminum', E: 69000, epsF: 0.17, sigMax: 360, epsAxis: 0.19,
+    exag: 3.5, ductile: true, color: '#2a7a3a',
+    // Ramberg-Osgood up to the ultimate point: eps = s/E + 0.002*(s/Sy)^n, with Sy = 276 MPa.
+    // By construction the 0.2% offset line meets the curve at exactly 276 MPa, and the knee is smooth.
+    // n is set so the curve reaches Su = 310 MPa at 10% strain. Values: Mott Appendix 9 (Su 310, Sy 276, 17%).
     fn: e => {
-      const ep = 207 / 69000;   // proportional limit ~207 MPa
-      if (e <= ep) return 69000 * e;
-      if (e <= 0.08) return 310 - 103 * Math.pow((0.08 - e) / (0.08 - ep), 2);
-      return 310 - 20 * Math.pow((e - 0.08) / 0.04, 1.2);
+      const E = 69000, Sy = 276, Su = 310, eU = 0.10;
+      const n = Math.log((eU - Su / E) / 0.002) / Math.log(Su / Sy);
+      if (e <= eU) {                      // invert eps(s) by bisection
+        let lo = 0, hi = Su;
+        for (let k = 0; k < 50; k++) {
+          const s = (lo + hi) / 2;
+          if (s / E + 0.002 * Math.pow(s / Sy, n) < e) lo = s; else hi = s;
+        }
+        return (lo + hi) / 2;
+      }
+      return Su - 25 * Math.pow((e - eU) / 0.07, 1.3);   // necking (falling)
     },
     events: [
       { eps: 0.0025, key: 'PL', name: 'Proportional limit', dy: -14,
         text: '<strong>Elastic region</strong> — but look at the slope: E = 69 GPa, one-third of steel. Same load, three times the stretch. Stiffness and strength are different properties.' },
       { eps: 0.006, key: 'Sy', name: '0.2% offset yield ≈ 276 MPa', dy: -14,
         text: '<strong>No sharp yield point!</strong> Aluminum transitions smoothly from elastic to plastic. That is why S<sub>y</sub> is defined by the <em>0.2% offset method</em>: draw a line parallel to the elastic slope starting at ε = 0.002 and use the intersection.' },
-      { eps: 0.08, key: 'Su', name: 'Ultimate, Su = 310 MPa', dy: -14,
+      { eps: 0.10, key: 'Su', name: 'Ultimate, Su = 310 MPa', dy: -14,
         text: '<strong>Ultimate strength.</strong> Nearly as strong as the 1020 steel — at one-third the density. This is why aluminum wins when weight matters (recall Figure 1.2b).' },
-      { eps: 0.12, key: 'X', name: 'fracture', dy: 16,
-        text: '<strong>Fracture</strong> at ≈12% elongation — ductile, but with less total stretch than low-carbon steel.' },
+      { eps: 0.17, key: 'X', name: 'fracture', dy: 16,
+        text: '<strong>Fracture</strong> at ≈17% elongation: ductile, but with less total stretch than low-carbon steel.' },
     ],
   },
   ci: {

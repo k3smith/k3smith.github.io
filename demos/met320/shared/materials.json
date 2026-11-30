@@ -1,0 +1,926 @@
+{
+ "_source": "Mott, Vavrek, Wang, Machine Elements in Mechanical Design, 6th ed., Appendix 3 (steels) and Appendix 9 (aluminum), as transcribed in MET 320/Mott Appendix Tables. Do not edit by hand; regenerate from those files.",
+ "_use": "Canonical material values for MET 320 demos. Every dropdown value in a demo must match a row here. Run check_materials.py after editing any demo.",
+ "E_steel_GPa": 207,
+ "steels": [
+  {
+   "sae": "1020",
+   "condition": "Hot-rolled",
+   "Su_ksi": 55.0,
+   "Su_MPa": 379.0,
+   "Sy_ksi": 30.0,
+   "Sy_MPa": 207.0,
+   "elong_pct": 25.0,
+   "HB": 111.0
+  },
+  {
+   "sae": "1020",
+   "condition": "Cold-drawn",
+   "Su_ksi": 61.0,
+   "Su_MPa": 420.0,
+   "Sy_ksi": 51.0,
+   "Sy_MPa": 352.0,
+   "elong_pct": 15.0,
+   "HB": 122.0
+  },
+  {
+   "sae": "1020",
+   "condition": "Annealed",
+   "Su_ksi": 60.0,
+   "Su_MPa": 414.0,
+   "Sy_ksi": 43.0,
+   "Sy_MPa": 296.0,
+   "elong_pct": 38.0,
+   "HB": 121.0
+  },
+  {
+   "sae": "1040",
+   "condition": "Hot-rolled",
+   "Su_ksi": 72.0,
+   "Su_MPa": 496.0,
+   "Sy_ksi": 42.0,
+   "Sy_MPa": 290.0,
+   "elong_pct": 18.0,
+   "HB": 144.0
+  },
+  {
+   "sae": "1040",
+   "condition": "Cold-drawn",
+   "Su_ksi": 80.0,
+   "Su_MPa": 552.0,
+   "Sy_ksi": 71.0,
+   "Sy_MPa": 490.0,
+   "elong_pct": 12.0,
+   "HB": 160.0
+  },
+  {
+   "sae": "1040",
+   "condition": "OQT 1300",
+   "Su_ksi": 88.0,
+   "Su_MPa": 607.0,
+   "Sy_ksi": 61.0,
+   "Sy_MPa": 421.0,
+   "elong_pct": 33.0,
+   "HB": 183.0
+  },
+  {
+   "sae": "1040",
+   "condition": "OQT 400",
+   "Su_ksi": 113.0,
+   "Su_MPa": 779.0,
+   "Sy_ksi": 87.0,
+   "Sy_MPa": 600.0,
+   "elong_pct": 19.0,
+   "HB": 262.0
+  },
+  {
+   "sae": "1050",
+   "condition": "Hot-rolled",
+   "Su_ksi": 90.0,
+   "Su_MPa": 620.0,
+   "Sy_ksi": 49.0,
+   "Sy_MPa": 338.0,
+   "elong_pct": 15.0,
+   "HB": 180.0
+  },
+  {
+   "sae": "1050",
+   "condition": "Cold-drawn",
+   "Su_ksi": 100.0,
+   "Su_MPa": 690.0,
+   "Sy_ksi": 84.0,
+   "Sy_MPa": 579.0,
+   "elong_pct": 10.0,
+   "HB": 200.0
+  },
+  {
+   "sae": "1050",
+   "condition": "OQT 1300",
+   "Su_ksi": 96.0,
+   "Su_MPa": 662.0,
+   "Sy_ksi": 61.0,
+   "Sy_MPa": 421.0,
+   "elong_pct": 30.0,
+   "HB": 192.0
+  },
+  {
+   "sae": "1050",
+   "condition": "OQT 400",
+   "Su_ksi": 143.0,
+   "Su_MPa": 986.0,
+   "Sy_ksi": 110.0,
+   "Sy_MPa": 758.0,
+   "elong_pct": 10.0,
+   "HB": 321.0
+  },
+  {
+   "sae": "1117",
+   "condition": "Hot-rolled",
+   "Su_ksi": 65.0,
+   "Su_MPa": 448.0,
+   "Sy_ksi": 40.0,
+   "Sy_MPa": 276.0,
+   "elong_pct": 33.0,
+   "HB": 124.0
+  },
+  {
+   "sae": "1117",
+   "condition": "Cold-drawn",
+   "Su_ksi": 80.0,
+   "Su_MPa": 552.0,
+   "Sy_ksi": 65.0,
+   "Sy_MPa": 448.0,
+   "elong_pct": 20.0,
+   "HB": 138.0
+  },
+  {
+   "sae": "1117",
+   "condition": "WQT 350",
+   "Su_ksi": 89.0,
+   "Su_MPa": 614.0,
+   "Sy_ksi": 50.0,
+   "Sy_MPa": 345.0,
+   "elong_pct": 22.0,
+   "HB": 178.0
+  },
+  {
+   "sae": "1137",
+   "condition": "Hot-rolled",
+   "Su_ksi": 88.0,
+   "Su_MPa": 607.0,
+   "Sy_ksi": 48.0,
+   "Sy_MPa": 331.0,
+   "elong_pct": 15.0,
+   "HB": 176.0
+  },
+  {
+   "sae": "1137",
+   "condition": "Cold-drawn",
+   "Su_ksi": 98.0,
+   "Su_MPa": 676.0,
+   "Sy_ksi": 82.0,
+   "Sy_MPa": 565.0,
+   "elong_pct": 10.0,
+   "HB": 196.0
+  },
+  {
+   "sae": "1137",
+   "condition": "OQT 1300",
+   "Su_ksi": 87.0,
+   "Su_MPa": 600.0,
+   "Sy_ksi": 60.0,
+   "Sy_MPa": 414.0,
+   "elong_pct": 28.0,
+   "HB": 174.0
+  },
+  {
+   "sae": "1137",
+   "condition": "OQT 400",
+   "Su_ksi": 157.0,
+   "Su_MPa": 1083.0,
+   "Sy_ksi": 136.0,
+   "Sy_MPa": 938.0,
+   "elong_pct": 5.0,
+   "HB": 352.0
+  },
+  {
+   "sae": "1144",
+   "condition": "Hot-rolled",
+   "Su_ksi": 94.0,
+   "Su_MPa": 648.0,
+   "Sy_ksi": 51.0,
+   "Sy_MPa": 352.0,
+   "elong_pct": 15.0,
+   "HB": 188.0
+  },
+  {
+   "sae": "1144",
+   "condition": "Cold-drawn",
+   "Su_ksi": 100.0,
+   "Su_MPa": 690.0,
+   "Sy_ksi": 90.0,
+   "Sy_MPa": 621.0,
+   "elong_pct": 10.0,
+   "HB": 200.0
+  },
+  {
+   "sae": "1144",
+   "condition": "OQT 1300",
+   "Su_ksi": 96.0,
+   "Su_MPa": 662.0,
+   "Sy_ksi": 68.0,
+   "Sy_MPa": 469.0,
+   "elong_pct": 25.0,
+   "HB": 200.0
+  },
+  {
+   "sae": "1144",
+   "condition": "OQT 400",
+   "Su_ksi": 127.0,
+   "Su_MPa": 876.0,
+   "Sy_ksi": 91.0,
+   "Sy_MPa": 627.0,
+   "elong_pct": 16.0,
+   "HB": 277.0
+  },
+  {
+   "sae": "1213",
+   "condition": "Hot-rolled",
+   "Su_ksi": 55.0,
+   "Su_MPa": 379.0,
+   "Sy_ksi": 33.0,
+   "Sy_MPa": 228.0,
+   "elong_pct": 25.0,
+   "HB": 110.0
+  },
+  {
+   "sae": "1213",
+   "condition": "Cold-drawn",
+   "Su_ksi": 75.0,
+   "Su_MPa": 517.0,
+   "Sy_ksi": 58.0,
+   "Sy_MPa": 340.0,
+   "elong_pct": 10.0,
+   "HB": 150.0
+  },
+  {
+   "sae": "12L13",
+   "condition": "Hot-rolled",
+   "Su_ksi": 57.0,
+   "Su_MPa": 393.0,
+   "Sy_ksi": 34.0,
+   "Sy_MPa": 234.0,
+   "elong_pct": 22.0,
+   "HB": 114.0
+  },
+  {
+   "sae": "12L13",
+   "condition": "Cold-drawn",
+   "Su_ksi": 70.0,
+   "Su_MPa": 483.0,
+   "Sy_ksi": 60.0,
+   "Sy_MPa": 414.0,
+   "elong_pct": 10.0,
+   "HB": 140.0
+  },
+  {
+   "sae": "1340",
+   "condition": "Annealed",
+   "Su_ksi": 102.0,
+   "Su_MPa": 703.0,
+   "Sy_ksi": 63.0,
+   "Sy_MPa": 434.0,
+   "elong_pct": 26.0,
+   "HB": 207.0
+  },
+  {
+   "sae": "1340",
+   "condition": "OQT 1300",
+   "Su_ksi": 100.0,
+   "Su_MPa": 690.0,
+   "Sy_ksi": 75.0,
+   "Sy_MPa": 517.0,
+   "elong_pct": 25.0,
+   "HB": 235.0
+  },
+  {
+   "sae": "1340",
+   "condition": "OQT 1000",
+   "Su_ksi": 144.0,
+   "Su_MPa": 993.0,
+   "Sy_ksi": 132.0,
+   "Sy_MPa": 910.0,
+   "elong_pct": 17.0,
+   "HB": 363.0
+  },
+  {
+   "sae": "1340",
+   "condition": "OQT 700",
+   "Su_ksi": 221.0,
+   "Su_MPa": 1520.0,
+   "Sy_ksi": 197.0,
+   "Sy_MPa": 1360.0,
+   "elong_pct": 10.0,
+   "HB": 444.0
+  },
+  {
+   "sae": "1340",
+   "condition": "OQT 400",
+   "Su_ksi": 285.0,
+   "Su_MPa": 1960.0,
+   "Sy_ksi": 234.0,
+   "Sy_MPa": 1610.0,
+   "elong_pct": 8.0,
+   "HB": 578.0
+  },
+  {
+   "sae": "3140",
+   "condition": "Annealed",
+   "Su_ksi": 95.0,
+   "Su_MPa": 655.0,
+   "Sy_ksi": 67.0,
+   "Sy_MPa": 462.0,
+   "elong_pct": 25.0,
+   "HB": 187.0
+  },
+  {
+   "sae": "3140",
+   "condition": "OQT 1300",
+   "Su_ksi": 115.0,
+   "Su_MPa": 792.0,
+   "Sy_ksi": 94.0,
+   "Sy_MPa": 648.0,
+   "elong_pct": 23.0,
+   "HB": 233.0
+  },
+  {
+   "sae": "3140",
+   "condition": "OQT 1000",
+   "Su_ksi": 152.0,
+   "Su_MPa": 1050.0,
+   "Sy_ksi": 133.0,
+   "Sy_MPa": 920.0,
+   "elong_pct": 17.0,
+   "HB": 311.0
+  },
+  {
+   "sae": "3140",
+   "condition": "OQT 700",
+   "Su_ksi": 220.0,
+   "Su_MPa": 1520.0,
+   "Sy_ksi": 200.0,
+   "Sy_MPa": 1380.0,
+   "elong_pct": 13.0,
+   "HB": 461.0
+  },
+  {
+   "sae": "3140",
+   "condition": "OQT 400",
+   "Su_ksi": 280.0,
+   "Su_MPa": 1930.0,
+   "Sy_ksi": 248.0,
+   "Sy_MPa": 1710.0,
+   "elong_pct": 11.0,
+   "HB": 555.0
+  },
+  {
+   "sae": "4130",
+   "condition": "Annealed",
+   "Su_ksi": 81.0,
+   "Su_MPa": 558.0,
+   "Sy_ksi": 52.0,
+   "Sy_MPa": 359.0,
+   "elong_pct": 28.0,
+   "HB": 156.0
+  },
+  {
+   "sae": "4130",
+   "condition": "WQT 1300",
+   "Su_ksi": 98.0,
+   "Su_MPa": 676.0,
+   "Sy_ksi": 89.0,
+   "Sy_MPa": 614.0,
+   "elong_pct": 28.0,
+   "HB": 202.0
+  },
+  {
+   "sae": "4130",
+   "condition": "WQT 1000",
+   "Su_ksi": 143.0,
+   "Su_MPa": 986.0,
+   "Sy_ksi": 132.0,
+   "Sy_MPa": 910.0,
+   "elong_pct": 16.0,
+   "HB": 302.0
+  },
+  {
+   "sae": "4130",
+   "condition": "WQT 700",
+   "Su_ksi": 208.0,
+   "Su_MPa": 1430.0,
+   "Sy_ksi": 180.0,
+   "Sy_MPa": 1240.0,
+   "elong_pct": 13.0,
+   "HB": 415.0
+  },
+  {
+   "sae": "4130",
+   "condition": "WQT 400",
+   "Su_ksi": 234.0,
+   "Su_MPa": 1610.0,
+   "Sy_ksi": 197.0,
+   "Sy_MPa": 1360.0,
+   "elong_pct": 12.0,
+   "HB": 461.0
+  },
+  {
+   "sae": "4140",
+   "condition": "Annealed",
+   "Su_ksi": 95.0,
+   "Su_MPa": 655.0,
+   "Sy_ksi": 54.0,
+   "Sy_MPa": 372.0,
+   "elong_pct": 26.0,
+   "HB": 197.0
+  },
+  {
+   "sae": "4140",
+   "condition": "OQT 1300",
+   "Su_ksi": 117.0,
+   "Su_MPa": 807.0,
+   "Sy_ksi": 100.0,
+   "Sy_MPa": 690.0,
+   "elong_pct": 23.0,
+   "HB": 235.0
+  },
+  {
+   "sae": "4140",
+   "condition": "OQT 1000",
+   "Su_ksi": 168.0,
+   "Su_MPa": 1160.0,
+   "Sy_ksi": 152.0,
+   "Sy_MPa": 1050.0,
+   "elong_pct": 17.0,
+   "HB": 341.0
+  },
+  {
+   "sae": "4140",
+   "condition": "OQT 700",
+   "Su_ksi": 231.0,
+   "Su_MPa": 1590.0,
+   "Sy_ksi": 212.0,
+   "Sy_MPa": 1460.0,
+   "elong_pct": 13.0,
+   "HB": 461.0
+  },
+  {
+   "sae": "4140",
+   "condition": "OQT 400",
+   "Su_ksi": 290.0,
+   "Su_MPa": 2000.0,
+   "Sy_ksi": 251.0,
+   "Sy_MPa": 1730.0,
+   "elong_pct": 11.0,
+   "HB": 578.0
+  },
+  {
+   "sae": "4150",
+   "condition": "Annealed",
+   "Su_ksi": 106.0,
+   "Su_MPa": 731.0,
+   "Sy_ksi": 55.0,
+   "Sy_MPa": 379.0,
+   "elong_pct": 20.0,
+   "HB": 197.0
+  },
+  {
+   "sae": "4150",
+   "condition": "OQT 1300",
+   "Su_ksi": 127.0,
+   "Su_MPa": 880.0,
+   "Sy_ksi": 116.0,
+   "Sy_MPa": 800.0,
+   "elong_pct": 20.0,
+   "HB": 262.0
+  },
+  {
+   "sae": "4150",
+   "condition": "OQT 1000",
+   "Su_ksi": 197.0,
+   "Su_MPa": 1360.0,
+   "Sy_ksi": 181.0,
+   "Sy_MPa": 1250.0,
+   "elong_pct": 11.0,
+   "HB": 401.0
+  },
+  {
+   "sae": "4150",
+   "condition": "OQT 700",
+   "Su_ksi": 247.0,
+   "Su_MPa": 1700.0,
+   "Sy_ksi": 229.0,
+   "Sy_MPa": 1580.0,
+   "elong_pct": 10.0,
+   "HB": 495.0
+  },
+  {
+   "sae": "4150",
+   "condition": "OQT 400",
+   "Su_ksi": 300.0,
+   "Su_MPa": 2070.0,
+   "Sy_ksi": 248.0,
+   "Sy_MPa": 1710.0,
+   "elong_pct": 10.0,
+   "HB": 578.0
+  },
+  {
+   "sae": "4340",
+   "condition": "Annealed",
+   "Su_ksi": 108.0,
+   "Su_MPa": 745.0,
+   "Sy_ksi": 68.0,
+   "Sy_MPa": 469.0,
+   "elong_pct": 22.0,
+   "HB": 217.0
+  },
+  {
+   "sae": "4340",
+   "condition": "OQT 1300",
+   "Su_ksi": 140.0,
+   "Su_MPa": 965.0,
+   "Sy_ksi": 120.0,
+   "Sy_MPa": 827.0,
+   "elong_pct": 23.0,
+   "HB": 280.0
+  },
+  {
+   "sae": "4340",
+   "condition": "OQT 1000",
+   "Su_ksi": 171.0,
+   "Su_MPa": 1180.0,
+   "Sy_ksi": 158.0,
+   "Sy_MPa": 1090.0,
+   "elong_pct": 16.0,
+   "HB": 363.0
+  },
+  {
+   "sae": "4340",
+   "condition": "OQT 700",
+   "Su_ksi": 230.0,
+   "Su_MPa": 1590.0,
+   "Sy_ksi": 206.0,
+   "Sy_MPa": 1420.0,
+   "elong_pct": 12.0,
+   "HB": 461.0
+  },
+  {
+   "sae": "4340",
+   "condition": "OQT 400",
+   "Su_ksi": 283.0,
+   "Su_MPa": 1950.0,
+   "Sy_ksi": 228.0,
+   "Sy_MPa": 1570.0,
+   "elong_pct": 11.0,
+   "HB": 555.0
+  },
+  {
+   "sae": "5140",
+   "condition": "Annealed",
+   "Su_ksi": 83.0,
+   "Su_MPa": 572.0,
+   "Sy_ksi": 42.0,
+   "Sy_MPa": 290.0,
+   "elong_pct": 29.0,
+   "HB": 167.0
+  },
+  {
+   "sae": "5140",
+   "condition": "OQT 1300",
+   "Su_ksi": 104.0,
+   "Su_MPa": 717.0,
+   "Sy_ksi": 83.0,
+   "Sy_MPa": 572.0,
+   "elong_pct": 27.0,
+   "HB": 207.0
+  },
+  {
+   "sae": "5140",
+   "condition": "OQT 1000",
+   "Su_ksi": 145.0,
+   "Su_MPa": 1000.0,
+   "Sy_ksi": 130.0,
+   "Sy_MPa": 896.0,
+   "elong_pct": 18.0,
+   "HB": 302.0
+  },
+  {
+   "sae": "5140",
+   "condition": "OQT 700",
+   "Su_ksi": 220.0,
+   "Su_MPa": 1520.0,
+   "Sy_ksi": 200.0,
+   "Sy_MPa": 1380.0,
+   "elong_pct": 11.0,
+   "HB": 429.0
+  },
+  {
+   "sae": "5140",
+   "condition": "OQT 400",
+   "Su_ksi": 276.0,
+   "Su_MPa": 1900.0,
+   "Sy_ksi": 226.0,
+   "Sy_MPa": 1560.0,
+   "elong_pct": 7.0,
+   "HB": 534.0
+  },
+  {
+   "sae": "5150",
+   "condition": "Annealed",
+   "Su_ksi": 98.0,
+   "Su_MPa": 676.0,
+   "Sy_ksi": 52.0,
+   "Sy_MPa": 359.0,
+   "elong_pct": 22.0,
+   "HB": 197.0
+  },
+  {
+   "sae": "5150",
+   "condition": "OQT 1300",
+   "Su_ksi": 116.0,
+   "Su_MPa": 800.0,
+   "Sy_ksi": 102.0,
+   "Sy_MPa": 700.0,
+   "elong_pct": 22.0,
+   "HB": 241.0
+  },
+  {
+   "sae": "5150",
+   "condition": "OQT 1000",
+   "Su_ksi": 160.0,
+   "Su_MPa": 1100.0,
+   "Sy_ksi": 149.0,
+   "Sy_MPa": 1030.0,
+   "elong_pct": 15.0,
+   "HB": 321.0
+  },
+  {
+   "sae": "5150",
+   "condition": "OQT 700",
+   "Su_ksi": 240.0,
+   "Su_MPa": 1650.0,
+   "Sy_ksi": 220.0,
+   "Sy_MPa": 1520.0,
+   "elong_pct": 10.0,
+   "HB": 461.0
+  },
+  {
+   "sae": "5150",
+   "condition": "OQT 400",
+   "Su_ksi": 312.0,
+   "Su_MPa": 2150.0,
+   "Sy_ksi": 250.0,
+   "Sy_MPa": 1720.0,
+   "elong_pct": 8.0,
+   "HB": 601.0
+  },
+  {
+   "sae": "5160",
+   "condition": "Annealed",
+   "Su_ksi": 105.0,
+   "Su_MPa": 724.0,
+   "Sy_ksi": 40.0,
+   "Sy_MPa": 276.0,
+   "elong_pct": 17.0,
+   "HB": 197.0
+  },
+  {
+   "sae": "5160",
+   "condition": "OQT 1300",
+   "Su_ksi": 115.0,
+   "Su_MPa": 793.0,
+   "Sy_ksi": 100.0,
+   "Sy_MPa": 690.0,
+   "elong_pct": 23.0,
+   "HB": 229.0
+  },
+  {
+   "sae": "5160",
+   "condition": "OQT 1000",
+   "Su_ksi": 170.0,
+   "Su_MPa": 1170.0,
+   "Sy_ksi": 151.0,
+   "Sy_MPa": 1040.0,
+   "elong_pct": 14.0,
+   "HB": 341.0
+  },
+  {
+   "sae": "5160",
+   "condition": "OQT 700",
+   "Su_ksi": 263.0,
+   "Su_MPa": 1810.0,
+   "Sy_ksi": 237.0,
+   "Sy_MPa": 1630.0,
+   "elong_pct": 9.0,
+   "HB": 514.0
+  },
+  {
+   "sae": "5160",
+   "condition": "OQT 400",
+   "Su_ksi": 322.0,
+   "Su_MPa": 2220.0,
+   "Sy_ksi": 260.0,
+   "Sy_MPa": 1790.0,
+   "elong_pct": 4.0,
+   "HB": 627.0
+  },
+  {
+   "sae": "6150",
+   "condition": "Annealed",
+   "Su_ksi": 96.0,
+   "Su_MPa": 662.0,
+   "Sy_ksi": 59.0,
+   "Sy_MPa": 407.0,
+   "elong_pct": 23.0,
+   "HB": 197.0
+  },
+  {
+   "sae": "6150",
+   "condition": "OQT 1300",
+   "Su_ksi": 118.0,
+   "Su_MPa": 814.0,
+   "Sy_ksi": 107.0,
+   "Sy_MPa": 738.0,
+   "elong_pct": 21.0,
+   "HB": 241.0
+  },
+  {
+   "sae": "6150",
+   "condition": "OQT 1000",
+   "Su_ksi": 183.0,
+   "Su_MPa": 1260.0,
+   "Sy_ksi": 173.0,
+   "Sy_MPa": 1190.0,
+   "elong_pct": 12.0,
+   "HB": 375.0
+  },
+  {
+   "sae": "6150",
+   "condition": "OQT 700",
+   "Su_ksi": 247.0,
+   "Su_MPa": 1700.0,
+   "Sy_ksi": 223.0,
+   "Sy_MPa": 1540.0,
+   "elong_pct": 10.0,
+   "HB": 495.0
+  },
+  {
+   "sae": "6150",
+   "condition": "OQT 400",
+   "Su_ksi": 315.0,
+   "Su_MPa": 2170.0,
+   "Sy_ksi": 270.0,
+   "Sy_MPa": 1860.0,
+   "elong_pct": 7.0,
+   "HB": 601.0
+  },
+  {
+   "sae": "8650",
+   "condition": "Annealed",
+   "Su_ksi": 104.0,
+   "Su_MPa": 717.0,
+   "Sy_ksi": 56.0,
+   "Sy_MPa": 386.0,
+   "elong_pct": 22.0,
+   "HB": 212.0
+  },
+  {
+   "sae": "8650",
+   "condition": "OQT 1300",
+   "Su_ksi": 122.0,
+   "Su_MPa": 841.0,
+   "Sy_ksi": 113.0,
+   "Sy_MPa": 779.0,
+   "elong_pct": 21.0,
+   "HB": 255.0
+  },
+  {
+   "sae": "8650",
+   "condition": "OQT 1000",
+   "Su_ksi": 176.0,
+   "Su_MPa": 1210.0,
+   "Sy_ksi": 155.0,
+   "Sy_MPa": 1070.0,
+   "elong_pct": 14.0,
+   "HB": 363.0
+  },
+  {
+   "sae": "8650",
+   "condition": "OQT 700",
+   "Su_ksi": 240.0,
+   "Su_MPa": 1650.0,
+   "Sy_ksi": 222.0,
+   "Sy_MPa": 1530.0,
+   "elong_pct": 12.0,
+   "HB": 495.0
+  },
+  {
+   "sae": "8650",
+   "condition": "OQT 400",
+   "Su_ksi": 282.0,
+   "Su_MPa": 1940.0,
+   "Sy_ksi": 250.0,
+   "Sy_MPa": 1720.0,
+   "elong_pct": 11.0,
+   "HB": 555.0
+  },
+  {
+   "sae": "8740",
+   "condition": "Annealed",
+   "Su_ksi": 100.0,
+   "Su_MPa": 690.0,
+   "Sy_ksi": 60.0,
+   "Sy_MPa": 414.0,
+   "elong_pct": 22.0,
+   "HB": 201.0
+  },
+  {
+   "sae": "8740",
+   "condition": "OQT 1300",
+   "Su_ksi": 119.0,
+   "Su_MPa": 820.0,
+   "Sy_ksi": 100.0,
+   "Sy_MPa": 690.0,
+   "elong_pct": 25.0,
+   "HB": 241.0
+  },
+  {
+   "sae": "8740",
+   "condition": "OQT 1000",
+   "Su_ksi": 175.0,
+   "Su_MPa": 1210.0,
+   "Sy_ksi": 167.0,
+   "Sy_MPa": 1150.0,
+   "elong_pct": 15.0,
+   "HB": 363.0
+  },
+  {
+   "sae": "8740",
+   "condition": "OQT 700",
+   "Su_ksi": 228.0,
+   "Su_MPa": 1570.0,
+   "Sy_ksi": 212.0,
+   "Sy_MPa": 1460.0,
+   "elong_pct": 12.0,
+   "HB": 461.0
+  },
+  {
+   "sae": "8740",
+   "condition": "OQT 400",
+   "Su_ksi": 290.0,
+   "Su_MPa": 2000.0,
+   "Sy_ksi": 240.0,
+   "Sy_MPa": 1650.0,
+   "elong_pct": 10.0,
+   "HB": 578.0
+  },
+  {
+   "sae": "9255",
+   "condition": "Annealed",
+   "Su_ksi": 113.0,
+   "Su_MPa": 780.0,
+   "Sy_ksi": 71.0,
+   "Sy_MPa": 490.0,
+   "elong_pct": 22.0,
+   "HB": 229.0
+  },
+  {
+   "sae": "9255",
+   "condition": "Q&T 1300",
+   "Su_ksi": 130.0,
+   "Su_MPa": 896.0,
+   "Sy_ksi": 102.0,
+   "Sy_MPa": 703.0,
+   "elong_pct": 21.0,
+   "HB": 262.0
+  },
+  {
+   "sae": "9255",
+   "condition": "Q&T 1000",
+   "Su_ksi": 181.0,
+   "Su_MPa": 1250.0,
+   "Sy_ksi": 160.0,
+   "Sy_MPa": 1100.0,
+   "elong_pct": 14.0,
+   "HB": 352.0
+  },
+  {
+   "sae": "9255",
+   "condition": "Q&T 700",
+   "Su_ksi": 260.0,
+   "Su_MPa": 1790.0,
+   "Sy_ksi": 240.0,
+   "Sy_MPa": 1650.0,
+   "elong_pct": 5.0,
+   "HB": 534.0
+  },
+  {
+   "sae": "9255",
+   "condition": "Q&T 400",
+   "Su_ksi": 310.0,
+   "Su_MPa": 2140.0,
+   "Sy_ksi": 287.0,
+   "Sy_MPa": 1980.0,
+   "elong_pct": 2.0,
+   "HB": 601.0
+  }
+ ],
+ "aluminum": [
+  {
+   "alloy": "6061-T6",
+   "Su_MPa": 310,
+   "Sy_MPa": 276,
+   "elong_pct": 17,
+   "E_GPa": 69.0
+  }
+ ]
+}

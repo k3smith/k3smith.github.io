@@ -103,11 +103,11 @@ select {
       <div class="panel-title">Design Inputs</div>
 
       <div class="slider-row">
-        <label>Pinion Teeth N<sub>P</sub> <span class="val" id="vNp">18</span></label>
+        <label><span class="lbl">Pinion Teeth N<sub>P</sub></span> <span class="val" id="vNp">18</span></label>
         <input type="range" id="sNp" min="8" max="40" step="1" value="18">
       </div>
       <div class="slider-row">
-        <label>Gear Teeth N<sub>G</sub> <span class="val" id="vNg">54</span></label>
+        <label><span class="lbl">Gear Teeth N<sub>G</sub></span> <span class="val" id="vNg">54</span></label>
         <input type="range" id="sNg" min="20" max="120" step="1" value="54">
       </div>
       <div class="slider-row">
@@ -270,9 +270,11 @@ function draw() {
   const x1 = (W - cPix) / 2 - (Rp - Rg) / 4;
   const x2 = x1 + cPix;
 
-  // pinion rotates CCW visually; gear meshes
+  // The pinion drives and turns CLOCKWISE on screen (canvas angles grow clockwise); the gear turns the other way.
+  // Phase: a pinion tooth points at the gear when angle = 0, so the gear needs a tooth SPACE facing the
+  // pinion (direction pi) at that moment. Space centers sit half a pitch from tooth centers, for odd or even Ng.
   const angP = angle;
-  const angG = -angle * Np / Ng + Math.PI / Ng;   // half-tooth offset for mesh
+  const angG = Math.PI - Math.PI / Ng - angle * Np / Ng;
 
   drawGear(x1, cy, Rp, Rp + addPx, Rp - dedPx, Np, angP, '#2c5f8a');
   drawGear(x2, cy, Rg, Rg + addPx, Rg - dedPx, Ng, angG, '#4a90c4');
@@ -292,8 +294,10 @@ function draw() {
   ctx.textAlign = 'left';
   ctx.fillText('P', px + 6, cy - 8);
 
-  // line of action through P at angle φ from common tangent (vertical)
-  const laAng = Math.PI / 2 + r.phi;   // from horizontal
+  // Line of action through P, at angle φ from the common tangent (vertical), tangent to both base circles.
+  // Of the two such lines, the driving one is set by the rotation: with the pinion turning clockwise, the
+  // pinion tooth pushes the gear tooth downward and toward the gear, so the line runs upper-left to lower-right.
+  const laAng = Math.PI / 2 - r.phi;   // from horizontal
   const L = Math.max(Rp, Rg) * 1.15;
   ctx.strokeStyle = r.interference ? '#b03030' : 'rgba(176,48,48,0.75)';
   ctx.lineWidth = r.interference ? 3 : 1.8;
@@ -304,7 +308,7 @@ function draw() {
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = '#b03030'; ctx.font = '10px Segoe UI, Arial';
-  ctx.fillText('line of action (φ = ' + phiDeg + '°)', px + 14, cy + 42);
+  ctx.fillText('line of action (φ = ' + phiDeg + '°, pinion driving clockwise)', px + 14, cy + 42);
 
   // interference banner
   if (r.interference) {

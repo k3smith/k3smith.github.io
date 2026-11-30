@@ -68,9 +68,9 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px;
   <div class="layout">
     <div class="controls">
       <div class="panel-title">Your Design</div>
-      <div class="slider-row"><label>Pinion teeth N<sub>P</sub> <span class="val" id="vNp">18</span></label>
+      <div class="slider-row"><label><span class="lbl">Pinion teeth N<sub>P</sub></span> <span class="val" id="vNp">18</span></label>
         <input type="range" id="sNp" min="10" max="40" step="1" value="18"></div>
-      <div class="slider-row"><label>Gear teeth N<sub>G</sub> <span class="val" id="vNg">63</span></label>
+      <div class="slider-row"><label><span class="lbl">Gear teeth N<sub>G</sub></span> <span class="val" id="vNg">63</span></label>
         <input type="range" id="sNg" min="30" max="140" step="1" value="63"></div>
       <div class="slider-row"><label>Module m <span class="val" id="vM">2.5 mm</span></label>
         <input type="range" id="sM" min="1" max="6" step="0.5" value="2.5"></div>
@@ -109,8 +109,8 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px;
   <div class="cascade-bar">
     <strong>The engineering trade triangle:</strong> fewer pinion teeth shrink C — until interference bites.
     A smaller module shrinks C — until bending stress bites. More face width buys stress margin — until
-    8–16m bites. Champions live where all three constraints are nearly active at once. Sub-85 mm is expert
-    territory; the theoretical frontier is a few mm below that.
+    8–16m bites. Champions live where all three constraints are nearly active at once. Sub-74 mm is expert
+    territory; the best design these sliders allow is a few mm below that.
   </div>
 </div>
 
@@ -188,9 +188,10 @@ function refresh() {
   const stars = document.getElementById('starsOut'), msg = document.getElementById('msgOut');
   if (feasible) {
     box.className = 'scorebox feasible';
-    stars.textContent = r.C <= 85 ? '★★★' : r.C <= 105 ? '★★☆' : '★☆☆';
-    msg.textContent = r.C <= 85 ? 'Expert-level compactness. Every mm from here is a fight with physics.' :
-                      r.C <= 105 ? 'Legal and tight. Check which constraint has slack left — then spend it.' :
+    // thresholds set from a brute-force search of every slider setting: best feasible C = 71.0 mm
+    stars.textContent = r.C <= 74 ? '★★★' : r.C <= 85 ? '★★☆' : '★☆☆';
+    msg.textContent = r.C <= 74 ? 'Expert-level compactness. Every mm from here is a fight with physics.' :
+                      r.C <= 85 ? 'Legal and tight. Check which constraint has slack left — then spend it.' :
                       'All constraints met! Now shrink it.';
   } else {
     box.className = 'scorebox';

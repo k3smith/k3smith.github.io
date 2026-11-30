@@ -73,19 +73,23 @@ svg { display: block; width: 100%; height: auto; }
     <!-- shaft profile (upper+lower symmetric), sections:
          A: x60-190  r38 (left bearing seat Ø35 -> drawn r=35)
          collar x190-225 r58
-         B: x225-465 gear seat r45
-         collar x465-500 r58
+         B: x225-465 gear seat r45 (gear slides on from the right)
+         x465-500: shaft steps down to r35; a slip-on spacer sleeve sits here (NOT integral),
+                   because a second machined collar would trap the gear on its seat
          C: x500-640 right bearing seat r35
          D: x640-780 coupling end r28  -->
     <g fill="#dde3ec" stroke="#4a5568" stroke-width="2">
       <rect x="60"  y="165" width="130" height="70"/>
       <rect x="190" y="142" width="35"  height="116"/>
       <rect x="225" y="155" width="240" height="90"/>
-      <rect x="465" y="142" width="35"  height="116"/>
-      <rect x="500" y="165" width="140" height="70"/>
+      <rect x="465" y="165" width="175" height="70"/>
       <rect x="640" y="172" width="140" height="56"/>
     </g>
 
+    <!-- slip-on spacer sleeve between gear and right bearing (separate part: dashed outline, lighter fill) -->
+    <rect x="467" y="142" width="31" height="116" fill="#f4f6f9" stroke="#4a5568" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <line x1="482" y1="259" x2="470" y2="330" stroke="#556" stroke-width="1"/>
+    <text x="418" y="344" font-size="12.5" fill="#334">Spacer sleeve (slip-on)</text>
     <!-- E2: keyseat runs full gear seat AND into left collar zone -->
     <rect x="196" y="155" width="262" height="14" fill="#fff" stroke="#4a5568" stroke-width="1.5"/>
 
@@ -103,9 +107,9 @@ svg { display: block; width: 100%; height: auto; }
     <line x1="192" y1="163" x2="150" y2="96" stroke="#556" stroke-width="1"/>
     <text x="70" y="90" font-size="12.5" fill="#334">R0 (sharp corner)</text>
 
-    <!-- decoy: right shoulder proper fillet -->
-    <line x1="498" y1="163" x2="540" y2="96" stroke="#556" stroke-width="1"/>
-    <text x="532" y="90" font-size="12.5" fill="#334">R2.0 full fillet</text>
+    <!-- decoy: coupling shoulder, proper fillet (not a bearing shoulder, so a generous radius is fine) -->
+    <line x1="641" y1="171" x2="600" y2="96" stroke="#556" stroke-width="1"/>
+    <text x="548" y="90" font-size="12.5" fill="#334">R1.5 fillet</text>
 
     <!-- E3: left bearing seat clearance fit -->
     <line x1="125" y1="237" x2="112" y2="290" stroke="#556" stroke-width="1"/>
@@ -145,11 +149,13 @@ svg { display: block; width: 100%; height: auto; }
     <rect   class="hotspot" data-id="e4b" x="222" y="148" width="28" height="104" rx="6"/>
     <rect   class="hotspot" data-id="e5" x="528" y="282" width="180" height="36" rx="8"/>
     <!-- decoys -->
-    <circle class="hotspot" data-id="d1" cx="520" cy="130" r="36"/>
+    <rect   class="hotspot" data-id="d1" x="540" y="72" width="104" height="92" rx="8"/>
     <rect   class="hotspot" data-id="d2" x="284" y="286" width="150" height="32" rx="8"/>
     <rect   class="hotspot" data-id="d3" x="742" y="96" width="150" height="34" rx="8"/>
     <rect   class="hotspot" data-id="d4" x="140" y="368" width="440" height="30" rx="8"/>
-    <rect   class="hotspot" data-id="d5" x="640" y="166" width="145" height="68" rx="8"/>
+    <rect   class="hotspot" data-id="d5" x="648" y="166" width="137" height="68" rx="8"/>
+    <rect   class="hotspot" data-id="d6" x="462" y="176" width="42" height="86" rx="6"/>
+    <rect   class="hotspot" data-id="d6" x="410" y="328" width="160" height="24" rx="6"/>
   </svg>
   </div>
 
@@ -167,23 +173,24 @@ svg { display: block; width: 100%; height: auto; }
 <script>
 const ERRORS = {
   e1: { n: 1, t: "Sharp corner (R0) at the left bearing shoulder",
-        x: "A shoulder with no fillet has Kt → 3+ exactly where bending moment is high. Specify the largest fillet that still clears the bearing's corner radius (e.g., R0.5–1.0 per the bearing catalog). Compare: the right shoulder correctly calls out R2.0 against the gear bore chamfer." },
+        x: "A shoulder with no fillet has Kt → 3+ exactly where bending moment is high. Specify the largest fillet that still clears the bearing's corner radius (e.g., R0.5–1.0 per the bearing catalog). Compare: the coupling shoulder correctly calls out R1.5, sized against the coupling bore chamfer." },
   e2: { n: 2, t: "Keyseat runs all the way to the shoulder",
         x: "The keyseat should be only slightly longer than the gear hub, centered on it. Extending it to the shoulder puts an end-milled keyseat (Kt ≈ 2.0+) into the highest-moment region AND removes the shoulder's locating face integrity. Stop the keyseat inside the gear seat." },
   e3: { n: 3, t: "Ø35 g6 on a bearing seat",
         x: "g6 is a sliding CLEARANCE fit. A rotating-shaft inner ring mounted with clearance will creep and spin on the seat, wearing it and overheating. Rotating inner-ring load requires an interference fit: k6 (light) to n6 (heavier loads). The right bearing seat's k6 is correct." },
   e4: { n: 4, t: "Retaining ring groove at the maximum-moment section",
-        x: "The groove sits immediately beside the gear — the peak of the bending moment diagram. Ring grooves have Kt ≈ 2–3 (sharp internal corners). Retain the gear against the shoulder and locate rings near the bearings where moment approaches zero." },
+        x: "The groove sits immediately beside the gear — the peak of the bending moment diagram. Ring grooves have Kt ≈ 2–3 (sharp internal corners). The gear is already held between the shoulder and the spacer sleeve, so no ring is needed here at all. Where a ring is required, put it near a bearing, where the moment approaches zero." },
   e4b:{ alias: 'e4' },
   e5: { n: 5, t: "Ra 12.5 surface finish on a bearing seat",
         x: "Ra 12.5 µm is a rough-machined surface. Bearing seats need Ra ≈ 0.8 µm (ground) for accurate seating, fretting resistance, and to preserve the fit tolerance. (The k6 fit callout on this seat is fine — only the finish is wrong.)" }
 };
 const DECOYS = {
-  d1: "R2.0 full fillet at the right shoulder — correctly sized generous fillet. This is good practice.",
+  d1: "R1.5 fillet at the coupling shoulder: a generous radius at a shoulder that seats a chamfered coupling bore, not a bearing. This is good practice.",
   d2: "Ø45 k6 on the gear seat — light interference plus a key is the standard combination for gears. Fine.",
   d3: "2 × 45° chamfer on the coupling end — proper assembly lead-in. Fine.",
   d4: "580 mm bearing span dimension — a normal, necessary dimension. Fine.",
-  d5: "Coupling end geometry — smaller diameter at low-moment shaft end is efficient design. Fine."
+  d5: "Coupling end geometry — smaller diameter at low-moment shaft end is efficient design. Fine.",
+  d6: "Slip-on spacer sleeve between the gear and the right bearing: it locates the gear axially without a second machined collar, so the gear can still slide onto its seat from the right. This is the fix page 6.5 describes. Fine."
 };
 
 let found = new Set(), miss = 0, over = false;
@@ -224,7 +231,8 @@ document.querySelectorAll('.hotspot').forEach(h => {
       addFB('<strong>ERROR ' + ERRORS[id].n + ' FOUND — ' + ERRORS[id].t + '.</strong> ' + ERRORS[id].x, false);
     } else {
       if (h.classList.contains('ok-clicked')) return;
-      h.classList.add('ok-clicked');
+      // a decoy can have two hotspots (feature + its label): mark both, count one misclick
+      document.querySelectorAll('.hotspot[data-id="' + id + '"]').forEach(s => s.classList.add('ok-clicked'));
       miss++;
       addFB('<strong>Not an error.</strong> ' + DECOYS[id], true);
     }

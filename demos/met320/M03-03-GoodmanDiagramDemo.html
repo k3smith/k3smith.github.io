@@ -125,7 +125,7 @@ select {
         <tr id="rowYield"><td>First-cycle Yield (σ<sub>m</sub>+σ<sub>a</sub> vs S<sub>y</sub>)</td><td id="rYield">: </td></tr>
         <tr><td>Stress Ratio R = σ<sub>min</sub>/σ<sub>max</sub></td><td id="rR">: </td></tr>
         <tr><td>σ<sub>max</sub> / σ<sub>min</sub></td><td id="rMinMax">: </td></tr>
-        <tr id="rowVerdict"><td><strong>Verdict (Goodman, N ≥ 2 target)</strong></td><td id="rVerdict">: </td></tr>
+        <tr id="rowVerdict"><td><strong>Verdict (governing check, N ≥ 2 target)</strong></td><td id="rVerdict">: </td></tr>
       </table>
     </div>
   </div>
@@ -182,9 +182,11 @@ function updateOutputs() {
   const govern = Math.min(r.nGood, r.nYield);
   const vEl = document.getElementById('rVerdict');
   const vRow = document.getElementById('rowVerdict');
-  if (govern >= 2)      { vEl.textContent = 'SAFE, N = ' + fN(govern);   vRow.className = 'ok'; }
-  else if (govern >= 1) { vEl.textContent = 'MARGINAL, N = ' + fN(govern); vRow.className = 'warn'; }
-  else                  { vEl.textContent = 'FAILURE PREDICTED, N = ' + fN(govern); vRow.className = 'warn'; }
+  // say WHICH check produced the governing (smaller) factor
+  const by = isFinite(govern) ? (r.nGood <= r.nYield ? ' (Goodman governs)' : ' (yield governs)') : '';
+  if (govern >= 2)      { vEl.textContent = 'SAFE, N = ' + fN(govern) + by;   vRow.className = 'ok'; }
+  else if (govern >= 1) { vEl.textContent = 'MARGINAL, N = ' + fN(govern) + by; vRow.className = 'warn'; }
+  else                  { vEl.textContent = 'FAILURE PREDICTED, N = ' + fN(govern) + by; vRow.className = 'warn'; }
 }
 
 // ── Draw ──────────────────────────────────────────────────────────────────

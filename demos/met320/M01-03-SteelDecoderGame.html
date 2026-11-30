@@ -209,6 +209,7 @@ function hud() {
 }
 
 function render() {
+  delete arena.dataset.done;   // new round: grading is open again
   hud();
   const q = rounds[ri];
   let html = `<span class="qtag${q.boss ? ' boss' : ''}">${q.boss ? '👑 ' : ''}Round ${ri + 1} — ${q.tag}</span>
@@ -271,10 +272,10 @@ function grade(ok, btn) {
       arena.querySelectorAll('.choices button').forEach(b => { if (b.dataset.c === q.answer) b.classList.add('right'); });
     }
   }
-  arena.querySelectorAll('.choices button, #ansGo').forEach(b => b.disabled = true);
+  // lock the round: buttons, Submit, and the text box (Enter in the box used to re-score the answer)
+  arena.querySelectorAll('.choices button, #ansGo, #ansIn').forEach(b => b.disabled = true);
   fb.style.display = 'block';
   document.getElementById('btnNext').style.display = 'inline-block';
-  delete arena.dataset.done;
   hud();
 }
 

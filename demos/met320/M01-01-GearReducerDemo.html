@@ -156,7 +156,7 @@ select {
   <canvas id="simCanvas" width="940" height="300" aria-label="Animated gear reducer driving a conveyor belt"></canvas>
 
   <div class="scenario-note">
-    <strong>Design scenario:</strong> A package sorting conveyor must move boxes at 0.5 m/s. The available motor spins at 1750 rpm. A gear reducer is needed — but what gear ratio? And once you pick the ratio, what size shaft do you need?
+    <strong>Design scenario:</strong> A package sorting conveyor must move boxes at about 2 m/s. The available motor spins at 1750 rpm and the conveyor's drive roller is Ø150 mm. A gear reducer is needed. What gear ratio hits the target belt speed? And once you pick the ratio, what size shaft do you need?
   </div>
 
   <div class="bottom-panel">
@@ -194,7 +194,7 @@ select {
       <table class="result-table">
         <tr><td>Output Shaft Speed</td><td id="rRPM">—</td></tr>
         <tr><td>Output Torque</td><td id="rTorque">—</td></tr>
-        <tr><td>Belt Velocity</td><td id="rBelt">—</td></tr>
+        <tr id="rBeltRow"><td>Belt Velocity (target ≈ 2.0 m/s)</td><td id="rBelt">—</td></tr>
         <tr><td>Min. Shaft Diameter</td><td id="rDmin">—</td></tr>
         <tr id="rStdRow"><td>Standard Size to Specify</td><td id="rStd">—</td></tr>
         <tr><td>Approx. Bearing Radial Load</td><td id="rBearing">—</td></tr>
@@ -228,9 +228,10 @@ function resizeCanvas() {
   const dpr  = window.devicePixelRatio || 1;
   canvas.width  = rect.width  * dpr;
   canvas.height = rect.height * dpr;
-  ctx.scale(dpr, dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 resizeCanvas();
+window.addEventListener('resize', resizeCanvas);   // animation loop redraws every frame
 
 const CW = () => canvas.getBoundingClientRect().width;
 const CH = () => canvas.getBoundingClientRect().height;
@@ -246,7 +247,7 @@ function calc() {
   const omega2 = N2 * 2 * Math.PI / 60;
   const T2     = P / omega2;
 
-  // Belt speed: drive sprocket radius = 75 mm
+  // Belt speed: drive roller radius = 75 mm (Ø150 mm, stated in the scenario)
   const sprocketR = 0.075;
   const vBelt  = omega2 * sprocketR;
 
@@ -271,6 +272,8 @@ function updateOutputs() {
   document.getElementById('rBelt').textContent    = r.vBelt.toFixed(2)+ ' m/s';
   document.getElementById('rDmin').textContent    = r.dMin.toFixed(1) + ' mm';
   document.getElementById('rBearing').textContent = r.Frad.toFixed(0) + ' N';
+  // scenario target: 2.0 m/s, within 5%
+  document.getElementById('rBeltRow').className = Math.abs(r.vBelt - 2.0) <= 0.1 ? 'ok' : '';
 
   const stdRow = document.getElementById('rStdRow');
   const stdEl  = document.getElementById('rStd');
@@ -305,8 +308,8 @@ function lightenHex(hex, t) {
   return `rgb(${Math.round(r+(255-r)*t)},${Math.round(g+(255-g)*t)},${Math.round(b+(255-b)*t)})`;
 }
 
-function drawGear(cx, cy, pitchR, nTeeth, angle, color) {
-  const tH  = Math.max(4, pitchR * 0.17);
+function drawGear(cx, cy, pitchR, nTeeth, angle, color, tH) {
+  // tH (tooth height) is passed in so both gears of a mesh share one tooth size
   const aR  = pitchR + tH;
   const dR  = pitchR - tH * 0.75;
   const tw  = (2*Math.PI/nTeeth) * 0.38;
@@ -558,6 +561,7 @@ function draw() {
   const gR2   = ctc - gR1;
   const nT1   = Math.max(8, Math.round(gR1 * 0.52));
   const nT2   = Math.round(nT1 * gearRatio);
+  const toothH = Math.max(3, (2 * Math.PI * gR1 / nT1) * 0.32);   // from the shared circular pitch
 
   // ── Motor ─────────────────────────────────────────────────────────────
   const mW = 68, mH = 96;
@@ -587,23 +591,20 @@ function draw() {
 
   // ── Gears ─────────────────────────────────────────────────────────────
   const outAngle = -inputAngle / gearRatio + Math.PI;
-  drawGear(g1X, CY, gR1, nT1, inputAngle, '#2c5f8a');
-  drawGear(g2X, CY, gR2, nT2, outAngle,   '#4a90c4');
+  drawGear(g1X, CY, gR1, nT1, inputAngle, '#2c5f8a', toothH);
+  drawGear(g2X, CY, gR2, nT2, outAngle,   '#4a90c4', toothH);
 
   // Gear labels
   ctx.fillStyle = '#444';
   ctx.font = '10px Segoe UI, Arial';
   ctx.textAlign = 'center';
-  const labelBase = CY + Math.max(gR2, gR1) + gR1*0.18 + 24;
+  const labelBase = Math.min(CY + Math.max(gR2, gR1) + toothH + 16, H - 44);   // stay above the cascade strip
   ctx.fillText('Input Gear',  g1X, labelBase);
   ctx.fillText('Output Gear', g2X, labelBase);
 
-  // Ratio label between gears
-  ctx.fillStyle = '#2c5f8a';
-  ctx.font = 'bold 13px Segoe UI, Arial';
-  ctx.textAlign = 'center';
-  const ratioY = CY - Math.max(gR1, gR2) - 20;
-  ctx.fillText(gearRatio + ' : 1', (g1X + g2X)/2, ratioY);
+  // Ratio label between gears (boxed tag, clamped so it never leaves the canvas)
+  const ratioY = Math.max(12, CY - Math.max(gR1, gR2) - toothH - 14);
+  floatTag((g1X + g2X)/2, ratioY, gearRatio + ' : 1', '#2c5f8a', 'center');
 
   // ── Float labels ──────────────────────────────────────────────────────
   const lY1 = mY - 12;

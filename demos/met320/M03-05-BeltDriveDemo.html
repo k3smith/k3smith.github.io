@@ -78,7 +78,7 @@ input[type=range]::-webkit-slider-thumb {
   <canvas id="simCanvas" width="940" height="320" aria-label="Animated V-belt drive"></canvas>
 
   <div class="scenario-note">
-    <strong>Design scenario:</strong> A 1750-rpm motor drives a fan that should run near 700 rpm. Pick sheave diameters to set the ratio, but keep belt speed in the ideal 20–25 m/s range for V-belts, and keep the small-sheave wrap angle ≥ 120° so the belt doesn't slip.
+    <strong>Design scenario:</strong> A 1750-rpm motor drives a fan that should run near 700 rpm. Pick sheave diameters to set the ratio, but keep belt speed in the acceptable 5–25 m/s range for V-belts, and keep the small-sheave wrap angle ≥ 120° so the belt doesn't slip.
   </div>
 
   <div class="bottom-panel">
@@ -108,7 +108,7 @@ input[type=range]::-webkit-slider-thumb {
       <table class="result-table">
         <tr><td>Velocity Ratio VR = D₂/D₁</td><td id="rVR">: </td></tr>
         <tr><td>Driven Sheave Speed</td><td id="rN2">: </td></tr>
-        <tr id="rowVb"><td>Belt Speed v<sub>b</sub> (ideal 20–25 m/s)</td><td id="rVb">: </td></tr>
+        <tr id="rowVb"><td>Belt Speed v<sub>b</sub> (acceptable 5–25 m/s)</td><td id="rVb">: </td></tr>
         <tr id="rowWrap"><td>Wrap Angle θ₁ (small sheave, min 120°)</td><td id="rWrap">: </td></tr>
         <tr><td>Wrap Angle θ₂ (large sheave)</td><td id="rWrap2">: </td></tr>
         <tr><td>Belt Pitch Length L</td><td id="rL">: </td></tr>
@@ -148,9 +148,10 @@ function calc() {
   const VR = D2 / D1;
   const N2 = rpm1 / VR;
   const vb = (rpm1 * Math.PI / 30) * (D1 / 2000);         // m/s
-  const asinArg = Math.min(1, (D2 - D1) / (2 * C));
+  // Wrap angles are reported for the SMALL and LARGE sheave, whichever one is driving.
+  const asinArg = Math.min(1, Math.abs(D2 - D1) / (2 * C));
   const th1 = 180 - 2 * Math.asin(asinArg) * 180 / Math.PI;  // small sheave wrap
-  const th2 = 180 + 2 * Math.asin(asinArg) * 180 / Math.PI;
+  const th2 = 180 + 2 * Math.asin(asinArg) * 180 / Math.PI;  // large sheave wrap
   const L = 2 * C + 1.57 * (D2 + D1) + Math.pow(D2 - D1, 2) / (4 * C);
   const cOK = C > D2 && C < 3 * (D2 + D1);
   return { VR, N2, vb, th1, th2, L, cOK };
@@ -163,7 +164,7 @@ function updateOutputs() {
 
   const vbEl = document.getElementById('rVb');
   vbEl.textContent = r.vb.toFixed(1) + ' m/s';
-  document.getElementById('rowVb').className = (r.vb >= 10 && r.vb <= 30) ? 'ok' : 'warn';
+  document.getElementById('rowVb').className = (r.vb >= 5 && r.vb <= 25) ? 'ok' : 'warn';
 
   const wEl = document.getElementById('rWrap');
   wEl.textContent = r.th1.toFixed(1) + '°' + (r.th1 < 120 ? ', slip risk!' : ' ✓');
@@ -230,7 +231,7 @@ function draw() {
   // Belt: external tangent lines between the two pitch circles.
   // For external tangents of unequal circles the tangent-point angle (from +x toward the OTHER circle)
   // measured at both centers is the same: cos φ = (R2−R1)/C, tangent points on the far side.
-  const phiT = Math.acos(Math.min(1, (R2 - R1) / cPix));
+  const phiT = Math.acos(Math.max(-1, Math.min(1, (R2 - R1) / cPix)));
   const Q1t = { x: x1 + R1 * Math.cos(phiT + Math.PI) , y: cy - R1 * Math.sin(phiT) };
   const Q2t = { x: x2 + R2 * Math.cos(phiT + Math.PI), y: cy - R2 * Math.sin(phiT) };
   const Q1b = { x: Q1t.x, y: 2 * cy - Q1t.y };
@@ -272,18 +273,21 @@ function draw() {
 
   // sheaves on top of belt
   drawSheave(x1, cy, R1 - 3, angle, '#2c5f8a', 2);
-  drawSheave(x2, cy, R2 - 3, -angle * (D1 / D2), '#4a90c4', 3);
+  // open belt: both sheaves turn the SAME direction (a gear pair would reverse)
+  drawSheave(x2, cy, R2 - 3, angle * (D1 / D2), '#4a90c4', 3);
 
   // wrap angle indicator on small sheave
   ctx.strokeStyle = r.th1 >= 120 ? '#2a7a3a' : '#b03030';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.arc(x1, cy, R1 + 9, aQ1b, aQ1t, false);
+  const smallIsDriver = D1 <= D2;   // mark the wrap on whichever sheave is smaller
+  if (smallIsDriver) ctx.arc(x1, cy, R1 + 9, aQ1b, aQ1t, false);
+  else ctx.arc(x2, cy, R2 + 9, aQ2t, aQ2b, false);
   ctx.stroke();
   ctx.fillStyle = r.th1 >= 120 ? '#2a7a3a' : '#b03030';
   ctx.font = 'bold 11px Segoe UI, Arial';
   ctx.textAlign = 'center';
-  ctx.fillText('θ₁ = ' + r.th1.toFixed(0) + '°', x1, cy - R1 - 16);
+  ctx.fillText('θ₁ = ' + r.th1.toFixed(0) + '°', smallIsDriver ? x1 : x2, cy - (smallIsDriver ? R1 : R2) - 16);
 
   // labels
   ctx.fillStyle = '#444'; ctx.font = '10.5px Segoe UI, Arial';
@@ -300,7 +304,7 @@ function draw() {
   ctx.fillText('C = ' + C + ' mm', (x1 + x2) / 2, dimY - 6);
 
   // belt speed tag
-  ctx.fillStyle = (r.vb >= 10 && r.vb <= 30) ? '#2a7a3a' : '#b03030';
+  ctx.fillStyle = (r.vb >= 5 && r.vb <= 25) ? '#2a7a3a' : '#b03030';
   ctx.font = 'bold 11px Segoe UI, Arial';
   ctx.fillText('belt speed vb = ' + r.vb.toFixed(1) + ' m/s', (Q1t.x + Q2t.x) / 2, Math.min(Q1t.y, Q2t.y) - 12);
 }

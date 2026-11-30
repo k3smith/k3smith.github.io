@@ -95,7 +95,7 @@ input[type=range].angle::-webkit-slider-thumb { background: #b05a10; }
   <canvas id="simCanvas" width="940" height="380" aria-label="Stress element and Mohr's circle"></canvas>
 
   <div class="scenario-note">
-    <strong>Key idea:</strong> Every plane stress state maps to ONE circle. Rotating the physical element by angle φ moves you <em>2φ</em> around the circle. The circle's intersections with the σ-axis are the principal stresses; the top of the circle is τ<sub>max</sub>.
+    <strong>Key idea:</strong> Every plane stress state maps to ONE circle. Rotating the physical element by angle φ moves you <em>2φ</em> around the circle. The circle's intersections with the σ-axis are the principal stresses; the top of the circle is the in-plane τ<sub>max</sub>.
   </div>
 
   <div class="bottom-panel">
@@ -103,20 +103,20 @@ input[type=range].angle::-webkit-slider-thumb { background: #b05a10; }
       <div class="panel-title">Stress State Inputs</div>
 
       <div class="slider-row">
-        <label>Normal Stress σ<sub>x</sub> <span class="val" id="vSx">80 MPa</span></label>
+        <label><span class="lbl">Normal Stress σ<sub>x</sub></span> <span class="val" id="vSx">80 MPa</span></label>
         <input type="range" id="sSx" min="-150" max="150" step="5" value="80">
       </div>
       <div class="slider-row">
-        <label>Normal Stress σ<sub>y</sub> <span class="val" id="vSy">-20 MPa</span></label>
+        <label><span class="lbl">Normal Stress σ<sub>y</sub></span> <span class="val" id="vSy">-20 MPa</span></label>
         <input type="range" id="sSy" min="-150" max="150" step="5" value="-20">
       </div>
       <div class="slider-row">
-        <label>Shear Stress τ<sub>xy</sub> <span class="val" id="vTxy">40 MPa</span></label>
+        <label><span class="lbl">Shear Stress τ<sub>xy</sub></span> <span class="val" id="vTxy">40 MPa</span></label>
         <input type="range" id="sTxy" min="-100" max="100" step="5" value="40">
       </div>
       <div class="slider-row">
         <label>Element Rotation φ <span class="val" id="vPhi">0°</span></label>
-        <input type="range" id="sPhi" class="angle" min="0" max="180" step="1" value="0">
+        <input type="range" id="sPhi" class="angle" min="0" max="180" step="0.1" value="0">
       </div>
 
       <div class="btn-row">
@@ -131,7 +131,8 @@ input[type=range].angle::-webkit-slider-thumb { background: #b05a10; }
       <table class="result-table">
         <tr><td>Principal Stress σ₁</td><td id="rS1">—</td></tr>
         <tr><td>Principal Stress σ₂</td><td id="rS2">—</td></tr>
-        <tr><td>Max Shear Stress τ<sub>max</sub></td><td id="rTmax">—</td></tr>
+        <tr><td>Max In-Plane Shear Stress τ<sub>max</sub></td><td id="rTmax">—</td></tr>
+        <tr id="rowTabs"><td>Absolute Max Shear (3D, σ₃ = 0)</td><td id="rTabs">—</td></tr>
         <tr><td>Average Stress σ<sub>avg</sub> (center)</td><td id="rSavg">—</td></tr>
         <tr><td>Principal Angle φ<sub>p</sub></td><td id="rPhiP">—</td></tr>
         <tr class="hl"><td>σ<sub>x'</sub> at current φ</td><td id="rSxp">—</td></tr>
@@ -185,10 +186,15 @@ function calc() {
 
 function updateOutputs() {
   const r = calc();
-  const f = (v) => v.toFixed(1) + ' MPa';
+  const f = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1) + ' MPa';   // no "-0.0"
   document.getElementById('rS1').textContent   = f(r.s1);
   document.getElementById('rS2').textContent   = f(r.s2);
   document.getElementById('rTmax').textContent = f(r.R);
+  // With the third principal stress zero, the largest shear can lie out of the x-y plane
+  // (it does whenever s1 and s2 have the same sign). Failure theories need this value.
+  const tAbs = Math.max(Math.abs(r.s1 - r.s2), Math.abs(r.s1), Math.abs(r.s2)) / 2;
+  document.getElementById('rTabs').textContent = f(tAbs) + (tAbs > r.R + 0.05 ? ' (out of plane)' : '');
+  document.getElementById('rowTabs').className = tAbs > r.R + 0.05 ? 'hl' : '';
   document.getElementById('rSavg').textContent = f(r.avg);
   document.getElementById('rPhiP').textContent = r.phiP.toFixed(1) + '°';
   document.getElementById('rSxp').textContent  = f(r.sxp);
@@ -270,7 +276,7 @@ function drawElement(cx, cy, half, r) {
   ctx.fillStyle = '#444';
   ctx.font = '11px Segoe UI, Arial';
   ctx.textAlign = 'center';
-  ctx.fillText('Stress element  (rotated ' + phiDeg + '°)', cx, cy + half + 58);
+  ctx.fillText('Stress element  (rotated ' + (+phiDeg.toFixed(1)) + '°)', cx, cy + half + 58);
   ctx.font = '10px Segoe UI, Arial';
   ctx.fillStyle = '#b03030'; ctx.fillText("σx' = " + r.sxp.toFixed(0) + ' MPa', cx - 60, cy - half - 44);
   ctx.fillStyle = '#2a7a3a'; ctx.fillText("σy' = " + r.syp.toFixed(0) + ' MPa', cx + 60, cy - half - 44);
@@ -347,7 +353,7 @@ function drawCircle(cx, cy, r) {
     const mid = (-ang0 + -angC) / 2;
     ctx.fillStyle = '#b05a10';
     ctx.font = 'bold 11px Segoe UI, Arial';
-    ctx.fillText('2φ = ' + (2 * phiDeg) + '°',
+    ctx.fillText('2φ = ' + (+(2 * phiDeg).toFixed(1)) + '°',
       X(r.avg) + r.R * scale * 0.58 * Math.cos(mid),
       cy + r.R * scale * 0.58 * Math.sin(mid) + 4);
   }
@@ -366,7 +372,7 @@ function drawCircle(cx, cy, r) {
   dot(cxp, cyp, '#b05a10', "x'", 14, -8);
   dot(X(r.s1), cy, '#b03030', 'σ₁', 0, 20);
   dot(X(r.s2), cy, '#2a7a3a', 'σ₂', 0, 20);
-  dot(X(r.avg), cy - r.R * scale, '#7a4aa0', 'τmax', 0, -10);
+  dot(X(r.avg), cy - r.R * scale, '#7a4aa0', 'τmax (in-plane)', 0, -10);
 
   ctx.fillStyle = '#444';
   ctx.font = '11px Segoe UI, Arial';
@@ -403,13 +409,16 @@ document.getElementById('sPhi').addEventListener('input', function () {
   phiDeg = +this.value; document.getElementById('vPhi').textContent = phiDeg + '°'; upd();
 });
 function setPhi(deg) {
-  phiDeg = Math.round(((deg % 180) + 180) % 180);
-  document.getElementById('sPhi').value = phiDeg;
-  document.getElementById('vPhi').textContent = phiDeg + '°';
+  // Keep the exact angle (not a rounded one) so a snap lands exactly on the principal or max-shear plane;
+  // the slider and the readout show it to 0.1°.
+  phiDeg = ((deg % 180) + 180) % 180;
+  document.getElementById('sPhi').value = phiDeg.toFixed(1);
+  document.getElementById('vPhi').textContent = (+phiDeg.toFixed(1)) + '°';
   upd();
 }
 document.getElementById('bPrincipal').addEventListener('click', () => setPhi(calc().phiP));
-document.getElementById('bShear').addEventListener('click', () => setPhi(calc().phiP + 45));
+// phiP - 45 puts the point at the TOP of the circle, on the marked tau-max point
+document.getElementById('bShear').addEventListener('click', () => setPhi(calc().phiP - 45));
 document.getElementById('bReset').addEventListener('click', () => setPhi(0));
 
 upd();

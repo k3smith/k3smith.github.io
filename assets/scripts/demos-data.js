@@ -86,6 +86,11 @@ const DEMO_COURSES = [
             name: 'Shaft Loading & Design',
             description: 'Combined bending and torsion; von Mises stress and diameter iteration.',
           },
+          {
+            file: 'M06-FE-Find-the-Errors-Shaft-Drawing.html',
+            name: 'Find the Errors: Shaft Drawing',
+            description: 'Review a shaft drawing and find the five design errors among sound features.',
+          },
         ],
       },
       {
@@ -107,6 +112,11 @@ const DEMO_COURSES = [
             file: 'M08-03-SpringDesignerDemo.html',
             name: 'Compression Spring Designer',
             description: 'Wire diameter, mean coil diameter, active coils, and spring rate.',
+          },
+          {
+            file: 'M08-DS-Design-Challenge-Spring.html',
+            name: 'Design Challenge: Lightest Spring',
+            description: 'Meet the rate, fit, stress, clash, and buckling constraints, then minimize wire mass.',
           },
         ],
       },
