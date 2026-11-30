@@ -179,12 +179,13 @@ select {
       <div class="mat-row">
         <label>Shaft Material</label>
         <select id="sMat">
-          <option value="250">AISI 1020 HR — Sy = 250 MPa</option>
-          <option value="370" selected>AISI 1020 CD — Sy = 370 MPa</option>
-          <option value="490">AISI 1040 HR — Sy = 490 MPa</option>
-          <option value="600">AISI 1040 OQT 1200°F — Sy = 600 MPa</option>
-          <option value="655">AISI 4140 OQT 1200°F — Sy = 655 MPa</option>
-          <option value="860">AISI 4140 OQT 900°F — Sy = 860 MPa</option>
+          <!-- Values: shared/materials.json (Mott Appendix 3). Run shared/check_materials.py after editing. -->
+          <option value="207">AISI 1020 HR, Sy = 207 MPa</option>
+          <option value="290">AISI 1040 HR, Sy = 290 MPa</option>
+          <option value="352" selected>AISI 1020 CD, Sy = 352 MPa</option>
+          <option value="490">AISI 1040 CD, Sy = 490 MPa</option>
+          <option value="690">AISI 4140 OQT 1300, Sy = 690 MPa</option>
+          <option value="1050">AISI 4140 OQT 1000, Sy = 1050 MPa</option>
         </select>
       </div>
     </div>
@@ -213,7 +214,7 @@ select {
 let motorPower = 750;
 let motorRPM   = 1750;
 let gearRatio  = 4.0;
-let shaftSyMPa = 370;
+let shaftSyMPa = 352;
 
 let inputAngle = 0;
 let beltPhase  = 0;

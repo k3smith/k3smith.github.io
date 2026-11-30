@@ -110,10 +110,11 @@ select {
       <div class="mat-row">
         <label>Shaft Material (S<sub>n</sub>′ = adjusted endurance, S<sub>y</sub> = yield)</label>
         <select id="sMat">
-          <option value="124,370">AISI 1020 CD — Sn′ 124, Sy 370 MPa</option>
-          <option value="164,410" selected>AISI 1040 HR — Sn′ 164, Sy 410 MPa</option>
-          <option value="220,660">AISI 1144 OQT — Sn′ 220, Sy 660 MPa</option>
-          <option value="272,890">AISI 4140 OQT 1100 — Sn′ 272, Sy 890 MPa</option>
+          <!-- Sy: shared/materials.json (Mott Appendix 3). Sn′ is reworked with the shaft equation (tracker C22). -->
+          <option value="124,352">AISI 1020 CD: Sn′ 124, Sy 352 MPa</option>
+          <option value="164,290" selected>AISI 1040 HR: Sn′ 164, Sy 290 MPa</option>
+          <option value="220,469">AISI 1144 OQT 1300: Sn′ 220, Sy 469 MPa</option>
+          <option value="272,690">AISI 4140 OQT 1300: Sn′ 272, Sy 690 MPa</option>
         </select>
       </div>
     </div>
@@ -140,7 +141,7 @@ select {
 <script>
 // ── State ──────────────────────────────────────────────────────────────────
 let L = 400, a = 150, P = 2000, T = 120;
-let Sn = 164, Sy = 410;
+let Sn = 164, Sy = 290;
 
 const canvas = document.getElementById('simCanvas');
 const ctx = canvas.getContext('2d');
