@@ -95,17 +95,18 @@ select {
       <div class="mat-row">
         <label>Material</label>
         <select id="sMat">
-          <option value="420,352,168">SAE 1020 CD, Su 420, Sy 352 MPa</option>
-          <option value="620,338,248" selected>SAE 1050 HR, Su 620, Sy 338 MPa</option>
-          <option value="662,469,265">SAE 1144 OQT 1300°F, Su 662, Sy 469 MPa</option>
-          <option value="807,690,323">SAE 4140 OQT 1300°F, Su 807, Sy 690 MPa</option>
-          <option value="1180,1090,472">SAE 4340 OQT 1000°F, Su 1180, Sy 1090 MPa</option>
+          <option value="420,352">SAE 1020 CD, Sut 420, Sy 352 MPa</option>
+          <option value="620,338" selected>SAE 1050 HR, Sut 620, Sy 338 MPa</option>
+          <option value="662,469">SAE 1144 OQT 1300°F, Sut 662, Sy 469 MPa</option>
+          <option value="807,690">SAE 4140 OQT 1300°F, Sut 807, Sy 690 MPa</option>
+          <option value="1180,1090">SAE 4340 OQT 1000°F, Sut 1180, Sy 1090 MPa</option>
         </select>
       </div>
 
       <div class="slider-row">
-        <label><span class="lbl">Endurance Limit S<sub>n</sub>′ (adjusted)</span> <span class="val" id="vSe">248 MPa</span></label>
-        <input type="range" id="sSe" min="50" max="600" step="2" value="248">
+        <label><span class="lbl">Endurance Limit S<sub>e</sub> (after Marin factors)</span> <span class="val" id="vSe">254 MPa</span></label>
+        <input type="range" id="sSe" min="50" max="600" step="2" value="254">
+        <div style="font-size:0.78em;color:#667;margin-top:4px;line-height:1.4;">Choosing a material sets S<sub>e</sub> = k<sub>a</sub> × 0.5 S<sub>ut</sub> for a machined surface (k<sub>a</sub> = 4.51 S<sub>ut</sub><sup>−0.265</sup>, FE Reference Handbook p. 453). Lower it for your part's size (k<sub>b</sub>), load type (k<sub>c</sub>), and reliability.</div>
       </div>
       <div class="slider-row">
         <label><span class="lbl">Mean Stress σ<sub>m</sub></span> <span class="val" id="vSm">150 MPa</span></label>
@@ -131,14 +132,18 @@ select {
   </div>
 
   <div class="cascade-bar">
-    <strong>Reading the diagram:</strong> The <strong>Goodman line</strong> connects S<sub>n</sub>′ (fully reversed) to S<sub>u</sub> (static). Points below the line survive indefinitely; the ratio of the line intercept to the operating point along the load line is the safety factor N.
-    <strong>Soderberg</strong> replaces S<sub>u</sub> with S<sub>y</sub>, safer, but often overly conservative. The <strong>yield line</strong> guards against first-cycle yielding at high mean stress.
+    <strong>Reading the diagram:</strong> The <strong>Goodman line</strong> connects S<sub>e</sub> (fully reversed) to S<sub>ut</sub> (static). Points below the line survive indefinitely; the ratio of the line intercept to the operating point along the load line is the safety factor N.
+    <strong>Soderberg</strong> replaces S<sub>ut</sub> with S<sub>y</sub>, safer, but often overly conservative. The <strong>yield line</strong> guards against first-cycle yielding at high mean stress.
   </div>
 </div>
 
 <script>
 // ── State ──────────────────────────────────────────────────────────────────
-let Su = 620, Sy = 338, Se = 248;
+// Machined-surface endurance limit from the FE Reference Handbook (p. 453): Se = ka * S'e,
+// with S'e = 0.5 Sut (700 MPa cap above Sut = 1400 MPa) and ka = 4.51 * Sut^-0.265 (Sut in MPa).
+// Size, load-type and reliability factors are left to the user (the slider).
+function machinedSe(sut) { return Math.round(4.51 * Math.pow(sut, -0.265) * Math.min(0.5 * sut, 700) / 2) * 2; }
+let Su = 620, Sy = 338, Se = machinedSe(620);
 let sm = 150, sa = 100;
 
 const canvas = document.getElementById('simCanvas');
@@ -266,9 +271,9 @@ function draw() {
   // key intercepts
   ctx.fillStyle = '#334'; ctx.font = '9.5px Segoe UI, Arial';
   ctx.textAlign = 'left';
-  ctx.fillText("Sn′ = " + Se, X(0) + 5, Y(Se) - 5);
+  ctx.fillText("Se = " + Se, X(0) + 5, Y(Se) - 5);
   ctx.textAlign = 'center';
-  ctx.fillText('Su = ' + Su, X(Su), Y(0) + 26);
+  ctx.fillText('Sut = ' + Su, X(Su), Y(0) + 26);
   ctx.fillText('Sy = ' + Sy, X(Sy), Y(0) + 26);
 
   // Load line from origin through operating point, to Goodman intercept
@@ -304,7 +309,7 @@ function draw() {
 function upd() { updateOutputs(); draw(); }
 document.getElementById('sMat').addEventListener('change', function () {
   const p = this.value.split(',').map(Number);
-  Su = p[0]; Sy = p[1]; Se = p[2];
+  Su = p[0]; Sy = p[1]; Se = machinedSe(Su);
   document.getElementById('sSe').value = Se;
   document.getElementById('vSe').textContent = Se + ' MPa';
   upd();

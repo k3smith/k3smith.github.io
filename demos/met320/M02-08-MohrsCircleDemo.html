@@ -95,7 +95,11 @@ input[type=range].angle::-webkit-slider-thumb { background: #b05a10; }
   <canvas id="simCanvas" width="940" height="380" aria-label="Stress element and Mohr's circle"></canvas>
 
   <div class="scenario-note">
-    <strong>Key idea:</strong> Every plane stress state maps to ONE circle. Rotating the physical element by angle φ moves you <em>2φ</em> around the circle. The circle's intersections with the σ-axis are the principal stresses; the top of the circle is the in-plane τ<sub>max</sub>.
+    <strong>Key idea:</strong> Every plane stress state maps to ONE circle. Rotating the physical element by angle φ moves you <em>2φ</em> around the circle, in the same direction. The circle's intersections with the σ-axis are the principal stresses; the top of the circle is the in-plane τ<sub>max</sub>.
+  </div>
+  <div class="scenario-note" id="signNote">
+    <strong>Sign convention (NCEES FE Reference Handbook 10.6, p. 133):</strong> tensile stress is positive, and τ<sub>xy</sub> is positive when it acts upward on the right-hand face of the element. On the circle, shear that tends to turn the element <strong>clockwise (cw)</strong> is plotted <strong>above</strong> the σ-axis and counterclockwise (ccw) shear below it. A positive τ<sub>xy</sub> turns the x face counterclockwise, so the x face plots at (σ<sub>x</sub>, τ<sub>xy</sub> below the axis) and the y face at (σ<sub>y</sub>, τ<sub>xy</sub> above).
+    <br><strong>If you are reading Mott:</strong> Mott (Section 4-4) calls clockwise shear positive, so a shear that this demo enters as +40 MPa is −40 MPa in Mott's notation. The circle, the principal stresses, and the planes are identical; only the sign given to τ<sub>xy</sub> differs.
   </div>
 
   <div class="bottom-panel">
@@ -111,7 +115,7 @@ input[type=range].angle::-webkit-slider-thumb { background: #b05a10; }
         <input type="range" id="sSy" min="-150" max="150" step="5" value="-20">
       </div>
       <div class="slider-row">
-        <label><span class="lbl">Shear Stress τ<sub>xy</sub></span> <span class="val" id="vTxy">40 MPa</span></label>
+        <label><span class="lbl">Shear Stress τ<sub>xy</sub> (+ is up on the right face)</span> <span class="val" id="vTxy">40 MPa</span></label>
         <input type="range" id="sTxy" min="-100" max="100" step="5" value="40">
       </div>
       <div class="slider-row">
@@ -134,7 +138,7 @@ input[type=range].angle::-webkit-slider-thumb { background: #b05a10; }
         <tr><td>Max In-Plane Shear Stress τ<sub>max</sub></td><td id="rTmax">—</td></tr>
         <tr id="rowTabs"><td>Absolute Max Shear (3D, σ₃ = 0)</td><td id="rTabs">—</td></tr>
         <tr><td>Average Stress σ<sub>avg</sub> (center)</td><td id="rSavg">—</td></tr>
-        <tr><td>Principal Angle φ<sub>p</sub></td><td id="rPhiP">—</td></tr>
+        <tr><td>Principal Angle φ<sub>p</sub> (ccw from x to σ₁)</td><td id="rPhiP">—</td></tr>
         <tr class="hl"><td>σ<sub>x'</sub> at current φ</td><td id="rSxp">—</td></tr>
         <tr class="hl"><td>σ<sub>y'</sub> at current φ</td><td id="rSyp">—</td></tr>
         <tr class="hl"><td>τ<sub>x'y'</sub> at current φ</td><td id="rTxyp">—</td></tr>
@@ -143,7 +147,7 @@ input[type=range].angle::-webkit-slider-thumb { background: #b05a10; }
   </div>
 
   <div class="cascade-bar">
-    <strong>Why this matters:</strong> Failure theories (Module 2) compare σ₁, σ₂, and τ<sub>max</sub> — not σ<sub>x</sub> and σ<sub>y</sub> — against material strength.
+    <strong>Why this matters:</strong> Failure theories (Module 2) compare σ₁, σ₂, and τ<sub>max</sub>, not σ<sub>x</sub> and σ<sub>y</sub>, against material strength.
     Notice: τ<sub>max</sub> planes are always <strong>45° from the principal planes</strong> (90° on the circle), and on principal planes the shear stress is exactly <strong>zero</strong>.
   </div>
 </div>
@@ -168,6 +172,18 @@ const CW = () => canvas.getBoundingClientRect().width;
 const CH = () => canvas.getBoundingClientRect().height;
 
 // ── Mechanics ─────────────────────────────────────────────────────────────
+// ── Sign convention: defined here and nowhere else ──────────────────────────
+// Element: tau_xy is positive when it acts upward on the +x (right) face. That is a counterclockwise
+// couple on the x faces and a clockwise couple on the y faces.
+// Circle (FE Reference Handbook 10.6, p. 133): clockwise shear is plotted above the sigma axis.
+// X_FACE_PLOT_SIGN is the sign applied to tau_x'y' when plotting the x' face point with "up" positive:
+// -1 follows the handbook (and makes the circle turn the same way as the element); +1 was the old behavior.
+const X_FACE_PLOT_SIGN = -1;
+function shearSense(t, face) {   // rotation sense of the shear couple on a face, for readouts
+  if (Math.abs(t) < 0.05) return '';
+  return ((t > 0) === (face === 'x')) ? 'ccw' : 'cw';
+}
+
 function calc() {
   const avg = (sx + sy) / 2;
   const R   = Math.sqrt(Math.pow((sx - sy) / 2, 2) + txy * txy);
@@ -199,7 +215,8 @@ function updateOutputs() {
   document.getElementById('rPhiP').textContent = r.phiP.toFixed(1) + '°';
   document.getElementById('rSxp').textContent  = f(r.sxp);
   document.getElementById('rSyp').textContent  = f(r.syp);
-  document.getElementById('rTxyp').textContent = f(r.txyp);
+  const sn = shearSense(r.txyp, 'x');
+  document.getElementById('rTxyp').textContent = f(r.txyp) + (sn ? " (" + sn + " on x' face)" : '');
 }
 
 // ── Drawing helpers ───────────────────────────────────────────────────────
@@ -288,8 +305,7 @@ function drawCircle(cx, cy, r) {
   const maxAbs = Math.max(Math.abs(r.s1), Math.abs(r.s2), r.R, 40) * 1.35;
   const scale = 130 / maxAbs;
   const X = (sig) => cx + sig * scale;
-  const Y = (tau) => cy - tau * scale;   // τ CCW plotted downward → use Mott CW-up? Keep τ up = CW convention note below
-
+  
   // axes
   ctx.strokeStyle = '#9aa7b5'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(cx - 160, cy); ctx.lineTo(cx + 170, cy); ctx.stroke();
@@ -298,7 +314,8 @@ function drawCircle(cx, cy, r) {
   ctx.font = '10px Segoe UI, Arial'; ctx.textAlign = 'left';
   ctx.fillText('σ (MPa)', cx + 172, cy + 3);
   ctx.textAlign = 'center';
-  ctx.fillText('τ (CW +)', cx, cy - 156);
+  ctx.fillText('τ cw', cx, cy - 156);
+  ctx.fillText('τ ccw', cx, cy + 160);
 
   if (r.R < 0.5) {  // hydrostatic point
     ctx.beginPath(); ctx.arc(X(r.avg), cy, 4, 0, Math.PI * 2);
@@ -317,12 +334,10 @@ function drawCircle(cx, cy, r) {
   ctx.beginPath(); ctx.arc(X(r.avg), cy, 3, 0, Math.PI * 2);
   ctx.fillStyle = '#2c5f8a'; ctx.fill();
 
-  // Reference point X (φ=0) plotted at (σx, τxy), τ-axis labeled CW-positive (Mott convention).
-  // Internal convention keeps angles correct: 2φ CCW on the circle = φ CCW on the element.
-
-  // current point at angle 2φ from X, rotating CCW for CCW element rotation
-  const ang0 = Math.atan2(txy, sx - r.avg);           // angle of X point from center
-  const angC = ang0 - 2 * phiDeg * Math.PI / 180;     // current point
+  // Reference point X (φ=0) is the x face. With the handbook rule (cw shear above the axis) a positive
+  // τxy puts it below the axis, and a CCW element rotation φ moves the point 2φ CCW around the circle.
+  const ang0 = Math.atan2(X_FACE_PLOT_SIGN * txy, sx - r.avg);            // angle of X point from center, up positive
+  const angC = ang0 - X_FACE_PLOT_SIGN * 2 * phiDeg * Math.PI / 180;      // current x' point
   const cxp = X(r.avg) + r.R * scale * Math.cos(angC);
   const cyp = cy - r.R * scale * Math.sin(angC);
   const oxp = X(r.avg) - r.R * scale * Math.cos(angC);
@@ -348,7 +363,7 @@ function drawCircle(cx, cy, r) {
   if (phiDeg > 1) {
     ctx.strokeStyle = '#b05a10'; ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(X(r.avg), cy, r.R * scale * 0.4, -ang0, -angC, false);
+    ctx.arc(X(r.avg), cy, r.R * scale * 0.4, -ang0, -angC, X_FACE_PLOT_SIGN < 0);
     ctx.stroke();
     const mid = (-ang0 + -angC) / 2;
     ctx.fillStyle = '#b05a10';
@@ -370,14 +385,15 @@ function drawCircle(cx, cy, r) {
   }
   dot(x0, y0, '#556', 'X (φ=0)', 26, -6);
   dot(cxp, cyp, '#b05a10', "x'", 14, -8);
+  dot(oxp, oyp, '#b05a10', "y'", -14, 14);
   dot(X(r.s1), cy, '#b03030', 'σ₁', 0, 20);
   dot(X(r.s2), cy, '#2a7a3a', 'σ₂', 0, 20);
-  dot(X(r.avg), cy - r.R * scale, '#7a4aa0', 'τmax (in-plane)', 0, -10);
+  dot(X(r.avg), cy - r.R * scale, '#7a4aa0', 'τmax (in-plane, cw)', 0, -10);
 
   ctx.fillStyle = '#444';
   ctx.font = '11px Segoe UI, Arial';
   ctx.textAlign = 'center';
-  ctx.fillText("Mohr's Circle  (2φ on circle = φ on element)", cx, cy + 168);
+  ctx.fillText("Mohr's Circle  (2φ on circle = φ on element, same direction)", cx, cy + 176);
 }
 
 // ── Main draw ─────────────────────────────────────────────────────────────
@@ -417,8 +433,8 @@ function setPhi(deg) {
   upd();
 }
 document.getElementById('bPrincipal').addEventListener('click', () => setPhi(calc().phiP));
-// phiP - 45 puts the point at the TOP of the circle, on the marked tau-max point
-document.getElementById('bShear').addEventListener('click', () => setPhi(calc().phiP - 45));
+// Puts the x' point at the TOP of the circle, on the marked tau-max point (phiP + 45 with the handbook rule)
+document.getElementById('bShear').addEventListener('click', () => setPhi(calc().phiP - X_FACE_PLOT_SIGN * 45));
 document.getElementById('bReset').addEventListener('click', () => setPhi(0));
 
 upd();

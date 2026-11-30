@@ -66,9 +66,10 @@ body { font-family: 'Segoe UI', Arial, sans-serif; background: #ecf1f6; padding:
   <div class="paper">
     <h2>Problem 3-14, submitted by A. Student</h2>
     <div class="prob">
-      A machined SAE 1050 HR link (S<sub>u</sub> = 620 MPa, S<sub>y</sub> = 338 MPa, ~40 mm section,
-      99% reliability) has a well-rounded fillet with K<sub>t</sub> = 1.3 and cycles between
-      σ<sub>max</sub> = 170 MPa and σ<sub>min</sub> = −70 MPa. Find the Goodman safety factor.
+      A machined SAE 1050 HR link is loaded <strong>axially</strong> (S<sub>ut</sub> = 620 MPa, S<sub>y</sub> = 338 MPa,
+      ~40 mm section, 99% reliability). It has a well-rounded fillet with K<sub>t</sub> = 1.3 and cycles between
+      σ<sub>max</sub> = 170 MPa and σ<sub>min</sub> = −70 MPa. Find the Goodman safety factor. Use the endurance limit
+      modifying factors from the FE Reference Handbook and C<sub>R</sub> = 0.81 for 99% reliability.
     </div>
 
     <div class="sline" data-k="ok" data-why="Correct. σm = (σmax + σmin)/2 = (170 − 70)/2 = 50 MPa.">
@@ -79,50 +80,56 @@ body { font-family: 'Segoe UI', Arial, sans-serif; background: #ecf1f6; padding:
       <span class="tag">L2</span> σ<sub>a</sub> = (170 − (−70))/2 = 120 MPa
       <div class="verdict"></div>
     </div>
-    <div class="sline" data-k="ok" data-why="Correct. Basic endurance strength for wrought steel ≈ 0.50 Su.">
-      <span class="tag">L3</span> S<sub>n</sub> = 0.5 × S<sub>u</sub> = 0.5 × 620 = 310 MPa
+    <div class="sline" data-k="ok" data-why="Correct. For steel up to 1,400 MPa the handbook estimates the test-specimen endurance limit as S′e = 0.5 Sut. This is the polished specimen value, before any factors.">
+      <span class="tag">L3</span> S′<sub>e</sub> = 0.5 × S<sub>ut</sub> = 0.5 × 620 = 310 MPa
+      <div class="verdict"></div>
+    </div>
+    <div class="sline" data-k="ok" data-why="Correct. For axial loading the handbook sets the size factor kb = 1, whatever the section size. The 40 mm in the problem statement does not reduce the endurance limit here.">
+      <span class="tag">L4</span> Size factor: k<sub>b</sub> = 1 (axial loading)
       <div class="verdict"></div>
     </div>
     <div class="sline" data-k="err" data-n="1"
-      data-why="ERROR, the size factor is missing. A ~40 mm section needs Cs ≈ 0.85. Correct: S′n = 310 × 0.85 × 0.81 = 213 MPa. Omitting a Marin-type factor silently inflates fatigue strength by 18% here.">
-      <span class="tag">L4</span> S′<sub>n</sub> = S<sub>n</sub> × C<sub>R</sub> = 310 × 0.81 = 251 MPa
+      data-why="ERROR: the surface factor is missing. The link is machined, so ka = 4.51 × 620^(−0.265) = 0.821. Correct: Se = 310 × 0.821 × 1 × 0.923 × 0.81 = 190 MPa. Leaving out ka overstates the endurance limit by 22% here.">
+      <span class="tag">L5</span> S<sub>e</sub> = S′<sub>e</sub> × k<sub>b</sub> × k<sub>c</sub> × C<sub>R</sub> = 310 × 1 × 0.923 × 0.81 = 232 MPa
       <div class="verdict"></div>
     </div>
     <div class="sline" data-k="err" data-n="2"
-      data-why="ERROR, Kt belongs on the ALTERNATING stress, not the mean. Cracks grow from the stress range; ductile materials locally yield away mean-stress concentration. Correct: σa,eff = 1.3 × 120 = 156 MPa, and σm stays 50 MPa.">
-      <span class="tag">L5</span> Apply stress concentration to mean stress:&nbsp; σ<sub>m,eff</sub> = K<sub>t</sub>·σ<sub>m</sub> = 1.3 × 50 = 65 MPa
+      data-why="ERROR: Kt belongs on the ALTERNATING stress, not the mean. Cracks grow from the stress range; ductile materials locally yield away mean-stress concentration. Correct: σa,eff = 1.3 × 120 = 156 MPa, and σm stays 50 MPa.">
+      <span class="tag">L6</span> Apply stress concentration to mean stress:&nbsp; σ<sub>m,eff</sub> = K<sub>t</sub>·σ<sub>m</sub> = 1.3 × 50 = 65 MPa
       <div class="verdict"></div>
     </div>
     <div class="sline" data-k="err" data-n="3"
-      data-why="ERROR, the denominators are swapped. Goodman pairs the ALTERNATING stress with the fatigue strength S′n and the MEAN stress with Su: 1/N = σa,eff/S′n + σm/Su. As written, the equation compares cyclic stress against static strength, nonsense dimensions of safety.">
-      <span class="tag">L6</span> Goodman:&nbsp; 1/N = σ<sub>a</sub>/S<sub>u</sub> + σ<sub>m,eff</sub>/S′<sub>n</sub> = 120/620 + 65/251 = 0.453
+      data-why="ERROR: the denominators are swapped. Goodman pairs the ALTERNATING stress with the endurance limit Se and the MEAN stress with Sut: 1/N = σa,eff/Se + σm/Sut. As written, the equation compares the cyclic stress against the static strength.">
+      <span class="tag">L7</span> Goodman:&nbsp; 1/N = σ<sub>a</sub>/S<sub>ut</sub> + σ<sub>m,eff</sub>/S<sub>e</sub> = 120/620 + 65/232 = 0.474
       <div class="verdict"></div>
     </div>
     <div class="sline" data-k="err" data-n="4"
-      data-why="ERROR, forgot the reciprocal. 1/N = 0.453 means N = 1/0.453 = 2.21 (with these numbers). Reading 1/N as N reverses the conclusion. Always sanity-check: bigger margin should mean bigger N.">
-      <span class="tag">L7</span> N = 0.45 &lt; 1&nbsp; →&nbsp; the part FAILS in fatigue
+      data-why="ERROR: forgot the reciprocal. 1/N = 0.474 means N = 1/0.474 = 2.11 (with these numbers). Reading 1/N as N reverses the conclusion. Always sanity-check: a bigger margin should mean a bigger N.">
+      <span class="tag">L8</span> N = 0.47 &lt; 1&nbsp; →&nbsp; the part FAILS in fatigue
       <div class="verdict"></div>
     </div>
     <div class="sline" data-k="ok"
-      data-why="This recommendation follows logically from L7, the reasoning here isn't independently wrong, the inputs to it were. In review, distinguish root-cause errors from downstream consequences.">
-      <span class="tag">L8</span> Recommendation: increase the section size or select a stronger alloy.
+      data-why="This recommendation follows logically from L8. The reasoning here is not independently wrong; the inputs to it were. In review, distinguish root-cause errors from downstream consequences.">
+      <span class="tag">L9</span> Recommendation: increase the section size or select a stronger alloy.
       <div class="verdict"></div>
     </div>
   </div>
 
   <div class="done-banner" id="doneBanner">
     <strong>All 4 errors found.</strong> Corrected solution:
-    S′<sub>n</sub> = 310 × 0.85 × 0.81 = <strong>213 MPa</strong>;
+    S<sub>e</sub> = 310 × 0.821 × 1 × 0.923 × 0.81 = <strong>190 MPa</strong>;
     σ<sub>a,eff</sub> = 1.3 × 120 = <strong>156 MPa</strong>;
-    1/N = 156/213 + 50/620 = 0.813 → <strong>N = 1.23</strong>.
-    The part actually <em>passes</em>, marginally. Note how three of the four errors each individually
-    flipped or distorted the verdict: fatigue analysis is a chain, and every link matters.
+    1/N = 156/190 + 50/620 = 0.901 → <strong>N = 1.11</strong>.
+    The part actually <em>passes</em>, but only just: N = 1.11 is well below a typical target of 2.
+    Note how the errors each flipped or distorted the verdict: fatigue analysis is a chain, and every link matters.
+    <br><span style="font-size:0.9em;">Method: endurance limit modifying factors from the NCEES FE Reference Handbook 10.6, p. 453;
+    reliability factor C<sub>R</sub> from Mott, Table 5-3 (the handbook has no reliability factor).</span>
   </div>
 
   <div class="cascade-bar">
-    <strong>Review habits worth stealing:</strong> (1) check every Marin-type factor is present before
-    trusting S′<sub>n</sub>; (2) K<sub>t</sub> (as K<sub>f</sub>) multiplies the alternating component;
-    (3) Goodman pairs σ<sub>a</sub>↔S′<sub>n</sub> and σ<sub>m</sub>↔S<sub>u</sub>;
+    <strong>Review habits worth stealing:</strong> (1) check every Marin factor is present before
+    trusting S<sub>e</sub>: surface, size, load type, then reliability; (2) K<sub>t</sub> (as K<sub>f</sub>) multiplies the alternating component;
+    (3) Goodman pairs σ<sub>a</sub>↔S<sub>e</sub> and σ<sub>m</sub>↔S<sub>ut</sub>;
     (4) 1/N is not N. Two minutes of this checklist would have saved this submission.
   </div>
 </div>

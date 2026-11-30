@@ -69,7 +69,7 @@
 <script>
 var PROBLEM = {
   title: "Worked Example 3.1-3.3: Complete Fatigue Design of a Rotating Shaft",
-  statement: "A rotating shaft carries a fully reversed bending stress that cycles between $+180$ and $-180\\ \\text{MPa}$. It is $d = 30\\ \\text{mm}$, SAE 1040 HR steel ($S_u = 496\\ \\text{MPa}$, $S_y = 290\\ \\text{MPa}$), with a shoulder fillet ($K_t = 1.8$, $q = 0.82$), machined surface, and a 99% reliability requirement. For a food-processing machine with moderate shock, $N_{min} = 2.0$. Characterize the stress, find the corrected endurance limit, and check fatigue and yielding, redesigning if needed."
+  statement: "A rotating shaft carries a fully reversed bending stress that cycles between $+180$ and $-180\\ \\text{MPa}$. It is $d = 30\\ \\text{mm}$, SAE 1040 HR steel ($S_{ut} = 496\\ \\text{MPa}$, $S_y = 290\\ \\text{MPa}$), with a shoulder fillet ($K_t = 1.8$, $q = 0.82$), machined surface, and a 99% reliability requirement. For a food-processing machine with moderate shock, $N_{min} = 2.0$. Characterize the stress, find the corrected endurance limit, and check fatigue and yielding, redesigning if needed."
 };
 
 var SKETCH = '<svg viewBox="0 0 470 210" role="img" aria-label="A rotating shaft in reversed bending, with a stress-versus-time plot showing a fully reversed cycle between plus and minus 180 MPa about a zero mean.">'
@@ -98,54 +98,57 @@ var STEPS = [
   { label:"Given/Find", title:"Given and Find",
     html:"<p><strong>Given:</strong></p><ul class='kv'>"
       +"<li>$\\sigma_{max} = +180$, $\\sigma_{min} = -180\\ \\text{MPa}$; $d = 30\\ \\text{mm}$</li>"
-      +"<li>SAE 1040 HR: $S_u = 496$, $S_y = 290\\ \\text{MPa}$</li>"
+      +"<li>SAE 1040 HR: $S_{ut} = 496$, $S_y = 290\\ \\text{MPa}$</li>"
       +"<li>fillet $K_t = 1.8$, $q = 0.82$; machined; 99% reliability</li>"
-      +"<li>Marin: $C_m = 1.0$, $C_{st} = 1.0$, $C_R = 0.81$, $C_s = 0.85$; target $N_{min} = 2.0$</li></ul>"
-      +"<p><strong>Find:</strong> $\\sigma_m$, $\\sigma_a$, $R$, $S_n$, corrected $S'_n$, $K_f$, $\\sigma_{a,eff}$, the Goodman and yield safety factors, and a redesign if needed.</p>" },
+      +"<li>reliability factor $C_R = 0.81$; target $N_{min} = 2.0$</li></ul>"
+      +"<p><strong>Find:</strong> $\\sigma_m$, $\\sigma_a$, $R$, $S'_e$, the endurance limit of the part $S_e$, $K_f$, $\\sigma_{a,eff}$, the Goodman and yield safety factors, and a redesign if needed.</p>" },
   { label:"Sketch", title:"Assumptions and sketch",
-    html:"<p>Assumptions: fully reversed bending (rotating shaft), so the mean stress is zero; ductile steel with $S_u < 1400\\ \\text{MPa}$, so $S_n \\approx 0.5\\,S_u$; machined surface and 99% reliability handled through Marin factors; the notch is handled with the fatigue factor $K_f$ applied to the alternating stress.</p>"
+    html:"<p>Assumptions: fully reversed bending (rotating shaft), so the mean stress is zero; ductile steel with $S_{ut} < 1400\\ \\text{MPa}$, so $S'_e \\approx 0.5\\,S_{ut}$; machined surface, size, and 99% reliability handled through Marin factors; room temperature; the notch is handled with the fatigue factor $K_f$ applied to the alternating stress.</p>"
       + SKETCH
-      + "<p class='cite'>Reference: Mott Ch. 5 (fatigue). $S_n \\approx 0.5\\,S_u$ (&sect;5-5); Marin factors (&sect;5-6); modified Goodman (&sect;5-7); design factor from Page 1.3.</p>" },
+      + "<p class='cite'>Reference: $S'_e \\approx 0.5\\,S_{ut}$, Marin factors $k_a$, $k_b$, $k_c$, and modified Goodman, NCEES FE Reference Handbook 10.6, pp. 452 to 453; reliability factor $C_R$, Mott Table 5-3; design factor from Page 1.3.</p>" },
   { label:"Equations", title:"Equations",
     html:"<p>Stress characterization, corrected endurance limit, notch factor, and the two safety-factor checks:</p>"
       +"<p class='eq-label'>Mean stress, alternating stress, and stress ratio:</p>"
       +"$$\\sigma_m = \\frac{\\sigma_{max}+\\sigma_{min}}{2}, \\quad \\sigma_a = \\frac{\\sigma_{max}-\\sigma_{min}}{2}, \\quad R = \\frac{\\sigma_{min}}{\\sigma_{max}}$$"
-      +"<p class='eq-label'>Ideal endurance limit (ductile steel, $S_u < 1400\\ \\text{MPa}$):</p>"
-      +"$$S_n = 0.5\\,S_u$$"
-      +"<p class='eq-label'>Corrected endurance limit (Marin factors):</p>"
-      +"$$S'_n = C_m\\, C_{st}\\, C_R\\, C_s\\, S_n$$"
+      +"<p class='eq-label'>Test-specimen endurance limit (ductile steel, $S_{ut} < 1400\\ \\text{MPa}$):</p>"
+      +"$$S'_e = 0.5\\,S_{ut}$$"
+      +"<p class='eq-label'>Endurance limit of the part (Marin factors; machined surface, $S_{ut}$ in MPa, $d$ in mm):</p>"
+      +"$$S_e = k_a\\, k_b\\, k_c\\, C_R\\, S'_e, \\qquad k_a = 4.51\\, S_{ut}^{-0.265}, \\qquad k_b = 1.189\\, d^{-0.097}$$"
       +"<p class='eq-label'>Fatigue stress-concentration factor and effective alternating stress:</p>"
       +"$$K_f = 1 + q(K_t - 1), \\qquad \\sigma_{a,eff} = K_f\\,\\sigma_a$$"
       +"<p class='eq-label'>Modified Goodman fatigue safety factor:</p>"
-      +"$$N_f = \\frac{1}{\\sigma_{a,eff}/S'_n + \\sigma_m/S_u}$$"
+      +"$$N_f = \\frac{1}{\\sigma_{a,eff}/S_e + \\sigma_m/S_{ut}}$$"
       +"<p class='eq-label'>First-cycle yield safety factor:</p>"
       +"$$N_y = \\frac{S_y}{\\sigma_{a,eff}+\\sigma_m}$$" },
   { label:"Calculate", title:"Calculations (units tracked)",
     html:"<p><strong>Characterize (Page 3.1):</strong></p>"
       +"<div class='calc'>$$\\sigma_m = \\frac{180 + (-180)}{2} = 0\\ \\text{MPa}$$</div>"
       +"<div class='calc'>$$\\sigma_a = \\frac{180 - (-180)}{2} = 180\\ \\text{MPa}, \\qquad R = \\frac{-180}{180} = -1$$</div>"
-      +"<div class='calc'>$$S_n = 0.5\\,S_u = 0.5(496\\ \\text{MPa}) = \\textcolor{#D85A30}{248\\ \\text{MPa}}$$</div>"
-      +"<p><strong>Correct the endurance limit (Page 3.2):</strong></p>"
-      +"<div class='calc'>$$S'_n = C_m\\, C_{st}\\, C_R\\, C_s\\, S_n = (1.0)(1.0)(0.81)(0.85)(248\\ \\text{MPa}) = \\textcolor{#D85A30}{170.8\\ \\text{MPa}}$$</div>"
+      +"<div class='calc'>$$S'_e = 0.5\\,S_{ut} = 0.5(496\\ \\text{MPa}) = \\textcolor{#D85A30}{248\\ \\text{MPa}}$$</div>"
+      +"<p><strong>Apply the Marin factors (Page 3.2):</strong></p>"
+      +"<div class='calc'>$$k_a = 4.51(496)^{-0.265} = 0.871, \\qquad k_b = 1.189(30)^{-0.097} = 0.855, \\qquad k_c = 1\\ \\text{(bending)}$$</div>"
+      +"<div class='calc'>$$S_e = k_a\\, k_b\\, k_c\\, C_R\\, S'_e = (0.871)(0.855)(1)(0.81)(248\\ \\text{MPa}) = \\textcolor{#D85A30}{149.5\\ \\text{MPa}}$$</div>"
       +"<div class='calc'>$$K_f = 1 + q(K_t - 1) = 1 + 0.82(1.8 - 1) = 1.656$$</div>"
       +"<div class='calc'>$$\\sigma_{a,eff} = K_f\\,\\sigma_a = 1.656(180\\ \\text{MPa}) = \\textcolor{#D85A30}{298\\ \\text{MPa}}$$</div>"
       +"<p><strong>Safety factors, $d = 30\\ \\text{mm}$ (Page 3.3):</strong></p>"
-      +"<div class='calc'>$$N_f = \\frac{1}{\\sigma_{a,eff}/S'_n + \\sigma_m/S_u} = \\frac{1}{298/170.8 + 0} = \\frac{170.8}{298} = \\textcolor{#D85A30}{0.57}$$</div>"
+      +"<div class='calc'>$$N_f = \\frac{1}{\\sigma_{a,eff}/S_e + \\sigma_m/S_{ut}} = \\frac{1}{298/149.5 + 0} = \\frac{149.5}{298} = \\textcolor{#D85A30}{0.50}$$</div>"
       +"<div class='calc'>$$N_y = \\frac{S_y}{\\sigma_{a,eff}+\\sigma_m} = \\frac{290\\ \\text{MPa}}{298\\ \\text{MPa}} = \\textcolor{#D85A30}{0.97}$$</div>"
       +"<p>Both are below 1: the shaft fails. <strong>Redesign to $d = 40\\ \\text{mm}$</strong> (bending stress scales as $1/d^3$):</p>"
       +"<div class='calc'>$$\\sigma_a = 180\\left(\\frac{30}{40}\\right)^3 = 75.9\\ \\text{MPa}$$</div>"
       +"<div class='calc'>$$K_f = 1 + 0.82(1.75 - 1) = 1.615, \\qquad \\sigma_{a,eff} = 1.615(75.9) = 122.6\\ \\text{MPa}$$</div>"
-      +"<div class='calc'>$$N_f = \\frac{170.8}{122.6} = \\textcolor{#D85A30}{1.39}, \\qquad N_y = \\frac{290}{122.6} = \\textcolor{#D85A30}{2.37}$$</div>" },
+      +"<p>The larger shaft has a smaller size factor, so $S_e$ must be recomputed:</p>"
+      +"<div class='calc'>$$k_b = 1.189(40)^{-0.097} = 0.831, \\qquad S_e = (0.871)(0.831)(1)(0.81)(248) = 145.4\\ \\text{MPa}$$</div>"
+      +"<div class='calc'>$$N_f = \\frac{145.4}{122.6} = \\textcolor{#D85A30}{1.19}, \\qquad N_y = \\frac{290}{122.6} = \\textcolor{#D85A30}{2.37}$$</div>" },
   { label:"Check", title:"Check for reasonableness",
     html:"<p>Sanity checks:</p><ul class='kv'>"
-      +"<li>Marin factors and the notch cut the usable endurance limit from $S_n = 248$ to $S'_n = 171\\ \\text{MPa}$ (about a third), which is why fatigue governs on rotating machinery.</li>"
-      +"<li>At $d = 30\\ \\text{mm}$ both safety factors are below 1, so failure is expected. Upsizing to $40\\ \\text{mm}$ (33% larger) raises $N_y$ past 2 and $N_f$ from 0.57 to 1.39, consistent with stress scaling as $1/d^3$.</li>"
+      +"<li>The Marin factors cut the usable endurance limit from $S'_e = 248$ to $S_e = 150\\ \\text{MPa}$ (about 40%), and the notch raises the working stress by another 66%, which is why fatigue governs on rotating machinery.</li>"
+      +"<li>At $d = 30\\ \\text{mm}$ both safety factors are below 1, so failure is expected. Upsizing to $40\\ \\text{mm}$ (33% larger) raises $N_y$ past 2 and $N_f$ from 0.50 to 1.19, consistent with stress scaling as $1/d^3$.</li>"
       +"<li>$N_f < N_y$ throughout: fatigue, not yielding, is the governing mode, exactly as expected for reversed loading.</li></ul>" },
   { label:"Result", title:"Result and verdict",
     html:"<table class='results'><tr><th>Design</th><th>$N_f$ (Goodman)</th><th>$N_y$ (yield)</th></tr>"
-      +"<tr><td>$d = 30\\ \\text{mm}$</td><td>0.57 (fail)</td><td>0.97 (fail)</td></tr>"
-      +"<tr><td>$d = 40\\ \\text{mm}$</td><td>1.39</td><td>2.37 (ok)</td></tr></table>"
-      +"<p><strong>Verdict:</strong> the 30 mm shaft fails both checks. At 40 mm yielding is safe but fatigue ($N_f = 1.39$) still falls short of $N_{min} = 2.0$. Because diameter alone is not enough, the efficient next move is a stronger material: SAE 4140 OQT 1000 ($S_u = 1160 \\Rightarrow S_n = 580\\ \\text{MPa}$) would raise $S'_n$ sharply. Improving surface finish or the fillet radius also helps. For reversed loading ($\\sigma_m = 0$) the Goodman check reduces to $N_f = S'_n/\\sigma_{a,eff}$, so every fix either raises $S'_n$ or lowers $\\sigma_{a,eff}$.</p>" }
+      +"<tr><td>$d = 30\\ \\text{mm}$</td><td>0.50 (fail)</td><td>0.97 (fail)</td></tr>"
+      +"<tr><td>$d = 40\\ \\text{mm}$</td><td>1.19</td><td>2.37 (ok)</td></tr></table>"
+      +"<p><strong>Verdict:</strong> the 30 mm shaft fails both checks. At 40 mm yielding is safe but fatigue ($N_f = 1.19$) still falls short of $N_{min} = 2.0$. Because diameter alone is not enough, the efficient next move is a stronger material: SAE 4140 OQT 1000 ($S_{ut} = 1160 \\Rightarrow S'_e = 580\\ \\text{MPa}$, $k_a = 0.695$) would raise $S_e$ to about $270\\ \\text{MPa}$ and $N_f$ to about 2.2. Notice that $k_a$ falls as strength rises: stronger steels are more sensitive to surface finish, so the gain is less than the strength ratio suggests. Improving surface finish or the fillet radius also helps. For reversed loading ($\\sigma_m = 0$) the Goodman check reduces to $N_f = S_e/\\sigma_{a,eff}$, so every fix either raises $S_e$ or lowers $\\sigma_{a,eff}$.</p>" }
 ];
 
 
