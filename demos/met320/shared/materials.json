@@ -1,5 +1,5 @@
 {
- "_source": "Mott, Vavrek, Wang, Machine Elements in Mechanical Design, 6th ed., Appendix 3 (steels) and Appendix 9 (aluminum), as transcribed in MET 320/Mott Appendix Tables. Do not edit by hand; regenerate from those files.",
+ "_source": "Mott, Vavrek, Wang, Machine Elements in Mechanical Design, 6th ed., Appendix 3 (steels) and Appendix 9 (aluminum), as transcribed in MET 320/Mott Appendix Tables. Do not edit by hand; regenerate from those files. Rows without a \"source\" field are exactly as printed in Mott. A row with \"source\" and \"note\" fields is a course correction listed on the MET 320 Errata page (MET 320/Mott Appendix Tables/MET320-Errata-ID-Format.html).",
  "_use": "Canonical material values for MET 320 demos. Every dropdown value in a demo must match a row here. Run check_materials.py after editing any demo.",
  "E_steel_GPa": 207,
  "steels": [
@@ -239,9 +239,11 @@
    "Su_ksi": 75.0,
    "Su_MPa": 517.0,
    "Sy_ksi": 58.0,
-   "Sy_MPa": 340.0,
+   "Sy_MPa": 400.0,
    "elong_pct": 10.0,
-   "HB": 150.0
+   "HB": 150.0,
+   "note": "Course erratum: Mott Appendix 3 prints 340 MPa; 58 ksi x 6.895 = 400 MPa. See MET 320 Errata page.",
+   "source": "MET 320 erratum (corrected conversion of Mott Appendix 3)"
   },
   {
    "sae": "12L13",
