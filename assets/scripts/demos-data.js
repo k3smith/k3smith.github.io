@@ -1,10 +1,10 @@
-// demos-data.js — single source of truth for educational demo indexes and sidebars.
+// demos-data.js: single source of truth for educational demo indexes and sidebars.
 // Copy this file to k3smith.github.io/assets/scripts/demos-data.js
 
 const DEMO_COURSES = [
   {
     id: 'met320',
-    name: 'MET 320 — Machine Elements',
+    name: 'MET 320: Machine Elements',
     term: 'ODU',
     index: '/demos/met320/index.html',
     modules: [
@@ -285,7 +285,7 @@ const DEMO_COURSES = [
   },
   {
     id: 'met475',
-    name: 'MET 475 — Marine Engineering I',
+    name: 'MET 475: Marine Engineering I',
     term: 'ODU',
     index: '/demos/met475/index.html',
     modules: [

@@ -1,11 +1,11 @@
-// examples-data.js — single source of truth for worked-example indexes and sidebars.
+// examples-data.js: single source of truth for worked-example indexes and sidebars.
 // Mirrors demos-data.js. Copy to k3smith.github.io/assets/scripts/examples-data.js
 // To add a worked example: add an entry to the appropriate module's `examples` array.
 
 const EXAMPLE_COURSES = [
   {
     id: 'met320',
-    name: 'MET 320 — Machine Elements',
+    name: 'MET 320: Machine Elements',
     term: 'ODU',
     index: '/examples/met320/index.html',
     modules: [
@@ -296,7 +296,7 @@ const EXAMPLE_COURSES = [
   },
   {
     id: 'met475',
-    name: 'MET 475 — Marine Engineering I',
+    name: 'MET 475: Marine Engineering I',
     term: 'ODU',
     index: '/examples/met475/index.html',
     modules: [

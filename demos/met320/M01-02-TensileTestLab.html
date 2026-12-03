@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Virtual Tensile Test Lab — MET 320</title>
+<title>Virtual Tensile Test Lab, MET 320</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', Arial, sans-serif; background: #ecf1f6; padding: 16px; color: #333; }
@@ -41,8 +41,8 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px;
 <body>
 <div class="card">
   <div class="card-header">
-    <h1>🧪 Virtual Tensile Test Lab — Watch the Curve Being Born</h1>
-    <p>MET 320 · Module 1, Page 1.2 &nbsp;|&nbsp; Drag the slider (or press Run) to pull the specimen. Scrub backward anytime — park exactly on the yield point.</p>
+    <h1>🧪 Virtual Tensile Test Lab: Watch the Curve Being Born</h1>
+    <p>MET 320 · Module 1, Page 1.2 &nbsp;|&nbsp; Drag the slider (or press Run) to pull the specimen. Scrub backward anytime, and park exactly on the yield point.</p>
   </div>
 
   <div class="stage">
@@ -74,10 +74,10 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px;
   <div class="caption" id="caption"></div>
 
   <div class="cascade-bar">
-    <strong>What to notice:</strong> the machine only ever measures two things — force and extension. Everything
+    <strong>What to notice:</strong> the machine only ever measures two things: force and extension. Everything
     on the right is those two numbers divided by constants (A₀ and L₀). Compare materials: steel announces yielding
     with a plateau; aluminum never does (that's why the 0.2% offset exists); cast iron gives no warning at all;
-    rubber isn't even trying to be linear. <em>Specimen deformation is exaggerated for visibility — the note under
+    rubber isn't even trying to be linear. <em>Specimen deformation is exaggerated for visibility; the note under
     the specimen shows the scale factor.</em>
   </div>
 </div>
@@ -109,17 +109,17 @@ const MATS = {
     },
     events: [
       { eps: 0.0008, key: 'PL', name: 'Proportional limit', dy: -14,
-        text: '<strong>Elastic region.</strong> Stress is proportional to strain (slope = E). Atomic bonds are stretching like springs — release the load and the specimen returns to its exact original length.' },
+        text: '<strong>Elastic region.</strong> Stress is proportional to strain (slope = E). Atomic bonds are stretching like springs: release the load and the specimen returns to its exact original length.' },
       { eps: 207 / 207000, key: 'Sy', name: 'Yield, Sy = 207 MPa', dy: -14,
-        text: '<strong>Yield point.</strong> Dislocations begin to move — permanent (plastic) deformation starts. Note the flat plateau: classic low-carbon steel behavior. Design goal for ductile parts: stay below this line.' },
+        text: '<strong>Yield point.</strong> Dislocations begin to move, and permanent (plastic) deformation starts. Note the flat plateau: classic low-carbon steel behavior. Design goal for ductile parts: stay below this line.' },
       { eps: 0.06, key: 'SH', name: 'strain hardening', dy: -14,
         text: '<strong>Strain hardening.</strong> The metal deforms plastically everywhere along the gauge length, getting stronger as dislocations tangle. The curve climbs toward the ultimate strength.' },
       { eps: 0.17, key: 'Su', name: 'Ultimate, Su = 379 MPa', dy: -14,
-        text: '<strong>Ultimate tensile strength.</strong> The peak of the engineering curve. From here on, deformation localizes — watch the specimen begin to <em>neck</em> in one spot.' },
+        text: '<strong>Ultimate tensile strength.</strong> The peak of the engineering curve. From here on, deformation localizes: watch the specimen begin to <em>neck</em> in one spot.' },
       { eps: 0.21, key: 'NK', name: 'necking', dy: 16,
-        text: '<strong>Necking.</strong> All further stretching happens at the thinning neck. Engineering stress FALLS because we still divide by the original area A₀ — the true stress at the neck is actually still rising.' },
+        text: '<strong>Necking.</strong> All further stretching happens at the thinning neck. Engineering stress FALLS because we still divide by the original area A₀; the true stress at the neck is actually still rising.' },
       { eps: 0.25, key: 'X', name: 'fracture', dy: 16,
-        text: '<strong>Fracture — cup-and-cone.</strong> The neck can no longer carry the load. Total elongation ≈ 25%: very ductile, lots of visible warning before failure.' },
+        text: '<strong>Fracture: cup-and-cone.</strong> The neck can no longer carry the load. Total elongation ≈ 25%: very ductile, lots of visible warning before failure.' },
     ],
   },
   alum: {
@@ -143,7 +143,7 @@ const MATS = {
     },
     events: [
       { eps: 0.0025, key: 'PL', name: 'Proportional limit', dy: -14,
-        text: '<strong>Elastic region</strong> — but look at the slope: E = 69 GPa, one-third of steel. Same load, three times the stretch. Stiffness and strength are different properties.' },
+        text: '<strong>Elastic region</strong>, but look at the slope: E = 69 GPa, one-third of steel. Same load, three times the stretch. Stiffness and strength are different properties.' },
       { eps: 0.006, key: 'Sy', name: '0.2% offset yield ≈ 276 MPa', dy: -14,
         text: '<strong>No sharp yield point!</strong> Aluminum transitions smoothly from elastic to plastic. That is why S<sub>y</sub> is defined by the <em>0.2% offset method</em>: draw a line parallel to the elastic slope starting at ε = 0.002 and use the intersection.' },
       { eps: 0.10, key: 'Su', name: 'Ultimate, Su = 310 MPa', dy: -14,
@@ -159,10 +159,10 @@ const MATS = {
     events: [
       { eps: 0.001, key: 'NL', name: 'nonlinear from the start', dy: -14,
         text: '<strong>No true elastic line.</strong> The graphite flakes inside gray iron act like internal cracks, so the curve bends from the very beginning. E is quoted as a secant value.' },
-      { eps: 0.0045, key: 'W', name: '(no yield, no warning)', dy: -14,
+      { eps: 0.0045, key: 'W', name: '(no yield, no warning)', dy: 18,
         text: '<strong>No yield point, no plateau, no necking.</strong> The specimen looks completely unchanged... right up until it doesn\'t. This is why brittle materials are designed against S<sub>u</sub> with larger safety factors.' },
-      { eps: 0.006, key: 'X', name: 'sudden fracture, Su = 214 MPa', dy: 16,
-        text: '<strong>BANG — sudden flat fracture</strong> at only 0.6% strain, with zero visible warning. Compare the fracture surface: flat and granular, not cup-and-cone. Total strain is 40× less than the steel.' },
+      { eps: 0.006, key: 'X', name: 'sudden fracture, Su = 214 MPa', dy: -10,
+        text: '<strong>BANG: sudden flat fracture</strong> at only 0.6% strain, with zero visible warning. Compare the fracture surface: flat and granular, not cup-and-cone. Total strain is 40× less than the steel.' },
     ],
   },
   rubber: {
@@ -170,12 +170,12 @@ const MATS = {
     exag: 0.35, ductile: false, color: '#b05a10',
     fn: e => { const x = e / 3.0; return 15 * (0.45 * Math.pow(x, 0.7) + 0.55 * Math.pow(x, 3.2)); },
     events: [
-      { eps: 0.4, key: 'HE', name: 'hyperelastic — recoverable', dy: -14,
+      { eps: 0.4, key: 'HE', name: 'hyperelastic, recoverable', dy: -14,
         text: '<strong>Not linear, yet still elastic.</strong> Long polymer chains uncoil. Release the load anywhere along here and the specimen snaps back. "Elastic" does not have to mean "linear."' },
       { eps: 2.2, key: 'ST', name: 'chain stiffening', dy: -14,
         text: '<strong>Stiffening.</strong> The chains are nearly fully uncoiled; now the covalent backbone itself is being stretched, so the curve turns sharply upward.' },
       { eps: 3.0, key: 'X', name: 'fracture at ε = 300%', dy: 16,
-        text: '<strong>Fracture at 300% strain</strong> — the specimen stretched to 4× its length. Note the stress axis: 15 MPa, twenty times lower than the metals. Completely different material physics, same two measurements: F and ΔL.' },
+        text: '<strong>Fracture at 300% strain</strong>: the specimen stretched to 4× its length. Note the stress axis: 15 MPa, twenty times lower than the metals. Completely different material physics, same two measurements: F and ΔL.' },
     ],
   },
 };
@@ -354,7 +354,7 @@ function drawChart() {
 
   const { i, e, s } = cur();
 
-  // ghost of the full curve (faint) so students see what's coming is NOT shown — curve reveals itself
+  // ghost of the full curve (faint) so students see what's coming is NOT shown; curve reveals itself
   // curve drawn up to current time
   c.strokeStyle = mat.color; c.lineWidth = 2.6; c.lineJoin = 'round';
   c.beginPath();
@@ -413,7 +413,7 @@ function updateText() {
   document.getElementById('roSig').textContent = s.toFixed(0) + ' MPa';
   document.getElementById('roEps').textContent = e.toFixed(4);
 
-  let text = '<strong>Ready.</strong> Press Run, or drag the slider. The crosshead pulls the specimen at constant speed while the machine records force F and extension ΔL — the only two things any tensile test ever measures.';
+  let text = '<strong>Ready.</strong> Press Run, or drag the slider. The crosshead pulls the specimen at constant speed while the machine records force F and extension ΔL, the only two things any tensile test ever measures.';
   for (const ev of mat.events) if (e + 1e-9 >= ev.eps) text = ev.text;
   document.getElementById('caption').innerHTML = text;
 }
