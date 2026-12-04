@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathFest Activities | Katherine Smith</title>
+  <meta name="description" content="Free, printable hands-on math activities from the ODU Math Festival, with student sheets and leader guides for teachers." />
+  <link rel="stylesheet" href="mathfest.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EGPQ4HEBNW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-EGPQ4HEBNW');
+  </script>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">ODU Math Festival</p>
+      <h1>MathFest Activities</h1>
+      <p class="lede">
+        Hands-on math games and puzzles from the Old Dominion University Math Festival.
+        Each activity has several levels, so students of any grade can start playing right away
+        and keep going as far as they like. Download the student sheets and leader guides below
+        to run them in your classroom or at home.
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="note">
+      <h2>Using these materials</h2>
+      <p>
+        <strong>Student sheets</strong> are meant to be printed (laminating them lets you reuse them).
+        <strong>Leader guides</strong> include solutions, teaching tips, and the math behind each level, so share
+        those with the adults running the activity rather than with students.
+      </p>
+      <p>
+        Interested in hosting a MathFest at your school? Visit the
+        <a href="https://www.odu.edu/math/math-festival">ODU Math Festival page</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="current-heading">
+      <h2 id="current-heading">This year’s activities</h2>
+      <div id="current" class="grid"></div>
+    </section>
+
+    <section aria-labelledby="past-heading">
+      <h2 id="past-heading">From past festivals</h2>
+      <div id="past" class="grid"></div>
+    </section>
+
+    <p class="back"><a href="/index.html">← Back to Home</a></p>
+  </main>
+
+  <script src="activities.js"></script>
+  <script>
+    function card(a) {
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.id = a.id;
+      const files = a.files.map(f =>
+        `<a class="file${f.leader ? ' leader' : ''}" href="${f.href}" target="_blank" rel="noopener">
+           <span>${f.label}</span><span class="meta">PDF · ${f.pages} pages</span>
+         </a>`).join('');
+      const play = a.interactive
+        ? `<a class="play" href="${a.interactive}">Play online →</a>`
+        : `<span class="soon">Interactive version coming soon</span>`;
+      el.innerHTML = `
+        <h3>${a.name}</h3>
+        <p class="tagline">${a.tagline}</p>
+        <p>${a.description}</p>
+        <ul class="topics">${a.topics.map(t => `<li>${t}</li>`).join('')}</ul>
+        <p class="materials"><strong>You’ll need:</strong> ${a.materials}</p>
+        <div class="files">${files}</div>
+        <div class="foot">${play}</div>`;
+      return el;
+    }
+    const current = document.getElementById('current');
+    const past = document.getElementById('past');
+    MATHFEST_ACTIVITIES.forEach(a => (a.retired ? past : current).appendChild(card(a)));
+    if (!past.children.length) past.parentElement.hidden = true;
+  </script>
+</body>
+</html>

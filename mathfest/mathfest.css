@@ -1,0 +1,75 @@
+:root {
+  --navy: #003057;
+  --sky: #98c5ea;
+  --bg: #f6f8fb;
+  --card: #ffffff;
+  --text: #1c2430;
+  --muted: #5a6575;
+  --line: #dde3ea;
+  --chip: #e8f1fa;
+  --accent: #0a6ebd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1620;
+    --card: #17212e;
+    --text: #e6ebf1;
+    --muted: #9aa7b6;
+    --line: #2a3747;
+    --chip: #1f3045;
+    --accent: #7fb8e6;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+a { color: var(--accent); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+.hero { background: var(--navy); color: #fff; padding: 48px 0 40px; }
+.hero h1 { margin: 4px 0 12px; font-size: clamp(2rem, 5vw, 2.8rem); }
+.eyebrow { margin: 0; color: var(--sky); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; }
+.lede { max-width: 720px; margin: 0; font-size: 1.08rem; color: #e3edf7; }
+
+h2 { margin: 40px 0 16px; font-size: 1.4rem; }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.card h3 { margin: 0 0 4px; font-size: 1.25rem; }
+.card p { margin: 0 0 12px; }
+.tagline { color: var(--muted); font-style: italic; }
+.topics { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.topics li { background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: .82rem; }
+.materials { font-size: .92rem; color: var(--muted); }
+
+.files { display: grid; gap: 8px; margin-top: auto; }
+.file {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  text-decoration: none; color: var(--text); font-weight: 600;
+}
+.file:hover { border-color: var(--accent); }
+.file::before { content: "⬇"; color: var(--accent); margin-right: 4px; }
+.file span:first-of-type { flex: 1; }
+.file.leader { background: var(--chip); }
+.meta { font-weight: 400; font-size: .82rem; color: var(--muted); white-space: nowrap; }
+
+.foot { margin-top: 12px; font-size: .9rem; }
+.soon { color: var(--muted); }
+.play { font-weight: 700; text-decoration: none; }
+
+.note { margin-top: 24px; }
+.note p { max-width: 760px; }
+.back { margin: 40px 0; }
