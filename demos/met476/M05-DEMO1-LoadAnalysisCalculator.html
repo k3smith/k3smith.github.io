@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo 5.1: Load Analysis Calculator | MET 476</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#fff;line-height:1.5;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 24px}
+.banner{background:#1F3A5F;color:#fff;padding:14px 18px;border-bottom:4px solid #D85A30;margin:0 0 12px}
+.banner p{margin:0;font-size:.95em}
+h1{font-size:1.45em;margin:2px 0 4px;line-height:1.25}
+h2{font-size:1.2em;color:#1F3A5F;border-bottom:2px solid #D85A30;padding-bottom:2px;margin:18px 0 8px}
+h3{font-size:1.05em;color:#1F3A5F;margin:14px 0 6px}
+.panel{background:#E7EDF4;border-left:4px solid #1F3A5F;padding:10px 14px;margin:12px 0;border-radius:4px}
+.result{background:#E7EDF4;border-left:6px solid #D85A30;padding:10px 14px;margin:12px 0;border-radius:4px}
+.badge{display:inline-block;background:#fff;color:#1F3A5F;border:2px solid #D85A30;padding:1px 8px;border-radius:12px;font-weight:bold;font-size:.85em}
+button,select,input{font:inherit}
+button{background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;padding:8px 14px;border-radius:4px;cursor:pointer;min-height:44px;margin:2px 4px 2px 0}
+button.secondary{background:#fff;color:#1F3A5F}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #D85A30;outline-offset:2px}
+input[type=number]{width:5.2em;padding:4px;border:1px solid #5a6b80;border-radius:3px}
+input[aria-invalid=true]{border:2px solid #9B2C0F;background:#fdeeea}
+select{padding:6px;border:1px solid #5a6b80;border-radius:3px;max-width:100%}
+.scroll{overflow-x:auto;margin:8px 0}
+.scroll.tall{max-height:420px;overflow-y:auto;border:1px solid #b8c4d3}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #b8c4d3;padding:5px 7px;text-align:right;vertical-align:top}
+th{background:#1F3A5F;color:#fff;font-weight:bold}
+.tall th{position:sticky;top:0}
+td.l,th.l{text-align:left}
+tr.total td{font-weight:bold;background:#E7EDF4}
+tr.sel td{background:#fbe6dd}
+.eq{text-align:center;font-size:1.08em;margin:8px 0;overflow-x:auto}
+.pass{color:#1E6B34;font-weight:bold}
+.fail{color:#9B2C0F;font-weight:bold}
+.err{color:#9B2C0F;font-weight:bold}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #b8c4d3;z-index:2}
+.nav .ind{margin-left:auto;font-weight:bold;color:#1F3A5F}
+.step{margin-bottom:8px}
+.step h2:focus{outline:3px solid #D85A30}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.small{font-size:.9em}
+.sources li{margin-bottom:4px}
+dl.terms dt{font-weight:bold;color:#1F3A5F}
+dl.terms dd{margin:0 0 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.field label{display:block;font-weight:bold;color:#1F3A5F}
+.field .hint{font-size:.85em;display:block}
+@media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
+@media print{.nav{display:none}.step[hidden]{display:block !important}}
+</style>
+</head>
+<body>
+<header class="banner">
+<p>MET 476 Marine Engineering II &middot; Module 5, Topic 5 &middot; M05-DEMO1</p>
+<h1>Demo 5.1: Load Analysis Calculator</h1>
+<p>Time: about 15 minutes</p>
+</header>
+<main class="wrap">
+<div class="panel">
+<p><strong>Purpose:</strong> change load factors, generator size, and the loading limit, and see how many generator sets must run in each operating condition. <strong>Goes with:</strong> Module 5, Topic 5 (MLO5.5). <strong>Time:</strong> about 15 minutes.</p>
+<p><strong>Vessel:</strong> the worked vessel (WV) load list, <strong>course data</strong>. The preset "WV as built" gives the numbers in Worked Example 5.2.</p>
+<p>Try: set the bow thruster's maneuvering load factor to 0 and see which condition governs; switch to 706 kVA sets; lower the loading limit to 70 %.</p>
+</div>
+<h2>Settings</h2>
+<div class="grid">
+<div class="field"><label for="gen">Generator set size</label>
+<select id="gen">
+<option value="368">368 kVA (Baudouin 6M21.3 IMO III, marine)</option>
+<option value="706">706 kVA (Caterpillar C18, marine)</option>
+<option value="2250">2,250 kVA (ABB AMG 0450, industrial rating)</option>
+</select>
+<span class="hint">Rated pf 0.8, so kW per set = kVA &times; 0.8: <strong><span id="setkw"></span> kW</strong>.</span></div>
+<div class="field"><label for="lim">Loading limit per running set (%)</label>
+<input type="number" id="lim" min="60" max="100" step="1" value="85" aria-describedby="limHint">
+<span class="hint" id="limHint">60 to 100 %. Course rule: 85 %.</span></div>
+<div class="field"><span class="field"><strong style="color:#1F3A5F">Preset</strong></span><br>
+<button type="button" id="preset">WV as built</button>
+<button type="button" id="zero" class="secondary">All load factors 0</button></div>
+</div>
+<p id="msg" class="err" role="alert"></p>
+
+<h2>Results</h2>
+<div class="scroll" aria-live="polite"><table><caption class="small">Design load and sets running by condition</caption>
+<thead><tr><th class="l" scope="col">Condition</th><th scope="col">Sum (kW)</th><th scope="col">Design (kW)</th><th scope="col">Sets running</th><th scope="col">Loading per set</th></tr></thead>
+<tbody id="tOut"></tbody></table></div>
+<p aria-live="polite"><strong>Ship's service sets installed: <span id="inst"></span></strong> <span id="instNote" class="small"></span></p>
+<p id="zeroMsg" aria-live="polite"></p>
+<div id="chart"></div>
+<p class="small">Design load = sum &times; 1.02 (network losses) &times; 1.15 (design margin), MARAD NSMV electrical load analysis. Sets running = design load / (limit &times; kW per set), rounded up. Installed = largest number running + 1, so the largest set can be stopped (46 CFR 111.10-4(b)). The emergency condition is carried by the emergency generator (46 CFR 112.05-5) and is not counted.</p>
+
+<h2>Load factors</h2>
+<p>Each load factor is the fraction of connected kW drawn in that condition, 0 to 1 in steps of 0.05. Edit any cell; results update at once.</p>
+<p class="small">Connected kW is the nameplate rating: shaft kW for motors, input kW for heaters and lighting. Like the course load list, this analysis sums those ratings as electrical demand and leaves out motor efficiency. That is a course simplification; a full load analysis divides each motor's shaft kW by its efficiency to get electrical input kW, which would raise the motor loads by a few percent.</p>
+<div class="scroll tall" tabindex="0" role="region" aria-label="Editable load list, scrollable">
+<table><caption class="small">WV load list (course data), editable load factors</caption>
+<thead><tr><th class="l" scope="col">Consumer</th><th scope="col">Connected kW each</th><th scope="col">Qty</th><th scope="col">At sea</th><th scope="col">Man.</th><th scope="col">Port</th><th scope="col">Emerg.</th></tr></thead>
+<tbody id="tIn"></tbody></table></div>
+
+<h2>What to notice</h2>
+<ul>
+<li>One large consumer (the bow thruster) sets the number of generators for the whole ship.</li>
+<li>Sets running jumps in whole steps, so a small load change can add a whole set, and the loading per set falls.</li>
+<li>Bigger sets mean fewer running, but each runs lightly loaded at sea, where the ship spends most of its time.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul class="sources small">
+<li>U.S. MARAD and Herbert Engineering, <em>NSMV Phase 3 Design: Electrical Load Analysis</em> (method, 2 % losses, 15 % margin). Free to read.</li>
+<li>Baudouin 6M21.3 IMO III marine generator set datasheet (368 kVA at 60 Hz); Caterpillar C18 marine generator set (325 to 706 kVA); ABB AMG 0450 generator specification (2,250 kVA, pf 0.8, an industrial rating). Public reference sheets.</li>
+<li>46 CFR 111.10-4(b) and 112.05-5 (eCFR). Free to read.</li>
+<li>Loading limit 85 %: course rule. WV load list: course data.</li>
+</ul>
+</main>
+<script>
+
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+function selfTest(id,checks){
+  // Hidden self-test: each check is [label, computed value, expected value, tolerance, expected display (optional), display digits]
+  var fails=0;
+  checks.forEach(function(c){
+    var ok=Math.abs(c[1]-c[2])<=c[3]+1e-9;
+    if(c[4]!==undefined){ok=ok&&(fmt(c[1],c[5])===c[4]);}
+    if(!ok){fails++;console.error(id+' self-test FAIL: '+c[0]+' computed '+c[1]+' expected '+c[2]+(c[4]!==undefined?' ('+c[4]+')':''));}
+  });
+  if(fails===0){console.info(id+' self-test: all '+checks.length+' checks passed');}
+  else{console.error(id+' self-test: '+fails+' of '+checks.length+' checks FAILED');}
+  window.__selfTest={id:id,checks:checks.length,fails:fails};
+  document.documentElement.setAttribute('data-selftest',fails===0?'pass '+checks.length:'FAIL '+fails+'/'+checks.length);
+  return fails;
+}
+
+
+var BASE=[["Main engine LO pump", 30, 2, 0.5, 0.5, 0.0, 0.0], ["Main engine HT/LT FW pump", 22, 2, 0.5, 0.5, 0.0, 0.0], ["Main SW cooling pump", 30, 2, 0.5, 0.5, 0.25, 0.0], ["Fuel oil supply/booster", 5, 2, 0.5, 0.5, 0.0, 0.0], ["Fuel oil purifier", 11, 2, 0.5, 0.5, 0.25, 0.0], ["CPP hydraulic pump", 15, 2, 0.5, 0.5, 0.0, 0.0], ["Steering gear pump", 11, 2, 0.3, 0.5, 0.0, 0.5], ["Starting air compressor", 22, 2, 0.05, 0.5, 0.05, 0.0], ["Engine room supply fan", 15, 2, 0.6, 0.8, 0.5, 0.0], ["Fire and general service pump", 30, 2, 0.05, 0.05, 0.05, 0.5], ["Emergency fire pump", 18, 1, 0.0, 0.0, 0.0, 1.0], ["Ballast pump", 30, 1, 0.1, 0.1, 0.6, 0.0], ["Bilge pump", 7, 1, 0.1, 0.1, 0.1, 0.1], ["Deck crane (40 t), hydraulic", 110, 2, 0.0, 0.0, 0.6, 0.0], ["Bow thruster", 300, 1, 0.0, 0.7, 0.0, 0.0], ["Mooring winches", 30, 2, 0.0, 0.4, 0.1, 0.0], ["HVAC plant", 45, 1, 0.6, 0.6, 0.7, 0.0], ["Galley", 40, 1, 0.4, 0.4, 0.4, 0.0], ["Provision refrigeration", 10, 1, 0.6, 0.6, 0.6, 0.0], ["Lighting (normal)", 25, 1, 0.7, 0.7, 0.8, 0.0], ["Emergency lighting", 6, 1, 1.0, 1.0, 1.0, 1.0], ["Navigation and communication", 8, 1, 1.0, 1.0, 0.5, 1.0], ["Sewage and fresh water", 10, 1, 0.5, 0.5, 0.5, 0.0]];
+var COND=['At sea','Maneuvering','In port (cargo)','Emergency'], SHORT=['At sea','Maneuvering','In port'];
+var PF=0.8, LOSS=0.02, MARGIN=0.15;
+var LF=BASE.map(function(r){return r.slice(3,7);});
+function compute(lf,genKVA,lim){
+  var unit=genKVA*PF, sums=[0,0,0,0];
+  BASE.forEach(function(r,i){for(var k=0;k<4;k++)sums[k]+=r[1]*r[2]*lf[i][k];});
+  var des=sums.map(function(s){return s*(1+LOSS)*(1+MARGIN);});
+  var n=des.slice(0,3).map(function(d){return Math.ceil(d/(lim*unit)-1e-12);});
+  var load=n.map(function(m,i){return m>0?des[i]/(m*unit):0;});
+  var nmax=Math.max.apply(null,n);
+  return {unit:unit,sums:sums,des:des,n:n,load:load,inst:nmax>0?nmax+1:0};
+}
+var tIn=document.getElementById('tIn');
+BASE.forEach(function(r,i){
+  var tr=document.createElement('tr'), h='<td class="l">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td>';
+  for(var k=0;k<4;k++){h+='<td><input type="number" min="0" max="1" step="0.05" id="lf_'+i+'_'+k+'" aria-label="'+r[0]+', '+COND[k]+' load factor"></td>';}
+  tr.innerHTML=h; tIn.appendChild(tr);
+});
+function fill(){BASE.forEach(function(r,i){for(var k=0;k<4;k++){var e=document.getElementById('lf_'+i+'_'+k);e.value=LF[i][k].toFixed(2);e.setAttribute('aria-invalid','false');}});}
+function readInputs(){
+  var bad=[];
+  BASE.forEach(function(r,i){for(var k=0;k<4;k++){var e=document.getElementById('lf_'+i+'_'+k), v=parseFloat(e.value);
+    var ok=e.value!==''&&isFinite(v)&&v>=0&&v<=1; e.setAttribute('aria-invalid',ok?'false':'true');
+    if(ok)LF[i][k]=v; else bad.push(r[0]+' ('+COND[k]+')');}});
+  var le=document.getElementById('lim'), lv=parseFloat(le.value), lok=isFinite(lv)&&lv>=60&&lv<=100;
+  le.setAttribute('aria-invalid',lok?'false':'true'); if(!lok)bad.push('loading limit (60 to 100 %)');
+  return {bad:bad,lim:lv/100,gen:parseFloat(document.getElementById('gen').value)};
+}
+function chart(res,lim){
+  var W=640,H=280,L=60,B=230,T=20,maxv=0;
+  for(var i=0;i<3;i++){maxv=Math.max(maxv,res.des[i],res.n[i]*res.unit);} if(maxv<=0)maxv=1; maxv*=1.08;
+  var raw=maxv/4, p10=Math.pow(10,Math.floor(Math.log10(raw))), mm=raw/p10, step=(mm<=1?1:mm<=2?2:mm<=2.5?2.5:mm<=5?5:10)*p10; maxv=Math.ceil(maxv/step)*step;
+  var bw=110, gap=(W-L-20-3*bw)/3, y=function(v){return B-(B-T)*v/maxv;};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-labelledby="chT chD"><title id="chT">Design load and running capacity by condition</title><desc id="chD">';
+  for(var i=0;i<3;i++){s+=SHORT[i]+': design load '+fmt(res.des[i],1)+' kW, '+res.n[i]+' sets running, capacity '+fmt(res.n[i]*res.unit,1)+' kW, limit line '+fmt(res.n[i]*res.unit*lim,1)+' kW. ';}
+  s+='</desc><g font-family="Arial" font-size="13" fill="#222">';
+  var ticks=[];for(var tv=0;tv<=maxv+1e-9;tv+=step)ticks.push(tv);ticks.forEach(function(v){var yy=y(v);s+='<line x1="'+L+'" x2="'+(W-10)+'" y1="'+yy+'" y2="'+yy+'" stroke="#d5dde7"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end">'+fmt(v,0)+'</text>';});
+  s+='<text x="12" y="'+(T+(B-T)/2)+'" transform="rotate(-90 12 '+(T+(B-T)/2)+')" text-anchor="middle">kW</text>';
+  for(var i=0;i<3;i++){
+    var x=L+gap/2+i*(bw+gap), d=res.des[i], cap=res.n[i]*res.unit;
+    s+='<rect x="'+x+'" y="'+y(d)+'" width="'+bw+'" height="'+Math.max(0,B-y(d))+'" fill="#1F3A5F" rx="4"><title>'+SHORT[i]+': design '+fmt(d,1)+' kW</title></rect>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(y(d)-6)+'" text-anchor="middle" font-weight="bold">'+fmt(d,1)+'</text>';
+    if(res.n[i]>0){
+      s+='<line x1="'+(x-10)+'" x2="'+(x+bw+10)+'" y1="'+y(cap)+'" y2="'+y(cap)+'" stroke="#D85A30" stroke-width="3"><title>'+res.n[i]+' sets: '+fmt(cap,1)+' kW</title></line>';
+      s+='<line x1="'+(x-10)+'" x2="'+(x+bw+10)+'" y1="'+y(cap*lim)+'" y2="'+y(cap*lim)+'" stroke="#D85A30" stroke-width="2" stroke-dasharray="5 4"/>';
+      s+='<text x="'+(x+bw/2)+'" y="'+(y(cap)-6)+'" text-anchor="middle" fill="#1F3A5F">'+res.n[i]+(res.n[i]===1?' set':' sets')+'</text>';
+    }
+    s+='<text x="'+(x+bw/2)+'" y="'+(B+18)+'" text-anchor="middle">'+SHORT[i]+'</text>';
+  }
+  s+='<line x1="'+L+'" x2="'+(W-10)+'" y1="'+B+'" y2="'+B+'" stroke="#222"/>';
+  s+='<rect x="'+L+'" y="'+(H-22)+'" width="14" height="12" fill="#1F3A5F" rx="2"/><text x="'+(L+20)+'" y="'+(H-12)+'">design load</text>';
+  s+='<line x1="'+(L+130)+'" x2="'+(L+160)+'" y1="'+(H-16)+'" y2="'+(H-16)+'" stroke="#D85A30" stroke-width="3"/><text x="'+(L+166)+'" y="'+(H-12)+'">rated kW of sets running</text>';
+  s+='<line x1="'+(L+350)+'" x2="'+(L+380)+'" y1="'+(H-16)+'" y2="'+(H-16)+'" stroke="#D85A30" stroke-width="2" stroke-dasharray="5 4"/><text x="'+(L+386)+'" y="'+(H-12)+'">loading limit</text>';
+  return s+'</g></svg>';
+}
+function update(){
+  var inp=readInputs(), msg=document.getElementById('msg');
+  if(inp.bad.length){msg.textContent='Load factors must be from 0 to 1, and the loading limit from 60 to 100 %. Fix: '+inp.bad.slice(0,3).join('; ')+(inp.bad.length>3?' and '+(inp.bad.length-3)+' more':'')+'. Results show the last valid inputs.';}
+  else msg.textContent='';
+  if(inp.bad.length)return;
+  var res=compute(LF,inp.gen,inp.lim);
+  setText('setkw',fmt(res.unit,1));
+  var tb=document.getElementById('tOut'); tb.innerHTML='';
+  COND.forEach(function(c,i){var tr=document.createElement('tr');
+    tr.innerHTML='<td class="l">'+c+'</td><td>'+fmt(res.sums[i],1)+'</td><td>'+fmt(res.des[i],1)+'</td>'+
+     (i<3?'<td>'+res.n[i]+'</td><td>'+(res.n[i]>0?fmt(100*res.load[i],1)+' %':'none running')+'</td>':'<td colspan="2" class="l">Emergency generator</td>');
+    tb.appendChild(tr);});
+  setText('inst',res.inst);
+  setText('instNote',res.inst>0?'(largest number running, '+(res.inst-1)+', plus one)':'');
+  var allZero=res.n.every(function(m){return m===0;});
+  setText('zeroMsg',allZero?'No ship\'s service load in any condition: 0 sets running, nothing to install.':'');
+  document.getElementById('chart').innerHTML=chart(res,inp.lim);
+}
+document.getElementById('tIn').addEventListener('input',update);
+document.getElementById('lim').addEventListener('input',update);
+document.getElementById('gen').addEventListener('change',update);
+document.getElementById('preset').addEventListener('click',function(){LF=BASE.map(function(r){return r.slice(3,7);});document.getElementById('gen').value='368';document.getElementById('lim').value='85';fill();update();});
+document.getElementById('zero').addEventListener('click',function(){LF=BASE.map(function(){return [0,0,0,0];});fill();update();});
+fill(); update();
+// Hidden self-test against the M05-DEMO1 brief and M05-WE2 (m5_numbers.py)
+(function(){
+  var lf0=BASE.map(function(r){return r.slice(3,7);});
+  var a=compute(lf0,368,0.85), b=compute(lf0,706,0.85), z=compute(BASE.map(function(){return [0,0,0,0];}),368,0.85);
+  var e=document.getElementById('lf_0_0'); var old=e.value; e.value='1.2'; var rej=readInputs().bad.length>0; e.value=old; readInputs();
+  selfTest('M05-DEMO1',[
+   ['Sum sea',a.sums[0],232.0,0.1,'232.0',1],['Design sea',a.des[0],272.1,0.1,'272.1',1],['Sets sea',a.n[0],2,0],['Loading sea',100*a.load[0],46.2,0.1,'46.2',1],
+   ['Sum man',a.sums[1],496.2,0.1,'496.2',1],['Design man',a.des[1],582.0,0.1,'582.0',1],['Sets man',a.n[1],3,0],['Loading man',100*a.load[1],65.9,0.1,'65.9',1],
+   ['Sum port',a.sums[2],285.9,0.1,'285.9',1],['Design port',a.des[2],335.4,0.1,'335.4',1],['Sets port',a.n[2],2,0],['Loading port',100*a.load[2],57.0,0.1,'57.0',1],
+   ['Sum emerg',a.sums[3],73.7,0.1,'73.7',1],['Design emerg',a.des[3],86.5,0.1,'86.5',1],['Installed',a.inst,4,0],
+   ['706 kVA maneuvering sets',b.n[1],2,0],['706 kVA ratio 1.21',b.des[1]/(0.85*b.unit),1.21,0.005],
+   ['All zero: sets running',z.n[0]+z.n[1]+z.n[2],0,0],['Load factor 1.2 rejected',rej?1:0,1,0]
+  ]);
+})();
+
+</script>
+</body>
+</html>

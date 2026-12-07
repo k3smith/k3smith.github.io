@@ -20,7 +20,7 @@ const MATHFEST_ACTIVITIES = [
       { label: 'Student sheets', href: 'files/tower-of-rings/tower-of-rings-student.pdf', pages: 8 },
       { label: 'Leader guide', href: 'files/tower-of-rings/tower-of-rings-leader-guide.pdf', pages: 14, leader: true },
     ],
-    interactive: null,
+    interactive: 'interactive/tower-of-rings/',
   },
   {
     id: 'last-chip',

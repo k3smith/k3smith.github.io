@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worked Example 6.3: Pneumatic Valve Actuator | MET 476</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#fff;line-height:1.5;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 24px}
+.banner{background:#1F3A5F;color:#fff;padding:14px 18px;border-bottom:4px solid #D85A30;margin:0 0 12px}
+.banner p{margin:0;font-size:.95em}
+h1{font-size:1.45em;margin:2px 0 4px;line-height:1.25}
+h2{font-size:1.2em;color:#1F3A5F;border-bottom:2px solid #D85A30;padding-bottom:2px;margin:18px 0 8px}
+h3{font-size:1.05em;color:#1F3A5F;margin:14px 0 6px}
+.panel{background:#E7EDF4;border-left:4px solid #1F3A5F;padding:10px 14px;margin:12px 0;border-radius:4px}
+.result{background:#E7EDF4;border-left:6px solid #D85A30;padding:10px 14px;margin:12px 0;border-radius:4px}
+.badge{display:inline-block;background:#fff;color:#1F3A5F;border:2px solid #D85A30;padding:1px 8px;border-radius:12px;font-weight:bold;font-size:.85em}
+button,select,input{font:inherit}
+button{background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;padding:8px 14px;border-radius:4px;cursor:pointer;min-height:44px;margin:2px 4px 2px 0}
+button.secondary{background:#fff;color:#1F3A5F}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #D85A30;outline-offset:2px}
+input[type=number]{width:5.2em;padding:4px;border:1px solid #5a6b80;border-radius:3px}
+input[aria-invalid=true]{border:2px solid #9B2C0F;background:#fdeeea}
+select{padding:6px;border:1px solid #5a6b80;border-radius:3px;max-width:100%}
+.scroll{overflow-x:auto;margin:8px 0}
+.scroll.tall{max-height:420px;overflow-y:auto;border:1px solid #b8c4d3}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #b8c4d3;padding:5px 7px;text-align:right;vertical-align:top}
+th{background:#1F3A5F;color:#fff;font-weight:bold}
+.tall th{position:sticky;top:0}
+td.l,th.l{text-align:left}
+tr.total td{font-weight:bold;background:#E7EDF4}
+tr.sel td{background:#fbe6dd}
+.eq{text-align:center;font-size:1.08em;margin:8px 0;overflow-x:auto}
+.pass{color:#1E6B34;font-weight:bold}
+.fail{color:#9B2C0F;font-weight:bold}
+.err{color:#9B2C0F;font-weight:bold}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #b8c4d3;z-index:2}
+.nav .ind{margin-left:auto;font-weight:bold;color:#1F3A5F}
+.step{margin-bottom:8px}
+.step h2:focus{outline:3px solid #D85A30}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.small{font-size:.9em}
+.sources li{margin-bottom:4px}
+dl.terms dt{font-weight:bold;color:#1F3A5F}
+dl.terms dd{margin:0 0 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.field label{display:block;font-weight:bold;color:#1F3A5F}
+.field .hint{font-size:.85em;display:block}
+@media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
+@media print{.nav{display:none}.step[hidden]{display:block !important}}
+</style>
+</head>
+<body>
+<header class="banner">
+<p>MET 476 Marine Engineering II &middot; Module 6, Topic 4 &middot; M06-WE3</p>
+<h1>Worked Example 6.3: Pneumatic Valve Actuator</h1>
+<p>Time: about 15 minutes</p>
+</header>
+<main class="wrap">
+<div class="panel">
+<p><strong>Outcome:</strong> MLO6.3, pneumatic and hydraulic actuators; force, spring, and fail position. <strong>Goes with:</strong> Module 6, Topic 4. <strong>Time:</strong> about 15 minutes.</p>
+<p><strong>Vessel:</strong> the worked vessel (WV). All valve data are <strong>course data</strong>: realistic, but not from a real ship or a maker's sheet.</p>
+<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>. Try each step yourself before you reveal the next one.</p>
+</div><details class="panel"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>Pneumatic diaphragm actuator</dt><dd>A flexible diaphragm in a casing; air pressure on it makes a force F = P A that moves the valve stem (NAVEDTRA 14105A, chapters 2 and 11).</dd><dt>Air-to-open; fail closed</dt><dd>An air-to-open valve needs air pressure to open. A spring closes it, so on loss of air it fails closed (Kuphaldt, <em>Lessons in Industrial Instrumentation</em>, Valve failure mode).</dd><dt>Signal range 3 to 15 psi</dt><dd>The standard pneumatic instrument signal: 3 psi is 0 % and 15 psi is 100 % (Kuphaldt LII, Basics of pneumatic instruments).</dd><dt>Spring rate k</dt><dd>Force per unit compression of the spring, lbf/in.</dd><dt>Preload</dt><dd>The spring force with the valve shut.</dd><dt>Bench set</dt><dd>The signal pressure range that strokes the valve on the workbench, with no process pressure on the plug. Its low end is the signal pressure needed to lift the plug off the seat, and it sets the seating force (Kuphaldt LII, Actuator bench-set).</dd><dt>Installed (in-service) range</dt><dd>The signal pressure range that strokes the valve in the pipe, with process forces on the plug. A valve responds differently on the bench than when installed, where all the forces act (Harrold, Understanding control valve bench set, <em>Control Engineering</em>, 1999).</dd><dt>Plug force</dt><dd>The force of the process fluid on the closed plug: pressure difference times port area.</dd><dt>Stroke</dt><dd>The stem travel from fully shut to fully open.</dd></dl></details>
+<nav class="nav" aria-label="Step navigation">
+<button type="button" id="btnBack">Back</button>
+<button type="button" id="btnNext">Next</button>
+<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
+<span class="ind" id="stepInd" aria-live="polite"></span>
+</nav>
+<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
+<p>Size the spring for the worked vessel's air-to-open seawater cooling temperature valve, and check that the valve fails closed when air is lost.</p>
+</section>
+<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<div class="scroll"><table><caption class="small">Givens (all course data for the WV seawater cooling temperature valve)</caption>
+<thead><tr><th class="l" scope="col">Quantity</th><th scope="col">Value</th><th class="l" scope="col">Source</th></tr></thead><tbody>
+<tr><td class="l">Valve</td><td>globe, air-to-open</td><td class="l">Course data</td></tr>
+<tr><td class="l">Effective diaphragm area A</td><td>50 in&sup2;</td><td class="l">Course data</td></tr>
+<tr><td class="l">Stroke</td><td>0.75 in</td><td class="l">Course data</td></tr>
+<tr><td class="l">Port diameter</td><td>2 in</td><td class="l">Course data</td></tr>
+<tr><td class="l">Pressure difference across the closed plug</td><td>30 psi</td><td class="l">Course data</td></tr>
+<tr><td class="l">Signal range</td><td>3 to 15 psi</td><td class="l">Kuphaldt LII, Basics of pneumatic instruments</td></tr>
+</tbody></table></div>
+<p>This example uses US customary units (psi, in, lbf), as the pneumatic signal standard does.</p>
+<p><strong>Find:</strong> air force at 3 and 15 psi; spring rate; preload; plug force; the bench signal for half open; the signal at which the installed valve starts to open; the fail position.</p>
+</section>
+<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<ul>
+<li>Frictionless stem and packing; the diaphragm's effective area stays at 50 in&sup2; over the stroke.</li>
+<li>The spring is set on the bench, with no process pressure on the plug, so the valve starts to open at 3 psi and is fully open at 15 psi. This is the bench set.</li>
+<li>Plug force = &Delta;p &times; port area, with flow under the plug, so the fluid pushes the plug open. It acts only when the valve is installed, and it helps the air.</li>
+</ul>
+<svg viewBox="0 0 560 330" role="img" aria-labelledby="pvT pvD">
+<title id="pvT">Sketch of the air-to-open diaphragm valve</title>
+<desc id="pvD">The actuator casing sits on top. Signal air enters below the diaphragm and pushes it up. A spring above the diaphragm pushes it down. The stem runs down to a plug on the valve seat. Seawater enters under the plug and pushes it up with the plug force. With no air, the spring holds the plug on the seat: the valve fails closed.</desc>
+<g font-family="Arial" font-size="13" fill="#222">
+<path d="M150 40 L410 40 L410 70 L150 70 Z" fill="#E7EDF4" stroke="#1F3A5F" stroke-width="2"/>
+<path d="M150 70 Q280 60 410 70 L410 120 L150 120 Z" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<line x1="150" y1="95" x2="410" y2="95" stroke="#1F3A5F" stroke-width="4"/><text x="420" y="99">diaphragm</text>
+<path d="M250 45 l20 8 l-40 8 l40 8 l-40 8 l40 8 l-20 4" stroke="#D85A30" stroke-width="2" fill="none" transform="translate(30,0)"/>
+<text x="420" y="55">spring (pushes down)</text>
+<line x1="150" y1="110" x2="110" y2="110" stroke="#1F3A5F" stroke-width="2"/><text x="20" y="114">signal air</text>
+<path d="M200 115 l0 -15 m-5 6 l5 -6 l5 6" stroke="#1F3A5F" stroke-width="2" fill="none"/><text x="160" y="140" font-size="12">air pushes up</text>
+<line x1="280" y1="95" x2="280" y2="250" stroke="#1F3A5F" stroke-width="5"/><text x="290" y="180">stem</text>
+<rect x="150" y="200" width="260" height="110" fill="none" stroke="#1F3A5F" stroke-width="2"/>
+<line x1="150" y1="260" x2="240" y2="260" stroke="#1F3A5F" stroke-width="3"/><line x1="320" y1="260" x2="410" y2="260" stroke="#1F3A5F" stroke-width="3"/>
+<rect x="250" y="246" width="60" height="16" fill="#1F3A5F"/><text x="330" y="245">plug on seat</text>
+<path d="M60 290 L240 290 L240 275" stroke="#D85A30" stroke-width="3" fill="none"/><path d="M234 282 l6 -7 l6 7" stroke="#D85A30" stroke-width="3" fill="none"/>
+<text x="40" y="285">seawater in</text><text x="40" y="320">(flow under plug)</text>
+<path d="M280 285 l0 -18 m-5 6 l5 -6 l5 6" stroke="#D85A30" stroke-width="2" fill="none"/>
+</g></svg>
+</section>
+<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
+<p class="eq">F = P A</p><p class="small">(NAVEDTRA 14105A, eq. 2-1)</p>
+<p class="eq">k = (P<sub>15</sub> &minus; P<sub>3</sub>) A / stroke &nbsp;&nbsp; preload = P<sub>3</sub> A</p>
+<p class="eq">port area = &pi; D&sup2; / 4 &nbsp;&nbsp; plug force = &Delta;p &times; port area</p>
+<p class="eq">half open on the bench at P = 3 + (15 &minus; 3) / 2</p>
+<p>Installed, the plug force helps the air, so the plug lifts when P A + plug force = preload (force balance on the stem with F = P A, NAVEDTRA 14105A, eq. 2-1):</p>
+<p class="eq">P<sub>start, installed</sub> = (preload &minus; plug force) / A</p>
+</section>
+<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<p class="eq">F at 3 psi = 3 &times; 50 = <strong><span id="c_Flo"></span> lbf</strong> &nbsp;&nbsp; F at 15 psi = 15 &times; 50 = <strong><span id="c_Fhi"></span> lbf</strong></p>
+<p class="eq">k = (<span id="c_Fhi2"></span> &minus; <span id="c_Flo2"></span>) / 0.75 = <strong><span id="c_k"></span> lbf/in</strong> &nbsp;&nbsp; preload = <strong><span id="c_pre"></span> lbf</strong></p>
+<p class="eq">port area = &pi; &times; 2&sup2; / 4 = <strong><span id="c_Ap"></span> in&sup2;</strong> &nbsp;&nbsp; plug force = 30 &times; <span id="c_Ap2"></span> = <strong><span id="c_Fp"></span> lbf</strong></p>
+<p class="eq">half open on the bench at <strong><span id="c_half"></span> psi</strong></p>
+<p class="eq">P<sub>start, installed</sub> = (<span id="c_pre2"></span> &minus; <span id="c_Fp2"></span>) / 50 = <strong><span id="c_Pst"></span> psi</strong></p>
+</section>
+<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<ul>
+<li>With no air, the spring preload (<span id="k_pre"></span> lbf) is larger than the plug force (<span id="k_Fp"></span> lbf) that tries to open the valve, so the plug stays on its seat: the valve fails closed.</li>
+<li>At 15 psi the air force (<span id="k_Fhi"></span> lbf) equals the spring force at full stroke, <span id="k_pre2"></span> + <span id="k_k"></span> &times; 0.75 = <span id="k_full"></span> lbf.</li>
+<li>Bench against installed: on the bench the valve strokes from 3 to 15 psi. Installed, with 30 psi across the closed plug, it starts to open near <span id="k_Pst"></span> psi, below the 3 psi bottom of the signal. The seating force installed is <span id="k_seat"></span> lbf, not <span id="k_pre3"></span> lbf. If the full 30 psi stayed on the plug, the valve would be fully open at (<span id="k_Fhi2"></span> &minus; <span id="k_Fp3"></span>) / 50 = <span id="k_Pend"></span> psi; in service the pressure difference falls as the valve opens, so the true figure lies between that and 15 psi. This is why a maker picks the bench set with the process forces in mind.</li>
+<li>Units: psi &times; in&sup2; = lbf; lbf / in = spring rate.</li>
+</ul>
+</section>
+<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<div class="result">
+<p><strong>Spring rate <span id="r_k"></span> lbf/in, bench set 3 to 15 psi (preload <span id="r_pre"></span> lbf). The valve fails closed.</strong></p>
+<p>Installed, with 30 psi across the closed plug, the valve starts to open near <span id="r_Pst"></span> psi instead of 3 psi, because the plug force helps the air.</p>
+<p>Think about it: is fail-closed the right choice for an engine's seawater cooling valve? If air is lost, the engine could lose cooling. A fail-open valve keeps cooling flowing but may overcool. There is no single answer: argue for one, and say what else in the system would protect the engine.</p>
+</div>
+</section><h2>Sources</h2><ul class="sources small"><li>U.S. Navy, <em>Fluid Power</em>, NAVEDTRA 14105A, chapters 2 (F = P A) and 11 (pneumatics). Free to read.</li><li>Kuphaldt, <em>Lessons in Industrial Instrumentation</em>, Basics of pneumatic instruments (3 to 15 psi), Valve failure mode, and Actuator bench-set. Free to read (CC BY 4.0).</li><li>Harrold, Understanding control valve bench set, <em>Control Engineering</em>, 1 February 1999 (bench against installed response). Free to read.</li><li>Valve, diaphragm, stroke, port, and pressure values: course data.</li></ul>
+</main>
+<script>
+
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+function selfTest(id,checks){
+  // Hidden self-test: each check is [label, computed value, expected value, tolerance, expected display (optional), display digits]
+  var fails=0;
+  checks.forEach(function(c){
+    var ok=Math.abs(c[1]-c[2])<=c[3]+1e-9;
+    if(c[4]!==undefined){ok=ok&&(fmt(c[1],c[5])===c[4]);}
+    if(!ok){fails++;console.error(id+' self-test FAIL: '+c[0]+' computed '+c[1]+' expected '+c[2]+(c[4]!==undefined?' ('+c[4]+')':''));}
+  });
+  if(fails===0){console.info(id+' self-test: all '+checks.length+' checks passed');}
+  else{console.error(id+' self-test: '+fails+' of '+checks.length+' checks FAILED');}
+  window.__selfTest={id:id,checks:checks.length,fails:fails};
+  document.documentElement.setAttribute('data-selftest',fails===0?'pass '+checks.length:'FAIL '+fails+'/'+checks.length);
+  return fails;
+}
+
+
+var A=50, P3=3, P15=15, STROKE=0.75, D=2, DP=30;
+var Flo=P3*A, Fhi=P15*A, k=(Fhi-Flo)/STROKE, pre=Flo, Ap=Math.PI*D*D/4, Fp=DP*Ap, half=P3+(P15-P3)/2;
+setText('c_Flo',fmt(Flo,0));setText('c_Fhi',fmt(Fhi,0));setText('c_Flo2',fmt(Flo,0));setText('c_Fhi2',fmt(Fhi,0));setText('c_k',fmt(k,0));setText('c_pre',fmt(pre,0));
+setText('c_Ap',fmt(Ap,2));setText('c_Ap2',fmt(Ap,2));setText('c_Fp',fmt(Fp,1));setText('c_half',fmt(half,0));
+setText('k_pre',fmt(pre,0));setText('k_Fp',fmt(Fp,1));setText('k_Fhi',fmt(Fhi,0));setText('k_pre2',fmt(pre,0));setText('k_k',fmt(k,0));setText('k_full',fmt(pre+k*STROKE,0));
+var Pst=(pre-Fp)/A, Pend=(Fhi-Fp)/A;setText('c_pre2',fmt(pre,0));setText('c_Fp2',fmt(Fp,1));setText('c_Pst',fmt(Pst,2));setText('k_Pst',fmt(Pst,1));setText('k_seat',fmt(pre-Fp,1));setText('k_pre3',fmt(pre,0));setText('k_Fhi2',fmt(Fhi,0));setText('k_Fp3',fmt(Fp,1));setText('k_Pend',fmt(Pend,1));setText('r_Pst',fmt(Pst,1));
+setText('r_k',fmt(k,0));setText('r_pre',fmt(pre,0));
+selfTest('M06-WE3',[
+ ['F at 3 psi',Flo,150,0,'150',0],['F at 15 psi',Fhi,750,0,'750',0],['k',k,800,0,'800',0],['preload',pre,150,0,'150',0],
+ ['port area',Ap,3.14,0.005,'3.14',2],['plug force',Fp,94.2,0.05,'94.2',1],['half open psi',half,9,0,'9',0],['installed start psi',(pre-Fp)/A,1.12,0.01,'1.12',2],['installed full open psi at 30 psi',(Fhi-Fp)/A,13.1,0.05,'13.1',1],['fails closed',pre>Fp?1:0,1,0]
+]);
+
+(function(){
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var cur=0, all=(location.hash==='#all');
+  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
+      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  function render(focus){
+    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
+    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
+    sall.textContent=all?'Show one step at a time':'Show all steps';
+    sall.setAttribute('aria-pressed',all?'true':'false');
+    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
+    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+  }
+  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
+  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
+  sall.addEventListener('click',function(){all=!all;render(false);});
+  document.addEventListener('keydown',function(e){
+    if(all||e.target.closest('input,select,textarea'))return;
+    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
+    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+  });
+  render(false);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tower of Rings: Play Online | MathFest</title>
+  <meta name="description" content="Play the Tower of Rings (Tower of Hanoi) puzzle online. Move the whole stack to another peg, one ring at a time. An ODU Math Festival activity." />
+  <meta property="og:title" content="Tower of Rings: Play Online" />
+  <meta property="og:description" content="Move the whole stack, one ring at a time. Can you find the fewest moves? An ODU Math Festival activity." />
+  <link rel="stylesheet" href="../../mathfest.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EGPQ4HEBNW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-EGPQ4HEBNW');
+  </script>
+  <style>
+    .hero { padding: 28px 0 24px; }
+    .hero h1 { margin-bottom: 6px; }
+    .lede { font-size: 1rem; }
+
+    .game { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-top: 20px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between; }
+    .sizes { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sizes span { font-weight: 600; margin-right: 2px; }
+    .sizes button, .btn {
+      font: inherit; font-weight: 700; border-radius: 10px; border: 2px solid var(--line);
+      background: var(--card); color: var(--text); cursor: pointer; min-width: 44px; min-height: 44px; padding: 6px 12px;
+    }
+    .sizes button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .btn:hover, .sizes button:hover { border-color: var(--accent); }
+    .actions { display: flex; gap: 8px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 4px; }
+    .stat { min-width: 0; background: var(--chip); border-radius: 12px; padding: 8px 12px; }
+    .stat .label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+    .stat .value { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+
+    @media (max-width: 520px) {
+      .stat { padding: 6px 8px; }
+      .stat .label { font-size: .68rem; letter-spacing: .02em; }
+      .stat .value { font-size: 1.3rem; }
+    }
+    .msg { min-height: 1.6em; margin: 10px 2px; font-weight: 600; font-size: 1.05rem; }
+    .msg.oops { color: #b45309; }
+    @media (prefers-color-scheme: dark) { .msg.oops { color: #fbbf24; } }
+
+    .board {
+      position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      height: clamp(220px, 52vw, 340px); touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .peg {
+      position: relative; display: flex; flex-direction: column-reverse; align-items: center;
+      padding-bottom: 14px; border-radius: 12px; cursor: pointer; border: 2px dashed transparent;
+      background: none; font: inherit; color: inherit; outline: none;
+    }
+    .peg:focus-visible { border-color: var(--accent); }
+    .peg.target { background: var(--chip); }
+    .peg::before { /* post */
+      content: ""; position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: 10px; height: 88%; background: #a07850; border-radius: 6px 6px 0 0; z-index: 0;
+    }
+    .peg::after { /* base */
+      content: ""; position: absolute; bottom: 0; left: 4%; right: 4%; height: 14px; background: #7a5634; border-radius: 6px;
+    }
+    .peg .tag { position: absolute; top: 2px; left: 8px; font-size: .8rem; color: var(--muted); font-weight: 700; }
+    .ring {
+      position: relative; z-index: 1; height: var(--rh, 28px); border-radius: 999px; margin-top: 2px;
+      box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.25);
+      transition: transform .15s ease; display: flex; align-items: center; justify-content: center;
+      color: rgba(0,0,0,.55); font-weight: 800; font-size: .8rem;
+    }
+    .ring.lifted { transform: translateY(-18px); outline: 3px solid var(--text); outline-offset: 2px; }
+    .ring.dragging { transition: none; z-index: 5; pointer-events: none; outline: 3px solid var(--text); outline-offset: 2px; }
+    .ring.shake { animation: shake .35s; }
+    @keyframes shake { 25% { transform: translate(-6px,-18px); } 50% { transform: translate(6px,-18px); } 75% { transform: translate(-4px,-18px); } }
+
+    .win {
+      display: none; text-align: center; padding: 16px; margin-top: 12px; border-radius: 12px;
+      background: linear-gradient(135deg, #fff7d6, #e6f4ff); color: #1c2430;
+    }
+    .win.show { display: block; }
+    .win h2 { margin: 0 0 6px; font-size: 1.6rem; }
+    .win p { margin: 0 0 10px; }
+
+    .side { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 24px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+    .panel h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    .panel ol, .panel ul { padding-left: 1.2em; margin: 0 0 8px; }
+    table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+    th { font-size: .85rem; color: var(--muted); }
+    td.q { color: var(--muted); }
+    details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+
+    #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">ODU Math Festival · Play online</p>
+      <h1>Tower of Rings</h1>
+      <p class="lede">Move the whole stack to another peg. Move one ring at a time, and never put a bigger ring on a smaller one.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="game" aria-label="Tower of Rings puzzle">
+      <div class="controls">
+        <div class="sizes" role="group" aria-label="Number of rings"><span>Rings:</span></div>
+        <div class="actions">
+          <button class="btn" id="undo" type="button">↶ Undo</button>
+          <button class="btn" id="restart" type="button">Start over</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="label">Your moves</div><div class="value" id="moves">0</div></div>
+        <div class="stat"><div class="label">Goal</div><div class="value" id="goal">Peg C</div></div>
+        <div class="stat"><div class="label">Fewest possible</div><div class="value" id="min">?</div></div>
+      </div>
+
+      <p class="msg" id="msg" aria-live="polite"></p>
+
+      <div class="board" id="board"></div>
+
+      <div class="win" id="win" role="status">
+        <h2 id="win-title">You did it!</h2>
+        <p id="win-text"></p>
+        <button class="btn" id="next" type="button">Try one more ring →</button>
+        <button class="btn" id="again" type="button">Play again</button>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel">
+        <h2>How to play</h2>
+        <ol>
+          <li><strong>Tap</strong> a peg to pick up its top ring, then tap the peg where you want it. You can also <strong>drag</strong> rings.</li>
+          <li>Only one ring moves at a time.</li>
+          <li>A bigger ring can never sit on a smaller ring.</li>
+          <li>Get the whole stack onto <strong>Peg C</strong>.</li>
+        </ol>
+        <p>Start small! Try 1 ring, then 2, then 3. Mistakes are how we learn, and the Undo button is always there.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Notice a pattern?</h2>
+        <p>Solve each size, then try to beat your best. The fewest possible moves fill in as you play.</p>
+        <table>
+          <thead><tr><th>Rings</th><th>Your best</th><th>Fewest possible</th></tr></thead>
+          <tbody id="table"></tbody>
+        </table>
+        <details style="margin-top:10px">
+          <summary>Big question (for grown-ups too)</summary>
+          <p style="margin-top:8px">How do the fewest moves grow each time you add a ring? Can you predict the number for 10 rings? A legend says monks are moving a tower of 64 golden rings. If they made one move every second, how long would it take?</p>
+        </details>
+      </section>
+    </div>
+
+    <p class="back">
+      <a href="../../#tower-of-rings">← Printable sheets and leader guide</a> ·
+      <a href="../../">All MathFest activities</a>
+    </p>
+  </main>
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+  (function () {
+    const SIZES = [1, 2, 3, 4, 5, 6, 7, 8];
+    const COLORS = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
+    const PEG_NAMES = ['A', 'B', 'C'];
+    const STORE = 'mathfest-tower-of-rings-best';
+
+    const $ = id => document.getElementById(id);
+    const board = $('board'), msg = $('msg');
+
+    let n = 3, pegs, moves, history, held = null, solved = false;
+    let best = {};
+    try { best = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) {}
+
+    // Size picker
+    const sizesEl = document.querySelector('.sizes');
+    SIZES.forEach(s => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = s; b.dataset.size = s;
+      b.addEventListener('click', () => start(s));
+      sizesEl.appendChild(b);
+    });
+
+    // Pegs
+    const pegEls = PEG_NAMES.map((name, i) => {
+      const p = document.createElement('button');
+      p.type = 'button'; p.className = 'peg'; p.dataset.peg = i;
+      p.setAttribute('aria-label', 'Peg ' + name);
+      board.appendChild(p);
+      return p;
+    });
+
+    function minMoves(k) { return Math.pow(2, k) - 1; }
+
+    function start(size) {
+      n = size;
+      pegs = [[], [], []];
+      for (let r = n; r >= 1; r--) pegs[0].push(r);
+      moves = 0; history = []; held = null; solved = false;
+      $('win').classList.remove('show');
+      sizesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.size === n)));
+      say(n === 1 ? 'Just one ring. Move it to Peg C!' : 'Move all ' + n + ' rings to Peg C. You’ve got this!');
+      render();
+    }
+
+    function say(text, oops) { msg.textContent = text; msg.className = 'msg' + (oops ? ' oops' : ''); }
+
+    function render() {
+      const h = board.clientHeight;
+      const rh = Math.max(14, Math.min(30, Math.floor((h - 40) / Math.max(n, 6)) - 2));
+      pegEls.forEach((el, i) => {
+        el.innerHTML = '<span class="tag">' + PEG_NAMES[i] + '</span>';
+        pegs[i].forEach((r, j) => {
+          const d = document.createElement('div');
+          d.className = 'ring';
+          d.style.setProperty('--rh', rh + 'px');
+          d.style.width = (28 + (r - 1) * (66 / Math.max(n - 1, 1))) + '%';
+          if (n === 1) d.style.width = '60%';
+          d.style.background = COLORS[(r - 1) % COLORS.length];
+          d.textContent = r;
+          if (held === i && j === pegs[i].length - 1) d.classList.add('lifted');
+          el.appendChild(d);
+        });
+        el.setAttribute('aria-label', 'Peg ' + PEG_NAMES[i] + ', ' + (pegs[i].length ? 'top ring ' + top(i) : 'empty'));
+      });
+      $('moves').textContent = moves;
+      $('min').textContent = best[n] ? minMoves(n) : '?';
+      $('undo').disabled = !history.length || solved;
+      renderTable();
+    }
+
+    function renderTable() {
+      $('table').innerHTML = SIZES.map(s => {
+        const b = best[s];
+        return '<tr><td>' + s + '</td><td>' + (b || '–') + '</td><td' + (b ? '' : ' class="q"') + '>' +
+          (b ? minMoves(s) : '?') + '</td></tr>';
+      }).join('');
+    }
+
+    function top(i) { return pegs[i][pegs[i].length - 1]; }
+
+    function canMove(from, to) {
+      return from !== to && pegs[from].length && (!pegs[to].length || top(to) > top(from));
+    }
+
+    function tryMove(from, to) {
+      if (from === to) return false;
+      if (!canMove(from, to)) {
+        say('Oops, a bigger ring can’t go on a smaller one. Try another peg!', true);
+        const ringEl = pegEls[from].lastElementChild;
+        if (ringEl) { ringEl.classList.remove('shake'); void ringEl.offsetWidth; ringEl.classList.add('shake'); }
+        return false;
+      }
+      pegs[to].push(pegs[from].pop());
+      history.push([from, to]);
+      moves++;
+      held = null;
+      if (pegs[2].length === n) win();
+      else say(encourage());
+      render();
+      return true;
+    }
+
+    const CHEERS = ['Nice move!', 'Keep going!', 'Good thinking!', 'You’re on your way!', 'Smart!', 'Looking good!'];
+    function encourage() {
+      if (moves === 1) return 'Great start!';
+      return moves % 3 === 0 ? CHEERS[(moves / 3) % CHEERS.length] : '';
+    }
+
+    function win() {
+      solved = true;
+      const min = minMoves(n);
+      const prev = best[n];
+      if (!prev || moves < prev) best[n] = moves;
+      try { localStorage.setItem(STORE, JSON.stringify(best)); } catch (e) {}
+      let title, text;
+      if (moves === min) {
+        title = n === 1 ? 'You did it!' : 'Perfect! The fewest moves possible!';
+        text = 'You moved ' + n + (n === 1 ? ' ring' : ' rings') + ' in just ' + moves + (moves === 1 ? ' move' : ' moves') + '. That can’t be beaten!';
+      } else {
+        title = 'You did it!';
+        text = 'You moved ' + n + ' rings in ' + moves + ' moves. It can be done in ' + min + '. Want to try for fewer?';
+      }
+      $('win-title').textContent = '🎉 ' + title;
+      $('win-text').textContent = text;
+      $('next').style.display = n < SIZES[SIZES.length - 1] ? '' : 'none';
+      $('win').classList.add('show');
+      say('');
+      confetti();
+      setTimeout(() => $('win').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    }
+
+    // Tap / click to move, plus drag
+    let drag = null;
+    board.addEventListener('pointerdown', e => {
+      if (solved) return;
+      const pegEl = e.target.closest('.peg');
+      if (!pegEl) return;
+      const i = +pegEl.dataset.peg;
+      if (held !== null) { // second tap
+        if (held === i) { held = null; say(''); render(); }
+        else if (!tryMove(held, i)) { held = null; render(); }
+        return;
+      }
+      if (!pegs[i].length) { say('That peg is empty. Pick a peg with a ring on it.', true); return; }
+      held = i; render();
+      say('Ring ' + top(i) + ' picked up. Now tap where it should go.');
+      drag = { from: i, x: e.clientX, y: e.clientY, moved: false, el: null, id: e.pointerId };
+      board.setPointerCapture(e.pointerId);
+    });
+
+    board.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 8) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        drag.el = pegEls[drag.from].lastElementChild;
+        drag.el.classList.remove('lifted');
+        drag.el.classList.add('dragging');
+      }
+      drag.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      pegEls.forEach(p => p.classList.toggle('target', p === pegAt(e.clientX)));
+    });
+
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null;
+      pegEls.forEach(p => p.classList.remove('target'));
+      if (!d.moved) return; // it was a tap; ring stays picked up
+      const to = pegAt(e.clientX);
+      const i = to ? +to.dataset.peg : d.from;
+      if (i === d.from || !tryMove(d.from, i)) { held = null; render(); }
+    }
+    board.addEventListener('pointerup', endDrag);
+    board.addEventListener('pointercancel', endDrag);
+
+    function pegAt(x) {
+      return pegEls.find(p => { const r = p.getBoundingClientRect(); return x >= r.left && x < r.right; });
+    }
+
+    // Keyboard: 1/2/3 or A/B/C
+    document.addEventListener('keydown', e => {
+      const k = { '1': 0, '2': 1, '3': 2, a: 0, b: 1, c: 2 }[e.key.toLowerCase()];
+      if (k === undefined || solved || e.target.tagName === 'INPUT') return;
+      e.preventDefault();
+      if (held === null) {
+        if (pegs[k].length) { held = k; say('Ring ' + top(k) + ' picked up. Now choose where it should go.'); render(); }
+      } else if (held === k) { held = null; render(); }
+      else if (!tryMove(held, k)) { held = null; render(); }
+    });
+
+    $('undo').addEventListener('click', () => {
+      const last = history.pop();
+      if (!last) return;
+      pegs[last[0]].push(pegs[last[1]].pop());
+      moves--; held = null; say('Took that move back.'); render();
+    });
+    $('restart').addEventListener('click', () => start(n));
+    $('again').addEventListener('click', () => start(n));
+    $('next').addEventListener('click', () => start(Math.min(n + 1, SIZES[SIZES.length - 1])));
+    window.addEventListener('resize', () => render());
+
+    // Confetti
+    function confetti() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const c = $('confetti'), ctx = c.getContext('2d');
+      c.width = innerWidth; c.height = innerHeight;
+      const bits = Array.from({ length: 140 }, () => ({
+        x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.5,
+        vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, s: 5 + Math.random() * 6,
+        r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, col: COLORS[Math.floor(Math.random() * COLORS.length)]
+      }));
+      const t0 = performance.now();
+      (function frame(t) {
+        ctx.clearRect(0, 0, c.width, c.height);
+        bits.forEach(b => {
+          b.x += b.vx; b.y += b.vy; b.r += b.vr;
+          ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.col;
+          ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore();
+        });
+        if (t - t0 < 3500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, c.width, c.height);
+      })(t0);
+    }
+
+    start(3);
+  })();
+  </script>
+</body>
+</html>

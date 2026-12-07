@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo 7.1: Operating Point Explorer | MET 476</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#fff;line-height:1.5;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 24px}
+.banner{background:#1F3A5F;color:#fff;padding:14px 18px;border-bottom:4px solid #D85A30;margin:0 0 12px}
+.banner p{margin:0;font-size:.95em}
+h1{font-size:1.45em;margin:2px 0 4px;line-height:1.25}
+h2{font-size:1.2em;color:#1F3A5F;border-bottom:2px solid #D85A30;padding-bottom:2px;margin:18px 0 8px}
+h3{font-size:1.05em;color:#1F3A5F;margin:14px 0 6px}
+.panel{background:#E7EDF4;border-left:4px solid #1F3A5F;padding:10px 14px;margin:12px 0;border-radius:4px}
+.result{background:#E7EDF4;border-left:6px solid #D85A30;padding:10px 14px;margin:12px 0;border-radius:4px}
+.badge{display:inline-block;background:#fff;color:#1F3A5F;border:2px solid #D85A30;padding:1px 8px;border-radius:12px;font-weight:bold;font-size:.85em}
+button,select,input{font:inherit}
+button{background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;padding:8px 14px;border-radius:4px;cursor:pointer;min-height:44px;margin:2px 4px 2px 0}
+button.secondary{background:#fff;color:#1F3A5F}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #D85A30;outline-offset:2px}
+input[type=number]{width:5.2em;padding:4px;border:1px solid #5a6b80;border-radius:3px}
+input[aria-invalid=true]{border:2px solid #9B2C0F;background:#fdeeea}
+select{padding:6px;border:1px solid #5a6b80;border-radius:3px;max-width:100%}
+.scroll{overflow-x:auto;margin:8px 0}
+.scroll.tall{max-height:420px;overflow-y:auto;border:1px solid #b8c4d3}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #b8c4d3;padding:5px 7px;text-align:right;vertical-align:top}
+th{background:#1F3A5F;color:#fff;font-weight:bold}
+.tall th{position:sticky;top:0}
+td.l,th.l{text-align:left}
+tr.total td{font-weight:bold;background:#E7EDF4}
+tr.sel td{background:#fbe6dd}
+.eq{text-align:center;font-size:1.08em;margin:8px 0;overflow-x:auto}
+.pass{color:#1E6B34;font-weight:bold}
+.fail{color:#9B2C0F;font-weight:bold}
+.err{color:#9B2C0F;font-weight:bold}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #b8c4d3;z-index:2}
+.nav .ind{margin-left:auto;font-weight:bold;color:#1F3A5F}
+.step{margin-bottom:8px}
+.step h2:focus{outline:3px solid #D85A30}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.small{font-size:.9em}
+.sources li{margin-bottom:4px}
+dl.terms dt{font-weight:bold;color:#1F3A5F}
+dl.terms dd{margin:0 0 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.field label{display:block;font-weight:bold;color:#1F3A5F}
+.field .hint{font-size:.85em;display:block}
+@media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
+@media print{.nav{display:none}.step[hidden]{display:block !important}}
+</style>
+</head>
+<body>
+<header class="banner">
+<p>MET 476 Marine Engineering II &middot; Module 7, Topics 3 and 5 &middot; M07-DEMO1</p>
+<h1>Demo 7.1: Operating Point Explorer</h1>
+<p>Time: about 15 minutes</p>
+</header>
+<main class="wrap">
+<div class="panel">
+<p><strong>Purpose:</strong> move the system curve and the pump curve and watch the operating point, power, and NPSH margin change. <strong>Goes with:</strong> Module 7, Topics 3 and 5 (MLO7.2). <strong>Time:</strong> about 15 minutes.</p>
+<p>The system curve is H = H<sub>static</sub> + k Q&sup2;, with k set by the loss at a design flow, plus any extra throttle K on the discharge velocity head. The pumps are the course-data pumps of Worked Examples 7.2 to 7.4 (BEP 120 m&sup3;/h at 29 m). Presets are <span class="badge">course data</span></p>
+<p>Try: close the throttle; add a second pump; slow the pump to 89.6 % (89.64 % gives 110.0 m&sup3;/h); switch to light draft with the 3,560 rpm pump.</p>
+</div>
+<h2>System</h2><div class="grid"><div class="field"><label for="hst">Static head at design draft (m)</label><input type="number" id="hst" min="0" max="60" step="0.01"><span class="hint">0 to 60 m</span></div><div class="field"><label for="hld">Loss at design flow (m)</label><input type="number" id="hld" min="0" max="60" step="0.01"><span class="hint">sets k with the design flow</span></div><div class="field"><label for="qd">Design flow (m&sup3;/h)</label><input type="number" id="qd" min="1" max="1000" step="1"><span class="hint">1 to 1,000 m&sup3;/h</span></div><div class="field"><label for="kth">Throttle valve extra K</label><input type="number" id="kth" min="0" max="50" step="0.5"><span class="hint">0 to 50, on the discharge velocity head</span></div><div class="field"><label for="did">Discharge pipe ID (mm)</label><input type="number" id="did" min="20" max="600" step="0.1"><span class="hint">for the throttle velocity head</span></div><div class="field"><label for="draft">Draft</label><select id="draft"><option value="d">Design</option><option value="l">Light (static head + 3.9 m, sea surface &minus; 3.9 m)</option></select></div>
+</div>
+<h2>Pumps</h2><div class="grid">
+<div class="field"><label for="pump">Pump (course data)</label><select id="pump"><option value="slow">1,780 rpm (NPSHR at BEP 3.3 m, efficiency 0.78)</option><option value="fast">3,560 rpm (NPSHR at BEP 6.0 m, efficiency 0.72)</option></select></div>
+<div class="field"><label for="np">Identical pumps in parallel</label><input type="number" id="np" min="1" max="3" step="1"><span class="hint">1 to 3</span></div><div class="field"><label for="spd">Speed (% of rated)</label><input type="number" id="spd" min="50" max="100" step="0.01"><span class="hint">50 to 100 %</span></div></div>
+<h2>Suction (NPSH)</h2><div class="grid"><div class="field"><label for="zs">Sea surface above pump centreline, design draft (m)</label><input type="number" id="zs" min="-10" max="10" step="0.1"><span class="hint">&minus;10 to 10 m; light draft subtracts 3.9 m</span></div><div class="field"><label for="hsd">Suction loss at design flow (m)</label><input type="number" id="hsd" min="0" max="10" step="0.01"><span class="hint">scales with total flow squared</span></div><div class="field"><label for="pv">Vapour pressure (kPa)</label><input type="number" id="pv" min="0" max="50" step="0.01"><span class="hint">4.76 kPa at 32 &deg;C</span></div><div class="field"><label for="nrb">NPSH<sub>R</sub> at BEP (m)</label><input type="number" id="nrb" min="0.5" max="20" step="0.1"><span class="hint">set by the pump choice; edit to try others</span></div></div>
+<p><button type="button" id="pre1">WV as designed (1,780 rpm)</button> <button type="button" id="pre2" class="secondary">WV fast pump, light draft</button></p>
+<p id="msg" class="err" role="alert"></p>
+
+<h2>Results</h2>
+<div class="scroll" aria-live="polite"><table><caption class="small">Operating point</caption>
+<thead><tr><th class="l" scope="col">Quantity</th><th scope="col">Value</th></tr></thead><tbody id="tOut"></tbody></table></div>
+<p id="npsh" class="result" aria-live="polite"></p>
+<div id="plot"></div>
+<p class="small">Course model: NPSH<sub>R</sub> is read from the rated-speed curve at each pump's flow; its change with speed is not modelled. Efficiency at reduced speed is read at Q / r on the rated curve (affinity relations, HI Eq. 1.B.6). Suction loss assumes one common suction main.</p>
+
+<h2>What to notice</h2>
+<ul>
+<li>Closing the throttle steepens the system curve, so flow falls and head rises.</li>
+<li>Two pumps never give double the flow when there are losses (k &gt; 0).</li>
+<li>Slowing the pump to 89.6 % gives 110 m&sup3;/h at design draft for much less power.</li>
+<li>Light draft raises the static head and lowers NPSH<sub>A</sub> at the same time.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul class="sources small">
+<li>U.S. DOE, <em>Improving Pumping System Performance: A Sourcebook for Industry</em>, and Tip Sheet 2 (system curve, operating point, 25 % NPSH margin). Free to read.</li>
+<li>Hydraulic Institute, Pump Data Tool (affinity relations Eq. 1.B.6a to c). Free to use.</li>
+<li>Mott and Untener, <em>Applied Fluid Mechanics</em>, 8th ed. (minor losses, NPSH). MET 330 text.</li>
+<li>Grundfos ECADEMY (operating point). Free to read.</li>
+<li>Pumps, system heights, losses: course data from Worked Examples 7.1 to 7.4.</li>
+</ul>
+</main>
+<script>
+
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+function selfTest(id,checks){
+  // Hidden self-test: each check is [label, computed value, expected value, tolerance, expected display (optional), display digits]
+  var fails=0;
+  checks.forEach(function(c){
+    var ok=Math.abs(c[1]-c[2])<=c[3]+1e-9;
+    if(c[4]!==undefined){ok=ok&&(fmt(c[1],c[5])===c[4]);}
+    if(!ok){fails++;console.error(id+' self-test FAIL: '+c[0]+' computed '+c[1]+' expected '+c[2]+(c[4]!==undefined?' ('+c[4]+')':''));}
+  });
+  if(fails===0){console.info(id+' self-test: all '+checks.length+' checks passed');}
+  else{console.error(id+' self-test: '+fails+' of '+checks.length+' checks FAILED');}
+  window.__selfTest={id:id,checks:checks.length,fails:fails};
+  document.documentElement.setAttribute('data-selftest',fails===0?'pass '+checks.length:'FAIL '+fails+'/'+checks.length);
+  return fails;
+}
+
+
+var G=9.81, RHO=1025, NU=1.19e-6, PATM=101.325, PVAP=4.76, EPS=4.6e-5;
+var SCH40=[['2-1/2',0.06271],['3',0.07793],['4',0.10226],['5',0.12819],['6',0.15405],['8',0.20272]];
+var LED={gate:8,butterfly:45,globe:340,check:100,elbow:30,tee_branch:60,tee_run:20};
+function fT(D){return 0.25/Math.pow(Math.log10(1/(3.7*D/EPS)),2);}
+function fSJ(Re,D){return 0.25/Math.pow(Math.log10(EPS/(3.7*D)+5.74/Math.pow(Re,0.9)),2);}
+function pickSize(Q,vmax){for(var i=0;i<SCH40.length;i++){var D=SCH40[i][1];if(Q/(Math.PI*D*D/4)<=vmax)return SCH40[i];}return null;}
+function lineLoss(Q,D,L,fit,extraK){var A=Math.PI*D*D/4,V=Q/A,Re=V*D/NU,f=fSJ(Re,D),ft=fT(D),led=0;
+  Object.keys(fit).forEach(function(k){led+=LED[k]*fit[k];});var K=led*ft+extraK,hv=V*V/(2*G);
+  return {D:D,V:V,Re:Re,f:f,fT:ft,LeD:led,K:K,hv:hv,hf:f*L/D*hv,hm:K*hv,hL:(f*L/D+K)*hv};}
+var WV={Q:110,z:4.0,pEnd:150,Ls:8,fs:{butterfly:1,elbow:2},Ld:45,fd:{butterfly:2,check:1,elbow:6,tee_run:2},Kcool:6.0,Kent:0.5,Kstr:2.0,Kexit:1.0,zsD:2.3,zsL:-1.6};
+var Qs=WV.Q/3600, SUC=pickSize(Qs,2.0), DIS=pickSize(Qs,3.0);
+var suc=lineLoss(Qs,SUC[1],WV.Ls,WV.fs,WV.Kent+WV.Kstr), dis=lineLoss(Qs,DIS[1],WV.Ld,WV.fd,WV.Kcool+WV.Kexit);
+var hp=WV.pEnd*1000/(RHO*G), HstD=WV.z-WV.zsD+hp, HstL=WV.z-WV.zsL+hp, hLtot=suc.hL+dis.hL, kSys=hLtot/(WV.Q*WV.Q);
+// Course-data pumps (m7_numbers.design_menu): H = H0 - a Q^2 through BEP 120 m3/h, 29 m
+var QB=120, HB=29, H0=1.25*HB+(HstL-HstD), A_=(H0-HB)/(QB*QB);
+var PUMPS={fast:{name:'3,560 rpm pump',rpm:3560,npshrB:6.0,etaB:0.72},slow:{name:'1,780 rpm pump',rpm:1780,npshrB:3.3,etaB:0.78}};
+function pumpH(Q,n,r){n=n||1;r=r||1;return H0*r*r-A_*Math.pow(Q/n,2);}
+function npshr(p,Q){return p.npshrB*(0.5+0.5*Math.pow(Q/QB,2));}
+function eta(p,Q){return Math.max(p.etaB*(1-Math.pow((Q-QB)/QB,2)),0.05);}
+function opQ(Hst,k,n,r){n=n||1;r=r||1;var h=H0*r*r;if(h<=Hst)return null;return Math.sqrt((h-Hst)/(A_/(n*n)+k));}
+function npsha(zs,Q){return (PATM-PVAP)*1000/(RHO*G)+zs-suc.hL*Math.pow(Q/WV.Q,2);}
+
+function plotCurves(id,o){
+  // o: {xmax, ymax, curves:[{label,color,dash,fn,width}], pts:[{x,y,label}], title, desc, xlabel, ylabel}
+  var W=620,H=330,L=58,R=20,T=20,B=270;
+  var x=function(v){return L+(W-L-R)*v/o.xmax;}, y=function(v){return B-(B-T)*v/o.ymax;};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-labelledby="'+id+'T '+id+'D"><title id="'+id+'T">'+o.title+'</title><desc id="'+id+'D">'+o.desc+'</desc><g font-family="Arial" font-size="13" fill="#222">';
+  var yst=o.ystep||10, xst=o.xstep||25;
+  for(var v=0;v<=o.ymax+1e-9;v+=yst){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#d5dde7"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v,0)+'</text>';}
+  for(var u=0;u<=o.xmax+1e-9;u+=xst){s+='<text x="'+x(u)+'" y="'+(B+18)+'" text-anchor="middle">'+fmt(u,0)+'</text>';}
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+B+'" y2="'+B+'" stroke="#222"/><line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+B+'" stroke="#222"/>';
+  s+='<defs><clipPath id="'+id+'C"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B-T)+'"/></clipPath></defs><g clip-path="url(#'+id+'C)">';
+  o.curves.forEach(function(c){var d='';for(var i=0;i<=120;i++){var q=o.xmax*i/120,h=c.fn(q);if(h===null||!isFinite(h))continue;d+=(d?'L':'M')+x(q).toFixed(1)+' '+y(h).toFixed(1)+' ';}
+    s+='<path d="'+d+'" fill="none" stroke="'+c.color+'" stroke-width="'+(c.width||3)+'"'+(c.dash?' stroke-dasharray="'+c.dash+'"':'')+'/>';});
+  s+='</g>';
+  (o.pts||[]).forEach(function(p){s+='<circle cx="'+x(p.x)+'" cy="'+y(p.y)+'" r="6" fill="#D85A30" stroke="#fff" stroke-width="2"><title>'+p.label+'</title></circle><text x="'+(x(p.x)+(p.dx||8))+'" y="'+(y(p.y)+(p.dy||-10))+'" stroke="#fff" stroke-width="4" paint-order="stroke"'+(p.anchor?' text-anchor="'+p.anchor+'"':'')+'>'+p.label+'</text>';});
+  s+='<text x="'+(L+(W-L)/2)+'" y="'+(B+40)+'" text-anchor="middle">'+o.xlabel+'</text>';
+  s+='<text x="14" y="'+(T+(B-T)/2)+'" transform="rotate(-90 14 '+(T+(B-T)/2)+')" text-anchor="middle">'+o.ylabel+'</text>';
+  s+='</g></svg>';
+  var lg='<p class="small">'+o.curves.filter(function(c){return c.label;}).map(function(c){return '<svg width="34" height="12" aria-hidden="true" style="display:inline;margin:0 4px 0 10px;vertical-align:middle"><line x1="2" x2="32" y1="6" y2="6" stroke="'+c.color+'" stroke-width="3"'+(c.dash?' stroke-dasharray="'+c.dash+'"':'')+'/></svg>'+c.label;}).join('')+'</p>';
+  document.getElementById(id).innerHTML=s+lg;
+}
+
+var DRAFT_SHIFT=HstL-HstD;
+var RANGE={hst:[0,60],hld:[0,60],qd:[1,1000],kth:[0,50],did:[20,600],np:[1,3],spd:[50,100],zs:[-10,10],hsd:[0,10],pv:[0,50],nrb:[0.5,20]};
+function el(i){return document.getElementById(i);}
+function calc(p){
+  var Hs=p.hst+(p.light?DRAFT_SHIFT:0), Ad=Math.PI*Math.pow(p.did/1000,2)/4;
+  var k=p.hld/(p.qd*p.qd)+p.kth/(2*G*Ad*Ad*3600*3600), r=p.spd/100, n=p.np;
+  var pm=PUMPS[p.pump], pmx={npshrB:p.nrb,etaB:pm.etaB};
+  var h0=H0*r*r, Q=(h0>Hs)?Math.sqrt((h0-Hs)/(A_/(n*n)+k)):0, H=Q>0?pumpH(Q,n,r):Hs;
+  var Qp=Q/n, e=eta(pmx,Qp/r), Pw=Q>0?RHO*G*(Q/3600)*H/e/1000:0;
+  var zs=p.zs-(p.light?DRAFT_SHIFT:0), NA=(PATM-p.pv)*1000/(RHO*G)+zs-p.hsd*Math.pow(Q/p.qd,2), NR=npshr(pmx,Qp);
+  var nf=!(h0>Hs); if(nf){H=NaN;Qp=NaN;e=NaN;Pw=NaN;NA=NaN;NR=NaN;}
+  return {Hs:Hs,k:k,r:r,n:n,Q:Q,H:H,Qp:Qp,e:e,Pw:Pw,NA:NA,NR:NR,ok:NA>=1.25*NR,noflow:nf};
+}
+function read(){
+  var p={},bad=[];
+  Object.keys(RANGE).forEach(function(k){var v=parseFloat(el(k).value),R=RANGE[k],ok=el(k).value!==''&&isFinite(v)&&v>=R[0]-1e-9&&v<=R[1]+1e-9;
+    if(k==='np'&&ok)ok=Math.round(v)===v; el(k).setAttribute('aria-invalid',ok?'false':'true'); if(!ok)bad.push(el(k).labels[0].textContent); p[k]=v;});
+  p.light=el('draft').value==='l'; p.pump=el('pump').value; return {p:p,bad:bad};
+}
+function update(){
+  var q=read(); el('msg').textContent=q.bad.length?'Out of range: '+q.bad.join('; ')+'. Results show the last valid inputs.':''; if(q.bad.length)return;
+  var p=q.p, c=calc(p);
+  var rows=[['Static head (m)',fmt(c.Hs,2)],['System k (m per (m&sup3;/h)&sup2;)',fmt(c.k,6)],['Operating flow Q (m&sup3;/h)',fmt(c.Q,1)],['Head H (m)',fmt(c.H,1)],
+   ['Flow per pump (m&sup3;/h)',fmt(c.Qp,1)],['Efficiency &eta;',fmt(c.e,2)],['Total shaft power (kW)',fmt(c.Pw,1)],['Pump speed (rpm)',fmt(PUMPS[p.pump].rpm*c.r,0)]];
+  if(c.noflow)rows=[['Static head (m)',fmt(c.Hs,2)],['System k (m per (m&sup3;/h)&sup2;)',fmt(c.k,6)],['Pump shutoff head at this speed (m)',fmt(H0*c.r*c.r,2)],['Operating flow Q (m&sup3;/h)','0.0'],['Head H (m)','N/A'],
+   ['Flow per pump (m&sup3;/h)','N/A'],['Efficiency &eta;','N/A'],['Total shaft power (kW)','N/A'],['Pump speed (rpm)',fmt(PUMPS[p.pump].rpm*c.r,0)]];
+  el('tOut').innerHTML=rows.map(function(r){return '<tr><td class="l">'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+  el('npsh').innerHTML=c.noflow?'<strong>The pump cannot reach the static head: no flow.</strong> Its shutoff head at this speed is below the static head, so there is no operating point. Head, efficiency, power, and NPSH are not applicable. (A real pump run with no flow still draws power and heats the water; this course model does not cover that.)':
+   '<strong>NPSH<sub>A</sub> = '+fmt(c.NA,2)+' m; 1.25 NPSH<sub>R</sub> = '+fmt(1.25*c.NR,2)+' m: <span class="'+(c.ok?'pass':'fail')+'">'+(c.ok?'Pass':'Fail')+'</span></strong> (DOE 25 % margin)';
+  var xmax=Math.max(200,Math.ceil(c.Q*1.25/50)*50), ymax=Math.max(50,Math.ceil((Math.max(c.Hs+c.k*xmax*xmax*0.3,H0)+5)/10)*10);
+  plotCurves('plot',{xmax:xmax,ymax:ymax,xstep:xmax>400?100:50,ystep:ymax>100?20:10,title:'Pump and system curves with the operating point',
+    desc:'System curve from '+fmt(c.Hs,1)+' m. '+(c.noflow?'No operating point: the pump curve lies below the system curve':'Operating point '+fmt(c.Q,1)+' m3/h at '+fmt(c.H,1)+' m')+' with '+c.n+' pump(s) at '+fmt(100*c.r,1)+' percent speed.',
+    xlabel:'flow Q (m&sup3;/h)',ylabel:'head H (m)',
+    curves:[{label:'one pump at rated speed',color:'#5a6b80',dash:'2 4',fn:function(x){return pumpH(x);}},
+      {label:c.n+' pump'+(c.n>1?'s':'')+' at '+fmt(100*c.r,1)+' %',color:'#1F3A5F',fn:function(x){var h=pumpH(x,c.n,c.r);return h>=0?h:null;}},
+      {label:'system',color:'#D85A30',fn:function(x){return c.Hs+c.k*x*x;}}],
+    pts:c.noflow?[]:[{x:c.Q,y:c.H,label:fmt(c.Q,1)+' m&sup3;/h, '+fmt(c.H,1)+' m',dx:10,dy:22}]});
+}
+var PRE1={hst:HstD.toFixed(4),hld:hLtot.toFixed(4),qd:'110',kth:'0',did:(DIS[1]*1000).toFixed(2),np:'1',spd:'100',zs:'2.3',hsd:suc.hL.toFixed(4),pv:'4.76',nrb:'3.3'};
+function setP(v,draft,pump){Object.keys(v).forEach(function(k){el(k).value=v[k];});el('draft').value=draft;el('pump').value=pump;update();}
+el('pre1').addEventListener('click',function(){setP(PRE1,'d','slow');});
+el('pre2').addEventListener('click',function(){setP(Object.assign({},PRE1,{nrb:'6.0'}),'l','fast');});
+el('pump').addEventListener('change',function(){el('nrb').value=PUMPS[el('pump').value].npshrB.toFixed(1);update();});
+el('draft').addEventListener('change',update);
+Object.keys(RANGE).forEach(function(k){el(k).addEventListener('input',update);});
+setP(PRE1,'d','slow');
+// Hidden self-test against the M07-DEMO1 brief, M07-WE2, WE3, WE4 (m7_numbers.py)
+(function(){
+  var base={hst:HstD,hld:hLtot,qd:110,kth:0,did:DIS[1]*1000,np:1,spd:100,zs:2.3,hsd:suc.hL,pv:4.76,nrb:3.3,light:false,pump:'slow'};
+  var a=calc(base), b=calc(Object.assign({},base,{np:2})), f=calc(Object.assign({},base,{light:true,pump:'fast',nrb:6.0}));
+  var s=calc(Object.assign({},base,{spd:89.6})), s2=calc(Object.assign({},base,{spd:100*Math.sqrt((HstD+hLtot+A_*12100)/H0)}));
+  var keepS=el('spd').value; el('spd').value='50'; update();
+  var nfc=calc(Object.assign({},base,{spd:50})), tt=el('tOut').textContent;
+  var nfOK=(nfc.noflow&&isNaN(nfc.H)&&isNaN(nfc.e)&&tt.split('N/A').length===5&&/no flow/.test(el('npsh').textContent))?1:0;
+  el('spd').value=keepS; update();
+  var thr=1;[5,10,20,50].forEach(function(K,i,arr){var lo=calc(Object.assign({},base,{kth:K})),hi=calc(Object.assign({},base,{kth:i?arr[i-1]:0}));if(!(lo.Q<hi.Q))thr=0;});
+  var nd=1;[0.0001,0.0005,0.002].forEach(function(kk){var one=calc(Object.assign({},base,{hld:kk*12100})),two=calc(Object.assign({},base,{hld:kk*12100,np:2}));if(!(two.Q<2*one.Q))nd=0;});
+  selfTest('M07-DEMO1',[
+   ['WV design Q',a.Q,134.9,0.1,'134.9',1],['WV design H',a.H,26.1,0.05,'26.1',1],['WV design eta',a.e,0.77,0.005,'0.77',2],['WV design power',a.Pw,12.8,0.05,'12.8',1],
+   ['Two pumps Q',b.Q,181.8,0.1,'181.8',1],['Fast light Q',f.Q,123.2,0.1,'123.2',1],['Fast light NPSHA',f.NA,7.15,0.01,'7.15',2],['Fast light 1.25 NPSHR',1.25*f.NR,7.70,0.01,'7.70',2],['Fast light fails',f.ok?0:1,1,0],
+   ['89.6 % speed gives 110 within 0.2',s.Q,110,0.2],['Exact speed ratio gives 110',s2.Q,110,0.01],['No-flow state shows N/A, not a head or efficiency',nfOK,1,0],['Throttle lowers flow',thr,1,0],['Two pumps never double',nd,1,0]
+  ]);
+})();
+
+</script>
+</body>
+</html>

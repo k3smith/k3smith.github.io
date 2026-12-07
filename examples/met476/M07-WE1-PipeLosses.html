@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worked Example 7.1: Pipe Sizing and Losses | MET 476</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#fff;line-height:1.5;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 24px}
+.banner{background:#1F3A5F;color:#fff;padding:14px 18px;border-bottom:4px solid #D85A30;margin:0 0 12px}
+.banner p{margin:0;font-size:.95em}
+h1{font-size:1.45em;margin:2px 0 4px;line-height:1.25}
+h2{font-size:1.2em;color:#1F3A5F;border-bottom:2px solid #D85A30;padding-bottom:2px;margin:18px 0 8px}
+h3{font-size:1.05em;color:#1F3A5F;margin:14px 0 6px}
+.panel{background:#E7EDF4;border-left:4px solid #1F3A5F;padding:10px 14px;margin:12px 0;border-radius:4px}
+.result{background:#E7EDF4;border-left:6px solid #D85A30;padding:10px 14px;margin:12px 0;border-radius:4px}
+.badge{display:inline-block;background:#fff;color:#1F3A5F;border:2px solid #D85A30;padding:1px 8px;border-radius:12px;font-weight:bold;font-size:.85em}
+button,select,input{font:inherit}
+button{background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;padding:8px 14px;border-radius:4px;cursor:pointer;min-height:44px;margin:2px 4px 2px 0}
+button.secondary{background:#fff;color:#1F3A5F}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #D85A30;outline-offset:2px}
+input[type=number]{width:5.2em;padding:4px;border:1px solid #5a6b80;border-radius:3px}
+input[aria-invalid=true]{border:2px solid #9B2C0F;background:#fdeeea}
+select{padding:6px;border:1px solid #5a6b80;border-radius:3px;max-width:100%}
+.scroll{overflow-x:auto;margin:8px 0}
+.scroll.tall{max-height:420px;overflow-y:auto;border:1px solid #b8c4d3}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #b8c4d3;padding:5px 7px;text-align:right;vertical-align:top}
+th{background:#1F3A5F;color:#fff;font-weight:bold}
+.tall th{position:sticky;top:0}
+td.l,th.l{text-align:left}
+tr.total td{font-weight:bold;background:#E7EDF4}
+tr.sel td{background:#fbe6dd}
+.eq{text-align:center;font-size:1.08em;margin:8px 0;overflow-x:auto}
+.pass{color:#1E6B34;font-weight:bold}
+.fail{color:#9B2C0F;font-weight:bold}
+.err{color:#9B2C0F;font-weight:bold}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #b8c4d3;z-index:2}
+.nav .ind{margin-left:auto;font-weight:bold;color:#1F3A5F}
+.step{margin-bottom:8px}
+.step h2:focus{outline:3px solid #D85A30}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.small{font-size:.9em}
+.sources li{margin-bottom:4px}
+dl.terms dt{font-weight:bold;color:#1F3A5F}
+dl.terms dd{margin:0 0 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.field label{display:block;font-weight:bold;color:#1F3A5F}
+.field .hint{font-size:.85em;display:block}
+@media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
+@media print{.nav{display:none}.step[hidden]{display:block !important}}
+</style>
+</head>
+<body>
+<header class="banner">
+<p>MET 476 Marine Engineering II &middot; Module 7, Topic 2 &middot; M07-WE1</p>
+<h1>Worked Example 7.1: Pipe Sizing and Losses</h1>
+<p>Time: about 25 minutes</p>
+</header>
+<main class="wrap">
+<div class="panel">
+<p><strong>Outcome:</strong> MLO7.1, pipe sizing, friction and minor losses. <strong>Goes with:</strong> Module 7, Topic 2. <strong>Time:</strong> about 25 minutes.</p>
+<p><strong>Vessel:</strong> the worked vessel (WV) main seawater cooling system. Flows, lengths, fittings, and the cooler and strainer losses are <strong>course data</strong>.</p>
+<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>. Try each step yourself before you reveal the next one.</p>
+</div><details class="panel"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>Head</dt><dd>Energy per unit weight of fluid, in m (Mott).</dd><dt>Velocity head</dt><dd>v&sup2; / 2g, m.</dd><dt>Reynolds number Re</dt><dd>Re = v D / &nu;; above about 4,000 flow is turbulent (Mott).</dd><dt>Darcy friction factor f</dt><dd>From the Swamee-Jain equation, f = 0.25 / [log(&epsilon;/3.7D + 5.74/Re<sup>0.9</sup>)]&sup2; (Mott; SDSU Swamee-Jain tool).</dd><dt>f<sub>T</sub></dt><dd>Friction factor in the zone of complete turbulence, used with L<sub>e</sub>/D for valves and fittings (Mott).</dd><dt>Resistance coefficient K</dt><dd>Minor loss h<sub>m</sub> = K v&sup2;/2g; for a valve or fitting K = (L<sub>e</sub>/D) f<sub>T</sub> (Mott).</dd><dt>Friction loss h<sub>f</sub>; total loss h<sub>L</sub></dt><dd>Darcy: h<sub>f</sub> = f (L/D) v&sup2;/2g; h<sub>L</sub> = h<sub>f</sub> + h<sub>m</sub> (Mott).</dd><dt>Delivery point; pressure-sustaining valve</dt><dd>The system curve ends at the inlet of the overboard pressure-sustaining valve, a valve that holds a set pressure upstream of itself (Cla-Val 50-01 data sheet). Here it holds 150 kPa gauge (course data).</dd></dl></details>
+<nav class="nav" aria-label="Step navigation">
+<button type="button" id="btnBack">Back</button>
+<button type="button" id="btnNext">Next</button>
+<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
+<span class="ind" id="stepInd" aria-live="polite"></span>
+</nav>
+<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
+<p>Size the suction and discharge pipes of the worked vessel's main seawater cooling system for 110 m&sup3;/h, and find the friction and minor losses in each line.</p>
+</section>
+<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<div class="scroll"><table><caption class="small">WV main seawater cooling system (course data)</caption>
+<thead><tr><th class="l" scope="col">Item</th><th class="l" scope="col">Suction line</th><th class="l" scope="col">Discharge line</th></tr></thead><tbody>
+<tr><td class="l">Design flow</td><td class="l" colspan="2">Q = 110 m&sup3;/h</td></tr>
+<tr><td class="l">Length</td><td class="l">8 m</td><td class="l">45 m</td></tr>
+<tr><td class="l">Valves and fittings</td><td class="l">1 butterfly, 2 elbows</td><td class="l">2 butterfly, 1 check, 6 elbows, 2 tee (run)</td></tr>
+<tr><td class="l">Other K</td><td class="l">entrance 0.5, strainer 2.0</td><td class="l">cooler 6.0, exit 1.0 (the velocity head at the delivery point)</td></tr>
+<tr><td class="l">Velocity rule</td><td class="l">at most 2.0 m/s</td><td class="l">at most 3.0 m/s</td></tr>
+</tbody></table></div>
+<p>The system ends at the delivery point: the inlet of the overboard pressure-sustaining valve, 4.0 m above the pump centreline. That valve holds 150 kPa gauge upstream so the coolers stay full (course data); downstream of it the water goes overboard. The 150 kPa enters the system curve in Worked Example 7.2, not the losses here.</p>
+<p>L<sub>e</sub>/D: butterfly 45, check 100, elbow 30, tee run 20 (Mott, from Crane). Entrance K 0.5 (Mott); strainer, cooler, and the velocity rule are course data.</p><p class="small">Common data (course data unless a source is named): seawater &rho; = 1,025 kg/m&sup3;, &nu; = 1.19 &times; 10<sup>&minus;6</sup> m&sup2;/s, vapour pressure 4.76 kPa at 32 &deg;C; p<sub>atm</sub> = 101.325 kPa; commercial steel &epsilon; = 4.6 &times; 10<sup>&minus;5</sup> m and Schedule 40 inside diameters (Mott, appendix tables); L<sub>e</sub>/D values from Mott (from Crane TP-410).</p>
+<p><strong>Find:</strong> pipe sizes; v, Re, f, f<sub>T</sub>, &Sigma;K; friction, minor, and total loss for each line.</p>
+</section>
+<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<ul>
+<li>Steady, incompressible, fully developed flow; seawater properties as given.</li>
+<li>Each line is one size of Schedule 40 commercial steel pipe.</li>
+<li>Choose the smallest size that meets the velocity rule.</li>
+</ul>
+<svg viewBox="0 0 640 200" role="img" aria-labelledby="pidT pidD">
+<title id="pidT">Sketch of the WV main seawater cooling system</title>
+<desc id="pidD">Seawater enters at the sea chest, passes a butterfly valve and strainer in the suction line to the pump. From the pump the discharge line passes a check valve and butterfly valves to the cooler, then up to the delivery point 4.0 m above the pump: the inlet of a pressure-sustaining valve that holds 150 kPa gauge upstream. Downstream of that valve the water goes overboard.</desc>
+<g font-family="Arial" font-size="13" fill="#222">
+<rect x="10" y="130" width="70" height="40" fill="#E7EDF4" stroke="#1F3A5F" stroke-width="2"/><text x="45" y="155" text-anchor="middle">sea chest</text>
+<line x1="80" y1="150" x2="200" y2="150" stroke="#1F3A5F" stroke-width="4"/><text x="140" y="140" text-anchor="middle">suction, 8 m</text>
+<rect x="105" y="160" width="40" height="18" fill="#fff" stroke="#222"/><text x="125" y="194" text-anchor="middle" font-size="12">valve, strainer</text>
+<circle cx="225" cy="150" r="24" fill="#fff" stroke="#1F3A5F" stroke-width="3"/><text x="225" y="155" text-anchor="middle">pump</text>
+<line x1="249" y1="150" x2="470" y2="150" stroke="#1F3A5F" stroke-width="3"/><text x="360" y="140" text-anchor="middle">discharge, 45 m</text>
+<rect x="300" y="160" width="40" height="18" fill="#fff" stroke="#222"/><text x="320" y="194" text-anchor="middle" font-size="12">check, valves</text>
+<rect x="470" y="125" width="70" height="50" fill="#E7EDF4" stroke="#1F3A5F" stroke-width="2"/><text x="505" y="155" text-anchor="middle">cooler</text>
+<line x1="540" y1="150" x2="560" y2="150" stroke="#1F3A5F" stroke-width="3"/><line x1="560" y1="150" x2="560" y2="60" stroke="#1F3A5F" stroke-width="3"/><line x1="560" y1="60" x2="576" y2="60" stroke="#1F3A5F" stroke-width="3"/>
+<circle cx="560" cy="60" r="5" fill="#D85A30"/>
+<polygon points="576,52 576,68 588,60" fill="#fff" stroke="#1F3A5F" stroke-width="2"/><polygon points="600,52 600,68 588,60" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+<line x1="600" y1="60" x2="632" y2="60" stroke="#1F3A5F" stroke-width="3" stroke-dasharray="6 3"/>
+<text x="632" y="80" text-anchor="end" font-size="12">overboard</text>
+<text x="548" y="42" text-anchor="end" font-size="12">delivery point: valve inlet,</text><text x="548" y="56" text-anchor="end" font-size="12">150 kPa gauge held</text>
+<line x1="546" y1="150" x2="546" y2="66" stroke="#D85A30" stroke-dasharray="4 3"/><text x="540" y="112" text-anchor="end" font-size="12">4.0 m</text>
+</g></svg>
+</section>
+<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
+<p class="eq">v = Q / A, &nbsp; A = &pi; D&sup2; / 4 &nbsp;&nbsp; Re = v D / &nu;</p>
+<p class="eq">f = 0.25 / [log<sub>10</sub>(&epsilon; / 3.7D + 5.74 / Re<sup>0.9</sup>)]&sup2; &nbsp;&nbsp; f<sub>T</sub> = 0.25 / [log<sub>10</sub>(1 / (3.7 D / &epsilon;))]&sup2;</p>
+<p class="eq">&Sigma;K = f<sub>T</sub> &Sigma;(L<sub>e</sub>/D) + other K</p>
+<p class="eq">h<sub>f</sub> = f (L/D) v&sup2;/2g &nbsp;&nbsp; h<sub>m</sub> = &Sigma;K v&sup2;/2g &nbsp;&nbsp; h<sub>L</sub> = h<sub>f</sub> + h<sub>m</sub></p>
+<p class="small">(Mott and Untener, <em>Applied Fluid Mechanics</em>; Swamee-Jain as in the SDSU online tool)</p>
+</section>
+<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<p>Sizing: Q = 110 / 3600 = <span id="c_Q"></span> m&sup3;/s. A 5 in suction (ID 128.2 mm) gives <span id="c_v5"></span> m/s, over 2.0 m/s, so the suction is <strong><span id="c_ns"></span> in</strong>; the discharge is <strong><span id="c_nd"></span> in</strong>.</p>
+<div class="scroll"><table><caption class="small">Losses in each line</caption>
+<thead><tr><th class="l" scope="col">Quantity</th><th scope="col">Suction</th><th scope="col">Discharge</th></tr></thead>
+<tbody id="tLoss"></tbody></table></div>
+<p>Suction &Sigma;K, written out: (45 + 2 &times; 30) &times; <span id="w_fT"></span> + 0.5 + 2.0 = <span id="w_K"></span>.</p>
+<p><strong>Total h<sub>L</sub> = <span id="c_hL"></span> m</strong> at 110 m&sup3;/h.</p>
+<p class="small">For example, 0.13 + 0.56 shows as 0.68 m. Every value on this page is computed from unrounded numbers and then rounded for display, so a sum or product of the rounded values shown can differ in the last digit.</p>
+</section>
+<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<ul>
+<li>The 5 in suction would run at <span id="k_v5"></span> m/s, over the 2.0 m/s rule, which is why the suction is one size larger.</li>
+<li>Both Re values are far above 4,000: turbulent flow, so the Swamee-Jain f applies.</li>
+<li>In the discharge the minor losses (<span id="k_hm"></span> m) exceed friction (<span id="k_hf"></span> m): with a short run, valves, fittings, and the cooler dominate.</li>
+</ul>
+</section>
+<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<div class="result"><p><strong>Suction 6 in Schedule 40 (<span id="r_vs"></span> m/s, h<sub>L</sub> <span id="r_hs"></span> m); discharge 5 in Schedule 40 (<span id="r_vd"></span> m/s, h<sub>L</sub> <span id="r_hd"></span> m). Total loss <span id="r_hL"></span> m at 110 m&sup3;/h.</strong></p></div>
+<p>Worked Example 7.2 turns this loss into a system curve.</p>
+</section><h2>Sources</h2><ul class="sources small"><li>Mott and Untener, <em>Applied Fluid Mechanics</em>, 8th ed. (Darcy equation, Swamee-Jain, K and L<sub>e</sub>/D tables, Schedule 40 data). MET 330 text.</li><li>Ponce, San Diego State University online Swamee-Jain friction factor calculator. Free to use.</li><li>Crane Co., <em>Flow of Fluids Through Valves, Fittings, and Pipe</em>, TP-410 (source of the L<sub>e</sub>/D values; reference).</li><li>Cla-Val, 50-01 Pressure Relief and Sustaining Valve data sheet (a pressure-sustaining valve maintains a constant upstream pressure). Public reference sheet.</li><li>System layout, lengths, fittings, strainer and cooler K, velocity rule, 150 kPa setting: course data.</li></ul>
+</main>
+<script>
+
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+function selfTest(id,checks){
+  // Hidden self-test: each check is [label, computed value, expected value, tolerance, expected display (optional), display digits]
+  var fails=0;
+  checks.forEach(function(c){
+    var ok=Math.abs(c[1]-c[2])<=c[3]+1e-9;
+    if(c[4]!==undefined){ok=ok&&(fmt(c[1],c[5])===c[4]);}
+    if(!ok){fails++;console.error(id+' self-test FAIL: '+c[0]+' computed '+c[1]+' expected '+c[2]+(c[4]!==undefined?' ('+c[4]+')':''));}
+  });
+  if(fails===0){console.info(id+' self-test: all '+checks.length+' checks passed');}
+  else{console.error(id+' self-test: '+fails+' of '+checks.length+' checks FAILED');}
+  window.__selfTest={id:id,checks:checks.length,fails:fails};
+  document.documentElement.setAttribute('data-selftest',fails===0?'pass '+checks.length:'FAIL '+fails+'/'+checks.length);
+  return fails;
+}
+
+
+var G=9.81, RHO=1025, NU=1.19e-6, PATM=101.325, PVAP=4.76, EPS=4.6e-5;
+var SCH40=[['2-1/2',0.06271],['3',0.07793],['4',0.10226],['5',0.12819],['6',0.15405],['8',0.20272]];
+var LED={gate:8,butterfly:45,globe:340,check:100,elbow:30,tee_branch:60,tee_run:20};
+function fT(D){return 0.25/Math.pow(Math.log10(1/(3.7*D/EPS)),2);}
+function fSJ(Re,D){return 0.25/Math.pow(Math.log10(EPS/(3.7*D)+5.74/Math.pow(Re,0.9)),2);}
+function pickSize(Q,vmax){for(var i=0;i<SCH40.length;i++){var D=SCH40[i][1];if(Q/(Math.PI*D*D/4)<=vmax)return SCH40[i];}return null;}
+function lineLoss(Q,D,L,fit,extraK){var A=Math.PI*D*D/4,V=Q/A,Re=V*D/NU,f=fSJ(Re,D),ft=fT(D),led=0;
+  Object.keys(fit).forEach(function(k){led+=LED[k]*fit[k];});var K=led*ft+extraK,hv=V*V/(2*G);
+  return {D:D,V:V,Re:Re,f:f,fT:ft,LeD:led,K:K,hv:hv,hf:f*L/D*hv,hm:K*hv,hL:(f*L/D+K)*hv};}
+var WV={Q:110,z:4.0,pEnd:150,Ls:8,fs:{butterfly:1,elbow:2},Ld:45,fd:{butterfly:2,check:1,elbow:6,tee_run:2},Kcool:6.0,Kent:0.5,Kstr:2.0,Kexit:1.0,zsD:2.3,zsL:-1.6};
+var Qs=WV.Q/3600, SUC=pickSize(Qs,2.0), DIS=pickSize(Qs,3.0);
+var suc=lineLoss(Qs,SUC[1],WV.Ls,WV.fs,WV.Kent+WV.Kstr), dis=lineLoss(Qs,DIS[1],WV.Ld,WV.fd,WV.Kcool+WV.Kexit);
+var hp=WV.pEnd*1000/(RHO*G), HstD=WV.z-WV.zsD+hp, HstL=WV.z-WV.zsL+hp, hLtot=suc.hL+dis.hL, kSys=hLtot/(WV.Q*WV.Q);
+// Course-data pumps (m7_numbers.design_menu): H = H0 - a Q^2 through BEP 120 m3/h, 29 m
+var QB=120, HB=29, H0=1.25*HB+(HstL-HstD), A_=(H0-HB)/(QB*QB);
+var PUMPS={fast:{name:'3,560 rpm pump',rpm:3560,npshrB:6.0,etaB:0.72},slow:{name:'1,780 rpm pump',rpm:1780,npshrB:3.3,etaB:0.78}};
+function pumpH(Q,n,r){n=n||1;r=r||1;return H0*r*r-A_*Math.pow(Q/n,2);}
+function npshr(p,Q){return p.npshrB*(0.5+0.5*Math.pow(Q/QB,2));}
+function eta(p,Q){return Math.max(p.etaB*(1-Math.pow((Q-QB)/QB,2)),0.05);}
+function opQ(Hst,k,n,r){n=n||1;r=r||1;var h=H0*r*r;if(h<=Hst)return null;return Math.sqrt((h-Hst)/(A_/(n*n)+k));}
+function npsha(zs,Q){return (PATM-PVAP)*1000/(RHO*G)+zs-suc.hL*Math.pow(Q/WV.Q,2);}
+
+var v5=Qs/(Math.PI*0.12819*0.12819/4);
+setText('c_Q',fmt(Qs,5));setText('c_v5',fmt(v5,2));setText('c_ns',SUC[0]);setText('c_nd',DIS[0]);
+var rows=[['Pipe size, ID (mm)',SUC[0]+' in, '+fmt(SUC[1]*1000,1),DIS[0]+' in, '+fmt(DIS[1]*1000,1)],['v (m/s)',fmt(suc.V,2),fmt(dis.V,2)],['Re',fmt(suc.Re,0),fmt(dis.Re,0)],
+ ['f',fmt(suc.f,4),fmt(dis.f,4)],['f<sub>T</sub>',fmt(suc.fT,4),fmt(dis.fT,4)],['&Sigma;(L<sub>e</sub>/D)',fmt(suc.LeD,0),fmt(dis.LeD,0)],['&Sigma;K',fmt(suc.K,2),fmt(dis.K,2)],
+ ['v&sup2;/2g (m)',fmt(suc.hv,3),fmt(dis.hv,3)],['Friction h<sub>f</sub> (m)',fmt(suc.hf,2),fmt(dis.hf,2)],['Minor h<sub>m</sub> (m)',fmt(suc.hm,2),fmt(dis.hm,2)],['h<sub>L</sub> (m)',fmt(suc.hL,2),fmt(dis.hL,2)]];
+var tb=document.getElementById('tLoss');rows.forEach(function(r){var tr=document.createElement('tr');tr.innerHTML='<td class="l">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td>';tb.appendChild(tr);});
+setText('w_fT',fmt(suc.fT,4));setText('w_K',fmt(suc.K,2));setText('c_hL',fmt(hLtot,2));
+setText('k_v5',fmt(v5,2));setText('k_hm',fmt(dis.hm,2));setText('k_hf',fmt(dis.hf,2));
+setText('r_vs',fmt(suc.V,2));setText('r_hs',fmt(suc.hL,2));setText('r_vd',fmt(dis.V,2));setText('r_hd',fmt(dis.hL,2));setText('r_hL',fmt(hLtot,2));
+var rel=function(a,b){return Math.abs(a-b)/b;};
+selfTest('M07-WE1',[
+ ['suction size 6 in',SUC[0]==='6'?1:0,1,0],['discharge size 5 in',DIS[0]==='5'?1:0,1,0],['suction ID mm',SUC[1]*1000,154.0,0.05,'154.0',1],['discharge ID mm',DIS[1]*1000,128.2,0.05,'128.2',1],
+ ['v suc',suc.V,1.64,0.01,'1.64',2],['v dis',dis.V,2.37,0.01,'2.37',2],['Re suc within 0.5 %',rel(suc.Re,212223),0,0.005],['Re dis within 0.5 %',rel(dis.Re,255035),0,0.005],
+ ['f suc',suc.f,0.0177,0.0002,'0.0177',4],['f dis',dis.f,0.0177,0.0002,'0.0177',4],['fT suc',suc.fT,0.0149,0.0002,'0.0149',4],['fT dis',dis.fT,0.0155,0.0002,'0.0155',4],
+ ['K suc',suc.K,4.07,0.02,'4.07',2],['K dis',dis.K,13.36,0.02,'13.36',2],['hf suc',suc.hf,0.13,0.02,'0.13',2],['hf dis',dis.hf,1.78,0.02,'1.78',2],
+ ['hm suc',suc.hm,0.56,0.02,'0.56',2],['hm dis',dis.hm,3.82,0.02,'3.82',2],['hL suc',suc.hL,0.68,0.02,'0.68',2],['hL dis',dis.hL,5.59,0.02,'5.59',2],['hL total',hLtot,6.28,0.02,'6.28',2],
+ ['5 in suction v',v5,2.37,0.01,'2.37',2]
+]);
+
+(function(){
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var cur=0, all=(location.hash==='#all');
+  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
+      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  function render(focus){
+    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
+    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
+    sall.textContent=all?'Show one step at a time':'Show all steps';
+    sall.setAttribute('aria-pressed',all?'true':'false');
+    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
+    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+  }
+  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
+  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
+  sall.addEventListener('click',function(){all=!all;render(false);});
+  document.addEventListener('keydown',function(e){
+    if(all||e.target.closest('input,select,textarea'))return;
+    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
+    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+  });
+  render(false);
+})();
+
+</script>
+</body>
+</html>

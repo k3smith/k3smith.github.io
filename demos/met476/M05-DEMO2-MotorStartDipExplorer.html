@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo 5.2: Motor Start Dip Explorer | MET 476</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#fff;line-height:1.5;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 24px}
+.banner{background:#1F3A5F;color:#fff;padding:14px 18px;border-bottom:4px solid #D85A30;margin:0 0 12px}
+.banner p{margin:0;font-size:.95em}
+h1{font-size:1.45em;margin:2px 0 4px;line-height:1.25}
+h2{font-size:1.2em;color:#1F3A5F;border-bottom:2px solid #D85A30;padding-bottom:2px;margin:18px 0 8px}
+h3{font-size:1.05em;color:#1F3A5F;margin:14px 0 6px}
+.panel{background:#E7EDF4;border-left:4px solid #1F3A5F;padding:10px 14px;margin:12px 0;border-radius:4px}
+.result{background:#E7EDF4;border-left:6px solid #D85A30;padding:10px 14px;margin:12px 0;border-radius:4px}
+.badge{display:inline-block;background:#fff;color:#1F3A5F;border:2px solid #D85A30;padding:1px 8px;border-radius:12px;font-weight:bold;font-size:.85em}
+button,select,input{font:inherit}
+button{background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;padding:8px 14px;border-radius:4px;cursor:pointer;min-height:44px;margin:2px 4px 2px 0}
+button.secondary{background:#fff;color:#1F3A5F}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #D85A30;outline-offset:2px}
+input[type=number]{width:5.2em;padding:4px;border:1px solid #5a6b80;border-radius:3px}
+input[aria-invalid=true]{border:2px solid #9B2C0F;background:#fdeeea}
+select{padding:6px;border:1px solid #5a6b80;border-radius:3px;max-width:100%}
+.scroll{overflow-x:auto;margin:8px 0}
+.scroll.tall{max-height:420px;overflow-y:auto;border:1px solid #b8c4d3}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #b8c4d3;padding:5px 7px;text-align:right;vertical-align:top}
+th{background:#1F3A5F;color:#fff;font-weight:bold}
+.tall th{position:sticky;top:0}
+td.l,th.l{text-align:left}
+tr.total td{font-weight:bold;background:#E7EDF4}
+tr.sel td{background:#fbe6dd}
+.eq{text-align:center;font-size:1.08em;margin:8px 0;overflow-x:auto}
+.pass{color:#1E6B34;font-weight:bold}
+.fail{color:#9B2C0F;font-weight:bold}
+.err{color:#9B2C0F;font-weight:bold}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #b8c4d3;z-index:2}
+.nav .ind{margin-left:auto;font-weight:bold;color:#1F3A5F}
+.step{margin-bottom:8px}
+.step h2:focus{outline:3px solid #D85A30}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.small{font-size:.9em}
+.sources li{margin-bottom:4px}
+dl.terms dt{font-weight:bold;color:#1F3A5F}
+dl.terms dd{margin:0 0 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.field label{display:block;font-weight:bold;color:#1F3A5F}
+.field .hint{font-size:.85em;display:block}
+@media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
+@media print{.nav{display:none}.step[hidden]{display:block !important}}
+</style>
+</head>
+<body>
+<header class="banner">
+<p>MET 476 Marine Engineering II &middot; Module 5, Topic 3 &middot; M05-DEMO2</p>
+<h1>Demo 5.2: Motor Start Dip Explorer</h1>
+<p>Time: about 15 minutes</p>
+</header>
+<main class="wrap">
+<div class="panel">
+<p><strong>Purpose:</strong> see how the starter, the generators on line, and the generator reactance change the voltage dip when a large induction motor starts. <strong>Goes with:</strong> Module 5, Topic 3 (MLO5.3). <strong>Time:</strong> about 15 minutes.</p>
+<p><span class="badge">Course model</span> Dip = X'<sub>d</sub> / (X'<sub>d</sub> + Z<sub>m</sub>), a voltage divider that ignores the voltage regulator's recovery, the starting power factor, and load already on the bus. Use it to screen starters, then check the generator maker's dip curve.</p>
+<p>The preset "WV bow thruster" uses the WEG W20 Marine 315 kW motor and three 368 kVA sets, and gives the numbers in Worked Example 5.3. For other motor sizes, the 315 kW sheet's efficiency, power factor, and I<sub>l</sub>/I<sub>n</sub> are kept as <strong>course data</strong> unless you change them.</p>
+</div>
+<h2>Settings</h2>
+<div class="grid">
+<div class="field"><label for="kw">Motor rated output (kW)</label><input type="number" id="kw" min="30" max="1500" step="1"><span class="hint">30 to 1,500 kW</span></div>
+<div class="field"><label for="eta">Efficiency at full load (%)</label><input type="number" id="eta" min="80" max="99" step="0.1"><span class="hint">80 to 99 %</span></div>
+<div class="field"><label for="pf">Power factor at full load</label><input type="number" id="pf" min="0.60" max="1.00" step="0.01"><span class="hint">0.60 to 1.00</span></div>
+<div class="field"><label for="lr">Locked-rotor ratio I<sub>l</sub>/I<sub>n</sub></label><input type="number" id="lr" min="4" max="14" step="0.1"><span class="hint">4 to 14 (500 to 1,400 % of FLC, Kuphaldt Vol. II)</span></div>
+<div class="field"><label for="gen">Generator set size</label>
+<select id="gen"><option value="368">368 kVA (Baudouin 6M21.3)</option><option value="706">706 kVA (Caterpillar C18)</option><option value="2250">2,250 kVA (ABB AMG 0450)</option></select></div>
+<div class="field"><label for="nset">Sets on line</label><input type="number" id="nset" min="1" max="6" step="1"><span class="hint">1 to 6</span></div>
+<div class="field"><label for="xd">Transient reactance X'<sub>d</sub> (pu)</label><input type="range" id="xd" min="0.10" max="0.30" step="0.01" aria-describedby="xdv"> <output id="xdv" for="xd"></output><span class="hint">0.10 to 0.30 pu; course data 0.20 (ABB AMG 0450 lists 0.192 to 0.212)</span></div>
+<div class="field"><label for="ssm">Soft starter multiple (&times; FLC)</label><input type="number" id="ssm" min="2" max="4" step="0.1"><span class="hint">2 to 4; course data 3.0</span></div>
+<div class="field"><label for="vfm">VFD multiple (&times; FLC)</label><input type="number" id="vfm" min="1" max="2" step="0.1"><span class="hint">1 to 2; course data 1.5</span></div>
+</div>
+<fieldset class="panel"><legend><strong>Starter to highlight</strong></legend>
+<label><input type="radio" name="st" value="0"> Direct on line</label>&nbsp;&nbsp;
+<label><input type="radio" name="st" value="1"> Wye-delta</label>&nbsp;&nbsp;
+<label><input type="radio" name="st" value="2"> Soft starter</label>&nbsp;&nbsp;
+<label><input type="radio" name="st" value="3"> VFD</label>
+</fieldset>
+<p><button type="button" id="preset">WV bow thruster</button></p>
+<p id="msg" class="err" role="alert"></p>
+
+<h2>Results <span class="badge">Course model</span></h2>
+<p aria-live="polite">Motor input S<sub>in</sub> = P / (&eta; &times; pf) = <strong><span id="o_sin"></span> kVA</strong>. Generators on line S<sub>gen</sub> = <strong><span id="o_sg"></span> kVA</strong>.</p>
+<p class="result" aria-live="polite" id="o_sel"></p>
+<div class="scroll"><table><caption class="small">Starting kVA and voltage dip by starter (course model, limit 15 %)</caption>
+<thead><tr><th class="l" scope="col">Starter</th><th scope="col">Multiple of S<sub>in</sub></th><th scope="col">S<sub>start</sub> (kVA)</th><th scope="col">Z<sub>m</sub> (pu)</th><th scope="col">Dip</th><th scope="col">Result</th></tr></thead>
+<tbody id="tOut"></tbody></table></div>
+<div id="chart"></div>
+
+<h2>What to notice</h2>
+<ul>
+<li>Direct-on-line starting kVA is many times the running kVA, so one big motor can pull the whole bus down.</li>
+<li>More sets on line always lowers the dip: Z<sub>m</sub> = S<sub>gen</sub> / S<sub>start</sub> grows.</li>
+<li>A lower X'<sub>d</sub> lowers the dip; a perfect source (X'<sub>d</sub> = 0) would give no dip at all.</li>
+<li>Reduced-voltage starters cut starting kVA but also starting torque (Kohler PST 103), so the thruster must still be able to accelerate.</li>
+</ul>
+
+<h2>Sources</h2>
+<ul class="sources small">
+<li>WEG, <em>W20 Marine motors</em> brochure 50164549 (315 kW IE4, 460 V, 60 Hz: 96.2 %, 0.85, I<sub>l</sub>/I<sub>n</sub> 8.8). Public reference sheet.</li>
+<li>Kuphaldt, <em>Lessons in Electric Circuits, Vol. II: AC</em>, AC motors chapter (locked-rotor current 500 to 1,400 %) and voltage divider. Free to read.</li>
+<li>Kohler, <em>Sizing Generator Sets for Motor Starting</em>, Power Systems Topics 103 (wye-delta one third; starters trade current for torque). Free to read.</li>
+<li>Baudouin 6M21.3 IMO III; Caterpillar C18; ABB AMG 0450 (X'<sub>d</sub> 0.192 to 0.212 pu). Public reference sheets.</li>
+<li>ABS, <em>Marine Vessel Rules</em> 4-8-3/3.13.2(c) (transient voltage limit &minus;15 %), via 46 CFR 111.12-7(a). Free at eagle.org.</li>
+<li>Dip model, soft-starter and VFD multiples: course model and course data.</li>
+</ul>
+</main>
+<script>
+
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+function selfTest(id,checks){
+  // Hidden self-test: each check is [label, computed value, expected value, tolerance, expected display (optional), display digits]
+  var fails=0;
+  checks.forEach(function(c){
+    var ok=Math.abs(c[1]-c[2])<=c[3]+1e-9;
+    if(c[4]!==undefined){ok=ok&&(fmt(c[1],c[5])===c[4]);}
+    if(!ok){fails++;console.error(id+' self-test FAIL: '+c[0]+' computed '+c[1]+' expected '+c[2]+(c[4]!==undefined?' ('+c[4]+')':''));}
+  });
+  if(fails===0){console.info(id+' self-test: all '+checks.length+' checks passed');}
+  else{console.error(id+' self-test: '+fails+' of '+checks.length+' checks FAILED');}
+  window.__selfTest={id:id,checks:checks.length,fails:fails};
+  document.documentElement.setAttribute('data-selftest',fails===0?'pass '+checks.length:'FAIL '+fails+'/'+checks.length);
+  return fails;
+}
+
+
+var LIMIT=0.15;
+var DEF={kw:315,eta:96.2,pf:0.85,lr:8.8,gen:'368',nset:3,xd:0.20,ssm:3.0,vfm:1.5,st:'3'};
+var RANGE={kw:[30,1500],eta:[80,99],pf:[0.6,1.0],lr:[4,14],nset:[1,6],xd:[0.10,0.30],ssm:[2,4],vfm:[1,2]};
+var NAMES=['Direct on line (DOL)','Wye-delta (one third)','Soft starter','VFD'];
+function model(p){
+  var sin=p.kw/((p.eta/100)*p.pf), sg=p.nset*p.gen;
+  var mult=[p.lr,p.lr/3,p.ssm,p.vfm];
+  return {sin:sin,sg:sg,rows:mult.map(function(m){var st=m*sin,zm=sg/st;return {mult:m,st:st,zm:zm,dip:p.xd/(p.xd+zm)};})};
+}
+function el(id){return document.getElementById(id);}
+function setDefaults(){Object.keys(DEF).forEach(function(k){if(k==='st'){document.querySelector('input[name=st][value="'+DEF.st+'"]').checked=true;}else{el(k).value=DEF[k];el(k).setAttribute&&el(k).setAttribute('aria-invalid','false');}});}
+function read(){
+  var p={},bad=[];
+  Object.keys(RANGE).forEach(function(k){var v=parseFloat(el(k).value),r=RANGE[k],ok=el(k).value!==''&&isFinite(v)&&v>=r[0]-1e-9&&v<=r[1]+1e-9;
+    if(k==='nset'&&ok)ok=Math.round(v)===v;
+    el(k).setAttribute('aria-invalid',ok?'false':'true'); if(!ok)bad.push(el(k).labels[0].textContent+' ('+r[0]+' to '+r[1]+')'); p[k]=v;});
+  p.gen=parseFloat(el('gen').value); p.st=parseInt(document.querySelector('input[name=st]:checked').value,10);
+  return {p:p,bad:bad};
+}
+function chart(res,sel){
+  var W=640,H=230,L=170,R=40,top=16,bh=30,gap=14,maxd=Math.max(0.4,Math.max.apply(null,res.rows.map(function(r){return r.dip;}))*1.1);
+  var x=function(v){return L+(W-L-R)*v/maxd;};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-labelledby="cT cD"><title id="cT">Voltage dip by starter against the 15 percent limit</title><desc id="cD">';
+  res.rows.forEach(function(r,i){s+=NAMES[i]+' '+fmt(100*r.dip,1)+' percent, '+(r.dip<=LIMIT?'pass':'fail')+'. ';});
+  s+='Limit line at 15 percent.</desc><g font-family="Arial" font-size="13" fill="#222">';
+  var lx=x(LIMIT), yb=top+4*(bh+gap);
+  s+='<line x1="'+lx+'" x2="'+lx+'" y1="'+(top-6)+'" y2="'+yb+'" stroke="#D85A30" stroke-width="3" stroke-dasharray="6 4"/>';
+  s+='<text x="'+lx+'" y="'+(yb+16)+'" text-anchor="middle" fill="#1F3A5F" font-weight="bold">15 % limit (ABS)</text>';
+  res.rows.forEach(function(r,i){var y=top+i*(bh+gap);
+    s+='<text x="'+(L-8)+'" y="'+(y+bh/2+5)+'" text-anchor="end"'+(i===sel?' font-weight="bold"':'')+'>'+NAMES[i].replace(' (one third)','').replace(' (DOL)','')+'</text>';
+    s+='<rect x="'+L+'" y="'+y+'" width="'+Math.max(2,x(r.dip)-L)+'" height="'+bh+'" rx="4" fill="#1F3A5F"'+(i===sel?' stroke="#D85A30" stroke-width="3"':' opacity="0.75"')+'><title>'+NAMES[i]+': '+fmt(100*r.dip,1)+' %</title></rect>';
+    s+='<text x="'+(x(r.dip)+6)+'" y="'+(y+bh/2+5)+'" stroke="#fff" stroke-width="4" paint-order="stroke">'+fmt(100*r.dip,1)+' % '+(r.dip<=LIMIT?'pass':'fail')+'</text>';});
+  s+='<line x1="'+L+'" x2="'+L+'" y1="'+(top-6)+'" y2="'+yb+'" stroke="#222"/>';
+  return s+'</g></svg>';
+}
+function update(){
+  var r=read();
+  el('xdv').textContent=fmt(parseFloat(el('xd').value),2)+' pu';
+  el('msg').textContent=r.bad.length?'Out of range: '+r.bad.join('; ')+'. Results show the last valid inputs.':'';
+  if(r.bad.length)return;
+  var p=r.p, res=model(p);
+  setText('o_sin',fmt(res.sin,1)); setText('o_sg',fmt(res.sg,0));
+  var tb=el('tOut'); tb.innerHTML='';
+  res.rows.forEach(function(row,i){var ok=row.dip<=LIMIT,tr=document.createElement('tr'); if(i===p.st)tr.className='sel';
+    tr.innerHTML='<td class="l">'+NAMES[i]+'</td><td>'+fmt(row.mult,2)+'</td><td>'+fmt(row.st,0)+'</td><td>'+fmt(row.zm,3)+'</td><td>'+fmt(100*row.dip,1)+' %</td><td class="'+(ok?'pass':'fail')+'">'+(ok?'Pass':'Fail')+'</td>';tb.appendChild(tr);});
+  var sr=res.rows[p.st], ok=sr.dip<=LIMIT;
+  el('o_sel').innerHTML='<strong>'+NAMES[p.st]+':</strong> S<sub>start</sub> = '+fmt(sr.st,0)+' kVA, Z<sub>m</sub> = '+fmt(sr.zm,3)+' pu, dip = '+fmt(100*sr.dip,1)+' % <span class="'+(ok?'pass':'fail')+'">'+(ok?'Pass':'Fail')+'</span> against the 15 % limit. <span class="badge">Course model</span>';
+  el('chart').innerHTML=chart(res,p.st);
+}
+['kw','eta','pf','lr','nset','xd','ssm','vfm'].forEach(function(k){el(k).addEventListener('input',update);});
+el('gen').addEventListener('change',update);
+[].forEach.call(document.querySelectorAll('input[name=st]'),function(e){e.addEventListener('change',update);});
+el('preset').addEventListener('click',function(){setDefaults();update();});
+setDefaults(); update();
+// Hidden self-test against the M05-DEMO2 brief and M05-WE3 (m5_numbers.py)
+(function(){
+  var base={kw:315,eta:96.2,pf:0.85,lr:8.8,gen:368,nset:3,xd:0.20,ssm:3.0,vfm:1.5};
+  var a=model(base), mono=1;
+  for(var k=0;k<4;k++){for(var n=1;n<6;n++){var p1=Object.assign({},base,{nset:n}),p2=Object.assign({},base,{nset:n+1});if(!(model(p2).rows[k].dip<model(p1).rows[k].dip))mono=0;}}
+  var z=model(Object.assign({},base,{xd:0}));
+  var label=document.querySelectorAll('.badge').length>=2&&getComputedStyle(document.querySelector('.badge')).display!=='none';
+  var e=el('kw'),old=e.value; e.value='2000'; var rej=read().bad.length>0; e.value=old; read();
+  selfTest('M05-DEMO2',[
+   ['S_in',a.sin,385.2,0.1,'385.2',1],['S_gen',a.sg,1104,0],
+   ['DOL S_start',a.rows[0].st,3390,1,'3,390',0],['DOL dip',100*a.rows[0].dip,38.0,0.1,'38.0',1],
+   ['Wye-delta S_start',a.rows[1].st,1130,1,'1,130',0],['Wye-delta dip',100*a.rows[1].dip,17.0,0.1,'17.0',1],
+   ['Soft S_start',a.rows[2].st,1156,1,'1,156',0],['Soft dip',100*a.rows[2].dip,17.3,0.1,'17.3',1],
+   ['VFD S_start',a.rows[3].st,578,1,'578',0],['VFD dip',100*a.rows[3].dip,9.5,0.1,'9.5',1],
+   ['More sets always lowers dip',mono,1,0],['X\'d = 0 gives 0 % dip',z.rows[0].dip+z.rows[1].dip+z.rows[2].dip+z.rows[3].dip,0,0],
+   ['Course model label visible',label?1:0,1,0],['Out-of-range kW rejected',rej?1:0,1,0]
+  ]);
+})();
+
+</script>
+</body>
+</html>

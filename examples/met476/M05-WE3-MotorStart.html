@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worked Example 5.3: Starting the Bow Thruster Motor | MET 476</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#fff;line-height:1.5;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 24px}
+.banner{background:#1F3A5F;color:#fff;padding:14px 18px;border-bottom:4px solid #D85A30;margin:0 0 12px}
+.banner p{margin:0;font-size:.95em}
+h1{font-size:1.45em;margin:2px 0 4px;line-height:1.25}
+h2{font-size:1.2em;color:#1F3A5F;border-bottom:2px solid #D85A30;padding-bottom:2px;margin:18px 0 8px}
+h3{font-size:1.05em;color:#1F3A5F;margin:14px 0 6px}
+.panel{background:#E7EDF4;border-left:4px solid #1F3A5F;padding:10px 14px;margin:12px 0;border-radius:4px}
+.result{background:#E7EDF4;border-left:6px solid #D85A30;padding:10px 14px;margin:12px 0;border-radius:4px}
+.badge{display:inline-block;background:#fff;color:#1F3A5F;border:2px solid #D85A30;padding:1px 8px;border-radius:12px;font-weight:bold;font-size:.85em}
+button,select,input{font:inherit}
+button{background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;padding:8px 14px;border-radius:4px;cursor:pointer;min-height:44px;margin:2px 4px 2px 0}
+button.secondary{background:#fff;color:#1F3A5F}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #D85A30;outline-offset:2px}
+input[type=number]{width:5.2em;padding:4px;border:1px solid #5a6b80;border-radius:3px}
+input[aria-invalid=true]{border:2px solid #9B2C0F;background:#fdeeea}
+select{padding:6px;border:1px solid #5a6b80;border-radius:3px;max-width:100%}
+.scroll{overflow-x:auto;margin:8px 0}
+.scroll.tall{max-height:420px;overflow-y:auto;border:1px solid #b8c4d3}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #b8c4d3;padding:5px 7px;text-align:right;vertical-align:top}
+th{background:#1F3A5F;color:#fff;font-weight:bold}
+.tall th{position:sticky;top:0}
+td.l,th.l{text-align:left}
+tr.total td{font-weight:bold;background:#E7EDF4}
+tr.sel td{background:#fbe6dd}
+.eq{text-align:center;font-size:1.08em;margin:8px 0;overflow-x:auto}
+.pass{color:#1E6B34;font-weight:bold}
+.fail{color:#9B2C0F;font-weight:bold}
+.err{color:#9B2C0F;font-weight:bold}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #b8c4d3;z-index:2}
+.nav .ind{margin-left:auto;font-weight:bold;color:#1F3A5F}
+.step{margin-bottom:8px}
+.step h2:focus{outline:3px solid #D85A30}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.small{font-size:.9em}
+.sources li{margin-bottom:4px}
+dl.terms dt{font-weight:bold;color:#1F3A5F}
+dl.terms dd{margin:0 0 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.field label{display:block;font-weight:bold;color:#1F3A5F}
+.field .hint{font-size:.85em;display:block}
+@media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
+@media print{.nav{display:none}.step[hidden]{display:block !important}}
+</style>
+</head>
+<body>
+<header class="banner">
+<p>MET 476 Marine Engineering II &middot; Module 5, Topic 3 &middot; M05-WE3</p>
+<h1>Worked Example 5.3: Starting the Bow Thruster Motor</h1>
+<p>Time: about 20 minutes</p>
+</header>
+<main class="wrap">
+<div class="panel">
+<p><strong>Outcome:</strong> MLO5.3, induction motor relations; select a motor and starter (CLO3). <strong>Goes with:</strong> Module 5, Topic 3. <strong>Time:</strong> about 20 minutes.</p>
+<p><strong>Vessel:</strong> the worked vessel (WV). The motor values come from a public manufacturer sheet (WEG W20 Marine); the generator reactance and the soft-starter and VFD current multiples are <strong>course data</strong>.</p>
+<p><span class="badge">Course model</span> The voltage dip here comes from a simple voltage divider. It ignores the voltage regulator's recovery and the starting power factor, so it is a screening check, not a final answer.</p>
+<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>.</p>
+</div>
+<details class="panel"><summary><strong>Terms used on this page</strong></summary>
+<dl class="terms">
+<dt>Synchronous speed, N<sub>s</sub></dt><dd>The speed of the stator's rotating magnetic field, N<sub>s</sub> = 120 f / P (Kuphaldt Vol. II, Tesla polyphase induction motors).</dd>
+<dt>Slip, s</dt><dd>How much slower the rotor turns than the field, as a fraction of N<sub>s</sub> (Kuphaldt Vol. II).</dd>
+<dt>Full-load current (FLC), I<sub>n</sub></dt><dd>The motor's rated current, from the motor sheet.</dd>
+<dt>Locked-rotor current, I<sub>l</sub></dt><dd>The current drawn at standstill when full voltage is applied; the sheet gives the ratio I<sub>l</sub>/I<sub>n</sub> (WEG W20 Marine).</dd>
+<dt>Direct on line (DOL)</dt><dd>Starting by connecting the motor straight to full bus voltage.</dd>
+<dt>Wye-delta starter</dt><dd>Starts the motor connected in wye, then switches to delta; starting current and torque fall to one third (Kohler PST 103).</dd>
+<dt>Soft starter</dt><dd>A solid-state starter that ramps voltage up and limits starting current to an adjustable value (Kohler PST 103).</dd>
+<dt>Variable-frequency drive (VFD)</dt><dd>An electronic drive that varies the frequency and voltage supplied to the motor, so it can start the motor from low frequency without locked-rotor current (Kohler PST 103 discusses VFDs on generator sets). The 1.5 &times; FLC starting value used here is course data.</dd>
+<dt>Transient reactance, X'<sub>d</sub></dt><dd>The generator's internal reactance in the first fraction of a second after a sudden load, in per unit of its own kVA; generator sheets list it (ABB AMG 0450).</dd>
+<dt>Per unit (pu)</dt><dd>A quantity divided by a chosen base; here the base is the total kVA of the generators on line (Cummins Power Topic 6008).</dd>
+<dt>Voltage dip</dt><dd>The momentary drop in bus voltage when a large load is switched on, as a percentage of rated voltage.</dd>
+</dl></details>
+<nav class="nav" aria-label="Step navigation">
+<button type="button" id="btnBack">Back</button>
+<button type="button" id="btnNext">Next</button>
+<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
+<span class="ind" id="stepInd" aria-live="polite"></span>
+</nav>
+<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
+<p>The worked vessel's bow thruster motor starts while the ship is maneuvering with three 368 kVA sets on line. Find the voltage dip for four kinds of starter and choose one that keeps the dip within the 15 % limit.</p>
+</section>
+<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<div class="scroll"><table><caption class="small">Givens and their sources</caption>
+<thead><tr><th class="l" scope="col">Quantity</th><th scope="col">Value</th><th class="l" scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td class="l">Motor rated output, P</td><td><span id="g_P"></span> kW</td><td class="l">WEG W20 Marine, 60 Hz 460 V table, IE4</td></tr>
+<tr><td class="l">Poles; rated voltage; frequency</td><td>4; 460 V; 60 Hz</td><td class="l">WEG W20 Marine</td></tr>
+<tr><td class="l">Efficiency at full load, &eta;</td><td><span id="g_eta"></span> %</td><td class="l">WEG W20 Marine</td></tr>
+<tr><td class="l">Power factor at full load, pf</td><td><span id="g_pf"></span></td><td class="l">WEG W20 Marine</td></tr>
+<tr><td class="l">Full-load current, I<sub>n</sub></td><td><span id="g_In"></span> A</td><td class="l">WEG W20 Marine</td></tr>
+<tr><td class="l">Locked-rotor ratio, I<sub>l</sub>/I<sub>n</sub></td><td><span id="g_LR"></span></td><td class="l">WEG W20 Marine</td></tr>
+<tr><td class="l">Rated speed, N</td><td><span id="g_N"></span> rpm</td><td class="l">WEG W20 Marine</td></tr>
+<tr><td class="l">Sets on line while maneuvering</td><td><span id="g_n"></span> &times; <span id="g_kva"></span> kVA = <span id="g_Sg"></span> kVA</td><td class="l">Worked Example 5.2; Baudouin 6M21.3 datasheet</td></tr>
+<tr><td class="l">Transient reactance, X'<sub>d</sub></td><td><span id="g_xd"></span> pu</td><td class="l">Course data (ABB AMG 0450 lists 0.192 to 0.212)</td></tr>
+<tr><td class="l">Voltage dip limit</td><td><span id="g_lim"></span> %</td><td class="l">ABS Marine Vessel Rules 4-8-3/3.13.2(c)</td></tr>
+<tr><td class="l">Starting multiples</td><td class="l">DOL I<sub>l</sub>/I<sub>n</sub>; wye-delta one third of DOL; soft starter 3.0 &times; FLC; VFD 1.5 &times; FLC</td><td class="l">WEG sheet; Kohler PST 103; soft starter and VFD values are course data</td></tr>
+</tbody></table></div>
+<p class="small">ABS applies the 15 % limit to the generator's acceptance test (a load equal to the largest motor's starting current thrown on a set at no load). This course applies the same limit to the operating case: the largest motor starting with the sets that run in its condition.</p>
+<p><strong>Find:</strong> synchronous speed and slip; motor input kVA; starting kVA and voltage dip for each of the four starters; a starter that keeps the dip within 15 %.</p>
+</section>
+<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<ul>
+<li>The <span id="a_n"></span> running sets act as one source behind X'<sub>d</sub> on their combined kVA base (equal sets in parallel have the same per-unit reactance on the combined base).</li>
+<li>At standstill the motor is an impedance Z<sub>m</sub> = S<sub>gen</sub> / S<sub>start</sub> in per unit on the same base.</li>
+<li>The two form a voltage divider (Kuphaldt Vol. II). Course model: the voltage regulator's recovery, the starting power factor, and the load already on the bus are ignored.</li>
+<li>The 315 kW motor is rated above the 300 kW thruster demand, so it is the right size from the sheet.</li>
+</ul>
+<svg viewBox="0 0 620 220" role="img" aria-labelledby="vdT vdD">
+<title id="vdT">Voltage divider model of motor starting</title>
+<desc id="vdD">A generator source E, at 1.0 per unit, feeds through the transient reactance X prime d to the bus. From the bus, the starting motor is an impedance Z m to ground. The bus voltage is E times Z m divided by X prime d plus Z m, so the dip is X prime d divided by X prime d plus Z m.</desc>
+<g font-family="Arial" font-size="14" fill="#222">
+<circle cx="70" cy="110" r="30" fill="#fff" stroke="#1F3A5F" stroke-width="3"/><text x="70" y="115" text-anchor="middle">E = 1.0</text>
+<line x1="70" y1="80" x2="70" y2="40" stroke="#1F3A5F" stroke-width="2"/><line x1="70" y1="40" x2="170" y2="40" stroke="#1F3A5F" stroke-width="2"/>
+<rect x="170" y="25" width="110" height="30" fill="#E7EDF4" stroke="#1F3A5F" stroke-width="2"/><text x="225" y="46" text-anchor="middle">X'd</text>
+<line x1="280" y1="40" x2="400" y2="40" stroke="#1F3A5F" stroke-width="2"/>
+<circle cx="400" cy="40" r="5" fill="#D85A30"/><text x="400" y="25" text-anchor="middle" fill="#1F3A5F" font-weight="bold">bus</text>
+<line x1="400" y1="40" x2="400" y2="75" stroke="#1F3A5F" stroke-width="2"/>
+<rect x="380" y="75" width="40" height="80" fill="#E7EDF4" stroke="#1F3A5F" stroke-width="2"/><text x="430" y="120">Z_m (motor at standstill)</text>
+<line x1="400" y1="155" x2="400" y2="185" stroke="#1F3A5F" stroke-width="2"/>
+<line x1="70" y1="140" x2="70" y2="185" stroke="#1F3A5F" stroke-width="2"/><line x1="70" y1="185" x2="400" y2="185" stroke="#1F3A5F" stroke-width="2"/>
+<text x="225" y="208" text-anchor="middle">V_bus = E Z_m / (X'd + Z_m)</text>
+</g></svg>
+</section>
+<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
+<p class="eq">N<sub>s</sub> = 120 f / P &nbsp;&nbsp;&nbsp; s = (N<sub>s</sub> &minus; N) / N<sub>s</sub></p>
+<p class="small">(Kuphaldt Vol. II, Tesla polyphase induction motors)</p>
+<p class="eq">S<sub>in</sub> = P / (&eta; &times; pf) &nbsp;&nbsp;&nbsp; check: S<sub>in</sub> &asymp; &radic;3 V I<sub>n</sub></p>
+<p class="small">(Kuphaldt, Three-phase AC circuits)</p>
+<p class="eq">S<sub>start</sub> = multiple &times; S<sub>in</sub></p>
+<p class="eq">Z<sub>m</sub> = S<sub>gen</sub> / S<sub>start</sub> &nbsp;&nbsp;&nbsp; dip = X'<sub>d</sub> / (X'<sub>d</sub> + Z<sub>m</sub>)</p>
+<p class="small">(course model: voltage divider, Kuphaldt Vol. II, on the generator reactance; Kohler PST 103 states that dip depends on locked-rotor kVA and alternator reactance)</p>
+</section>
+<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<p class="eq">N<sub>s</sub> = 120 &times; 60 / 4 = <strong><span id="c_Ns"></span> rpm</strong> &nbsp;&nbsp;&nbsp; s = (<span id="c_Ns2"></span> &minus; <span id="c_N"></span>) / <span id="c_Ns3"></span> = <strong><span id="c_s"></span> %</strong></p>
+<p class="eq">S<sub>in</sub> = <span id="c_P"></span> / (<span id="c_eta"></span> &times; <span id="c_pf"></span>) = <strong><span id="c_Sin"></span> kVA</strong></p>
+<p class="eq">check: &radic;3 &times; 460 &times; <span id="c_In"></span> = <span id="c_Sck"></span> kVA</p>
+<p>Generators on line: S<sub>gen</sub> = <span id="c_Sg"></span> kVA.</p>
+<div class="scroll"><table><caption class="small">Starting kVA and voltage dip by starter (course model)</caption>
+<thead><tr><th class="l" scope="col">Starter</th><th scope="col">Multiple of S<sub>in</sub></th><th scope="col">S<sub>start</sub> (kVA)</th><th scope="col">Z<sub>m</sub> (pu)</th><th scope="col">Dip</th><th scope="col">15 % limit</th></tr></thead>
+<tbody id="tStart"></tbody></table></div>
+<p>For DOL, written out: Z<sub>m</sub> = <span id="w_Sg"></span> / <span id="w_St"></span> = <span id="w_Zm"></span> pu; dip = <span id="w_xd"></span> / (<span id="w_xd2"></span> + <span id="w_Zm2"></span>) = <span id="w_dip"></span> %.</p>
+</section>
+<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<ul>
+<li>Slip is <span id="k_s"></span> %, well under the 5 % typical at rated load (Kuphaldt Vol. II), as expected for a large efficient motor.</li>
+<li>Input kVA from efficiency and pf (<span id="k_Sin"></span> kVA) agrees with &radic;3 V I<sub>n</sub> (<span id="k_Sck"></span> kVA) within 0.2 %. The small gap comes from the rounded catalogue values of efficiency, power factor, and current. This page carries the first value forward; either one gives the same conclusions.</li>
+<li>The dip rises as the starting kVA rises (DOL is worst) and falls if more generator kVA is on line, because Z<sub>m</sub> grows with S<sub>gen</sub>.</li>
+<li>The DOL starting kVA (<span id="k_dol"></span> kVA) matches the Topic 3 table.</li>
+</ul>
+</section>
+<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<div class="result">
+<p><strong>Start the bow thruster with a VFD: dip <span id="r_vfd"></span> %, within the 15 % limit.</strong></p>
+<p>Direct on line (<span id="r_dol"></span> %), wye-delta (<span id="r_yd"></span> %), and a soft starter at 3.0 &times; FLC (<span id="r_ss"></span> %) all fail. The other way out is more generator kVA on line before the thruster starts.</p>
+<p class="small"><span class="badge">Course model</span> This screening dip ignores the voltage regulator's recovery. Compare with the manufacturer's motor-starting dip curve where the generator sheet has one.</p>
+</div>
+<p>Change the starter, the sets on line, or X'<sub>d</sub> in Demo 5.2, the motor start dip explorer.</p>
+</section><h2>Sources</h2>
+<ul class="sources small">
+<li>WEG, <em>W20 Marine motors</em> brochure 50164549 (60 Hz, 460 V, 4-pole, 315 kW IE4 row). Public reference sheet.</li>
+<li>Kuphaldt, <em>Lessons in Electric Circuits, Vol. II: AC</em>, AC motors chapter (synchronous speed, slip, locked-rotor current) and Socratic Electronics "Three-phase AC circuits". Free to read.</li>
+<li>Kohler, <em>Sizing Generator Sets for Motor Starting</em>, Power Systems Topics 103 (dip depends on locked-rotor kVA and reactance; wye-delta one third; soft starters and VFDs). Free to read.</li>
+<li>ABB, AMG 0450 generator technical specification (X'<sub>d</sub> 0.192 to 0.212 pu). Public reference sheet.</li>
+<li>Cummins Power Generation, <em>Calculating generator reactances</em>, Power Topic 6008 (per-unit base). Free to read.</li>
+<li>ABS, <em>Marine Vessel Rules</em>, Part 4, Chapter 8, 4-8-3/3.13.2(c) (transient voltage, &minus;15 %), incorporated by 46 CFR 111.12-7(a). Free at eagle.org.</li>
+<li>Generator X'<sub>d</sub> 0.20 pu, soft-starter 3.0 &times; FLC and VFD 1.5 &times; FLC multiples, and the dip model: course data and course model.</li>
+</ul>
+</main>
+<script>
+
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+function selfTest(id,checks){
+  // Hidden self-test: each check is [label, computed value, expected value, tolerance, expected display (optional), display digits]
+  var fails=0;
+  checks.forEach(function(c){
+    var ok=Math.abs(c[1]-c[2])<=c[3]+1e-9;
+    if(c[4]!==undefined){ok=ok&&(fmt(c[1],c[5])===c[4]);}
+    if(!ok){fails++;console.error(id+' self-test FAIL: '+c[0]+' computed '+c[1]+' expected '+c[2]+(c[4]!==undefined?' ('+c[4]+')':''));}
+  });
+  if(fails===0){console.info(id+' self-test: all '+checks.length+' checks passed');}
+  else{console.error(id+' self-test: '+fails+' of '+checks.length+' checks FAILED');}
+  window.__selfTest={id:id,checks:checks.length,fails:fails};
+  document.documentElement.setAttribute('data-selftest',fails===0?'pass '+checks.length:'FAIL '+fails+'/'+checks.length);
+  return fails;
+}
+
+
+var M={P:315,eta:0.962,pf:0.85,In:484,LR:8.8,N:1792,f:60,poles:4,V:460};
+var NSETS=3, GEN_KVA=368, XD=0.20, LIM=0.15;
+var Sg=NSETS*GEN_KVA;
+var Ns=120*M.f/M.poles, s=(Ns-M.N)/Ns;
+var Sin=M.P/(M.eta*M.pf), Sck=Math.sqrt(3)*M.V*M.In/1000;
+var ST=[['Direct on line (DOL)',M.LR,'8.8'],['Wye-delta (one third)',M.LR/3,'8.8 / 3 = 2.93'],['Soft starter (3.0 &times; FLC)',3.0,'3.0'],['VFD (1.5 &times; FLC)',1.5,'1.5']];
+var R=ST.map(function(t){var St=t[1]*Sin, Zm=Sg/St, dip=XD/(XD+Zm);return {St:St,Zm:Zm,dip:dip};});
+var tb=document.getElementById('tStart');
+ST.forEach(function(t,i){var r=R[i],ok=r.dip<=LIM,tr=document.createElement('tr');
+ tr.innerHTML='<td class="l">'+t[0]+'</td><td>'+t[2]+'</td><td>'+fmt(r.St,0)+'</td><td>'+fmt(r.Zm,3)+'</td><td>'+fmt(100*r.dip,1)+' %</td><td class="'+(ok?'pass':'fail')+'">'+(ok?'Pass':'Fail')+'</td>';tb.appendChild(tr);});
+setText('g_P',fmt(M.P,0));setText('g_eta',fmt(100*M.eta,1));setText('g_pf',fmt(M.pf,2));setText('g_In',fmt(M.In,0));setText('g_LR',fmt(M.LR,1));setText('g_N',fmt(M.N,0));
+setText('g_n',NSETS);setText('g_kva',fmt(GEN_KVA,0));setText('g_Sg',fmt(Sg,0));setText('g_xd',fmt(XD,2));setText('g_lim',fmt(100*LIM,0));setText('a_n',NSETS);
+setText('c_Ns',fmt(Ns,0));setText('c_Ns2',fmt(Ns,0));setText('c_Ns3',fmt(Ns,0));setText('c_N',fmt(M.N,0));setText('c_s',fmt(100*s,2));
+setText('c_P',fmt(M.P,0));setText('c_eta',fmt(M.eta,3));setText('c_pf',fmt(M.pf,2));setText('c_Sin',fmt(Sin,1));setText('c_In',fmt(M.In,0));setText('c_Sck',fmt(Sck,1));setText('c_Sg',fmt(Sg,0));
+setText('w_Sg',fmt(Sg,0));setText('w_St',fmt(R[0].St,0));setText('w_Zm',fmt(R[0].Zm,3));setText('w_Zm2',fmt(R[0].Zm,3));setText('w_xd',fmt(XD,2));setText('w_xd2',fmt(XD,2));setText('w_dip',fmt(100*R[0].dip,1));
+setText('k_s',fmt(100*s,2));setText('k_Sin',fmt(Sin,1));setText('k_Sck',fmt(Sck,1));setText('k_dol',fmt(R[0].St,0));
+setText('r_vfd',fmt(100*R[3].dip,1));setText('r_dol',fmt(100*R[0].dip,1));setText('r_yd',fmt(100*R[1].dip,1));setText('r_ss',fmt(100*R[2].dip,1));
+// Expected numbers from the M05-WE3 brief (m5_numbers.py, m5_page_numbers.py)
+selfTest('M05-WE3',[
+ ['Ns rpm',Ns,1800,0,'1,800',0],['Slip %',100*s,0.44,0.01,'0.44',2],['S_in kVA',Sin,385.2,0.1,'385.2',1],['S_in check kVA',Sck,385.6,0.1,'385.6',1],
+ ['S_gen kVA',Sg,1104,0,'1,104',0],
+ ['DOL S_start',R[0].St,3390,1,'3,390',0],['DOL dip %',100*R[0].dip,38.0,0.1,'38.0',1],
+ ['Wye-delta S_start',R[1].St,1130,1,'1,130',0],['Wye-delta dip %',100*R[1].dip,17.0,0.1,'17.0',1],
+ ['Soft S_start',R[2].St,1156,1,'1,156',0],['Soft dip %',100*R[2].dip,17.3,0.1,'17.3',1],
+ ['VFD S_start',R[3].St,578,1,'578',0],['VFD dip %',100*R[3].dip,9.5,0.1,'9.5',1],
+ ['Only VFD passes',R.filter(function(r){return r.dip<=LIM;}).length,1,0]
+]);
+
+(function(){
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var cur=0, all=(location.hash==='#all');
+  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
+      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  function render(focus){
+    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
+    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
+    sall.textContent=all?'Show one step at a time':'Show all steps';
+    sall.setAttribute('aria-pressed',all?'true':'false');
+    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
+    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+  }
+  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
+  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
+  sall.addEventListener('click',function(){all=!all;render(false);});
+  document.addEventListener('keydown',function(e){
+    if(all||e.target.closest('input,select,textarea'))return;
+    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
+    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+  });
+  render(false);
+})();
+
+</script>
+</body>
+</html>

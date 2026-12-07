@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo 6.1: Droop Load Sharing Explorer | MET 476</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#fff;line-height:1.5;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 24px}
+.banner{background:#1F3A5F;color:#fff;padding:14px 18px;border-bottom:4px solid #D85A30;margin:0 0 12px}
+.banner p{margin:0;font-size:.95em}
+h1{font-size:1.45em;margin:2px 0 4px;line-height:1.25}
+h2{font-size:1.2em;color:#1F3A5F;border-bottom:2px solid #D85A30;padding-bottom:2px;margin:18px 0 8px}
+h3{font-size:1.05em;color:#1F3A5F;margin:14px 0 6px}
+.panel{background:#E7EDF4;border-left:4px solid #1F3A5F;padding:10px 14px;margin:12px 0;border-radius:4px}
+.result{background:#E7EDF4;border-left:6px solid #D85A30;padding:10px 14px;margin:12px 0;border-radius:4px}
+.badge{display:inline-block;background:#fff;color:#1F3A5F;border:2px solid #D85A30;padding:1px 8px;border-radius:12px;font-weight:bold;font-size:.85em}
+button,select,input{font:inherit}
+button{background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;padding:8px 14px;border-radius:4px;cursor:pointer;min-height:44px;margin:2px 4px 2px 0}
+button.secondary{background:#fff;color:#1F3A5F}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #D85A30;outline-offset:2px}
+input[type=number]{width:5.2em;padding:4px;border:1px solid #5a6b80;border-radius:3px}
+input[aria-invalid=true]{border:2px solid #9B2C0F;background:#fdeeea}
+select{padding:6px;border:1px solid #5a6b80;border-radius:3px;max-width:100%}
+.scroll{overflow-x:auto;margin:8px 0}
+.scroll.tall{max-height:420px;overflow-y:auto;border:1px solid #b8c4d3}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #b8c4d3;padding:5px 7px;text-align:right;vertical-align:top}
+th{background:#1F3A5F;color:#fff;font-weight:bold}
+.tall th{position:sticky;top:0}
+td.l,th.l{text-align:left}
+tr.total td{font-weight:bold;background:#E7EDF4}
+tr.sel td{background:#fbe6dd}
+.eq{text-align:center;font-size:1.08em;margin:8px 0;overflow-x:auto}
+.pass{color:#1E6B34;font-weight:bold}
+.fail{color:#9B2C0F;font-weight:bold}
+.err{color:#9B2C0F;font-weight:bold}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #b8c4d3;z-index:2}
+.nav .ind{margin-left:auto;font-weight:bold;color:#1F3A5F}
+.step{margin-bottom:8px}
+.step h2:focus{outline:3px solid #D85A30}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.small{font-size:.9em}
+.sources li{margin-bottom:4px}
+dl.terms dt{font-weight:bold;color:#1F3A5F}
+dl.terms dd{margin:0 0 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.field label{display:block;font-weight:bold;color:#1F3A5F}
+.field .hint{font-size:.85em;display:block}
+@media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
+@media print{.nav{display:none}.step[hidden]{display:block !important}}
+</style>
+</head>
+<body>
+<header class="banner">
+<p>MET 476 Marine Engineering II &middot; Module 6, Topic 5 &middot; M06-DEMO1</p>
+<h1>Demo 6.1: Droop Load Sharing Explorer</h1>
+<p>Time: about 15 minutes</p>
+</header>
+<main class="wrap">
+<div class="panel">
+<p><strong>Purpose:</strong> see how governor droop and speed settings divide load between two generator sets on one bus, and when the sharing meets ABS. <strong>Goes with:</strong> Module 6, Topic 5 (MLO6.4). <strong>Time:</strong> about 15 minutes.</p>
+<p>All sets on one bus run at one frequency (NEETS Module 5). Each set in droop follows its line f = f<sub>NL</sub> &minus; s P, with s = droop &times; 60 Hz / P<sub>rated</sub> (Woodward 26260). A droop of 0 means isochronous: that set holds its speed setting at any load.</p>
+<p>Try: give both sets 3 % droop and equal settings, then change the load; raise one set's setting by 0.2 Hz; set one droop to 0.</p>
+</div>
+<h2>Settings</h2>
+<div class="grid"><div class="field"><label for="pr1">Set 1 rated power (kW)</label><input type="number" id="pr1" min="100" max="2500" step="0.1"><span class="hint">100 to 2,500 kW</span></div><div class="field"><label for="pr2">Set 2 rated power (kW)</label><input type="number" id="pr2" min="100" max="2500" step="0.1"><span class="hint">100 to 2,500 kW</span></div><div class="field"><label for="d1">Set 1 droop (%)</label><input type="number" id="d1" min="0" max="8" step="0.5"><span class="hint">0 to 8 %, step 0.5; 0 = isochronous</span></div><div class="field"><label for="d2">Set 2 droop (%)</label><input type="number" id="d2" min="0" max="8" step="0.5"><span class="hint">0 to 8 %, step 0.5; 0 = isochronous</span></div><div class="field"><label for="f1">Set 1 no-load frequency f<sub>NL1</sub> (Hz)</label><input type="number" id="f1" min="59" max="65" step="0.01"><span class="hint">59.00 to 65.00 Hz</span></div><div class="field"><label for="f2">Set 2 no-load frequency f<sub>NL2</sub> (Hz)</label><input type="number" id="f2" min="59" max="65" step="0.01"><span class="hint">59.00 to 65.00 Hz</span></div><div class="field"><label for="pl">Total bus load P<sub>L</sub> (kW)</label><input type="number" id="pl" min="0" max="5000" step="0.1"><span class="hint">0 to the sum of both ratings</span></div></div>
+<p><button type="button" id="preset">WV Worked Example 6.4</button> <span class="badge">course data</span>
+<button type="button" id="equal" class="secondary">Equal sets, 3 % droop</button></p>
+<p id="msg" class="err" role="alert"></p>
+
+<h2>Results</h2>
+<p id="mode" aria-live="polite"></p>
+<div class="scroll" aria-live="polite"><table><caption class="small">Load sharing and the ABS 4-8-3/3.13.3 check</caption>
+<thead><tr><th class="l" scope="col">Set</th><th scope="col">Load (kW)</th><th scope="col">Proportional share (kW)</th><th scope="col">Deviation (kW)</th><th scope="col">ABS limit (kW)</th><th scope="col">Result</th></tr></thead>
+<tbody id="tOut"></tbody></table></div>
+<p aria-live="polite"><strong>Bus frequency: <span id="o_f"></span> Hz</strong> <span id="o_fnote"></span></p>
+<div id="warn" class="err" aria-live="polite"></div>
+<div id="plot"></div>
+
+<h2>What to notice</h2>
+<ul>
+<li>Equal droops and equal settings make each set carry load in proportion to its rating at every load. The shares are equal in kW only when the ratings are equal.</li>
+<li>Raising one set's speed setting moves its whole line up, so it takes more load and the bus frequency rises.</li>
+<li>With one set isochronous, that set holds the frequency and takes every load change; the droop set's load is fixed where its line crosses that frequency.</li>
+<li>Two isochronous sets cannot share load without a load-sharing scheme (Woodward 26260), so the demo shows no split for that case.</li>
+<li>The ABS sharing check applies only between 20 and 100 % of the combined rated load; outside that range the result column shows "Not applicable".</li>
+</ul>
+
+<h2>Sources</h2>
+<ul class="sources small">
+<li>Woodward, <em>Governing Fundamentals and Power Management</em>, manual 26260, chapters 3 and 6 (droop, isochronous, paralleling). Free to read.</li>
+<li>ABS, <em>Marine Vessel Rules</em>, 4-8-3/3.13.3 (parallel load sharing, 20 to 100 % load) and 4-8-3/1.9 (frequency variation). Free at eagle.org.</li>
+<li>U.S. Navy, NEETS Module 5, <em>Introduction to Generators and Motors</em> (parallel operation). Free to read.</li>
+<li>Preset values (294.4 kW sets, 353.3 kW load, 4 % and 3 % droop): course data.</li>
+</ul>
+</main>
+<script>
+
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+function selfTest(id,checks){
+  // Hidden self-test: each check is [label, computed value, expected value, tolerance, expected display (optional), display digits]
+  var fails=0;
+  checks.forEach(function(c){
+    var ok=Math.abs(c[1]-c[2])<=c[3]+1e-9;
+    if(c[4]!==undefined){ok=ok&&(fmt(c[1],c[5])===c[4]);}
+    if(!ok){fails++;console.error(id+' self-test FAIL: '+c[0]+' computed '+c[1]+' expected '+c[2]+(c[4]!==undefined?' ('+c[4]+')':''));}
+  });
+  if(fails===0){console.info(id+' self-test: all '+checks.length+' checks passed');}
+  else{console.error(id+' self-test: '+fails+' of '+checks.length+' checks FAILED');}
+  window.__selfTest={id:id,checks:checks.length,fails:fails};
+  document.documentElement.setAttribute('data-selftest',fails===0?'pass '+checks.length:'FAIL '+fails+'/'+checks.length);
+  return fails;
+}
+
+
+var FR=60;
+var RANGE={pr1:[100,2500],pr2:[100,2500],d1:[0,8],d2:[0,8],f1:[59,65],f2:[59,65]};
+function el(i){return document.getElementById(i);}
+function solve(p){
+  // p: pr1, pr2, d1, d2 (fractions), f1, f2, pl (kW)
+  var s1=p.d1*FR/p.pr1, s2=p.d2*FR/p.pr2, r={s1:s1,s2:s2,mode:''};
+  if(p.d1>0&&p.d2>0){r.mode='droop';r.P1=(p.f1-p.f2+s2*p.pl)/(s1+s2);r.P2=p.pl-r.P1;r.f=p.f1-s1*r.P1;}
+  else if(p.d1===0&&p.d2>0){r.mode='iso1';r.f=p.f1;r.P2=(p.f2-p.f1)/s2;r.P1=p.pl-r.P2;}
+  else if(p.d2===0&&p.d1>0){r.mode='iso2';r.f=p.f2;r.P1=(p.f1-p.f2)/s1;r.P2=p.pl-r.P1;}
+  else{r.mode='iso';r.P1=NaN;r.P2=NaN;r.f=NaN;}
+  var tot=p.pr1+p.pr2, big=Math.max(p.pr1,p.pr2);
+  r.sh1=p.pl*p.pr1/tot; r.sh2=p.pl*p.pr2/tot;
+  r.dev1=r.P1-r.sh1; r.dev2=r.P2-r.sh2;
+  r.lim1=Math.min(0.15*big,0.25*p.pr1); r.lim2=Math.min(0.15*big,0.25*p.pr2);
+  r.ok1=Math.abs(r.dev1)<=r.lim1+1e-9; r.ok2=Math.abs(r.dev2)<=r.lim2+1e-9;
+  r.frac=p.pl/tot; r.inRange=r.frac>=0.2-1e-9&&r.frac<=1+1e-9;
+  return r;
+}
+function read(){
+  var p={},bad=[];
+  Object.keys(RANGE).forEach(function(k){var v=parseFloat(el(k).value),R=RANGE[k],ok=el(k).value!==''&&isFinite(v)&&v>=R[0]-1e-9&&v<=R[1]+1e-9;
+    if((k==='d1'||k==='d2')&&ok)ok=Math.abs(v*2-Math.round(v*2))<1e-9;
+    el(k).setAttribute('aria-invalid',ok?'false':'true'); if(!ok)bad.push(el(k).labels[0].textContent); p[k]=v;});
+  var pl=parseFloat(el('pl').value), mx=(isFinite(p.pr1)?p.pr1:0)+(isFinite(p.pr2)?p.pr2:0), okl=el('pl').value!==''&&isFinite(pl)&&pl>=0&&pl<=mx+1e-9;
+  el('pl').setAttribute('aria-invalid',okl?'false':'true'); if(!okl)bad.push('Total bus load (0 to '+fmt(mx,1)+' kW)');
+  el('pl').max=mx; p.pl=pl; p.d1/=100; p.d2/=100;
+  return {p:p,bad:bad};
+}
+function plot(p,r){
+  var W=620,H=310,L=62,R=20,T=24,B=250, PL=Math.max(p.pl,1e-6);
+  var g1=function(x){return p.d1>0?p.f1-r.s1*x:p.f1;}, g2=function(x){return p.d2>0?p.f2-r.s2*(p.pl-x):p.f2;};
+  var ends=[60,g1(0),g1(p.pl),g2(0),g2(p.pl),r.f];
+  var fmin=Math.floor(Math.min.apply(null,ends)*2)/2-0.25, fmax=Math.ceil(Math.max.apply(null,ends)*2)/2+0.1;
+  var x=function(v){return L+(W-L-R)*(p.pl>0?v/PL:0.5);}, y=function(v){return B-(B-T)*(v-fmin)/(fmax-fmin);};
+  var clampX=function(v){return Math.max(0,Math.min(p.pl,v));};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-labelledby="pT pD"><title id="pT">Droop lines and operating point</title><desc id="pD">Set 1 line drawn from the left, set 2 line from the right, across a total load of '+fmt(p.pl,1)+' kW. Operating point: set 1 '+fmt(r.P1,1)+' kW, set 2 '+fmt(r.P2,1)+' kW, at '+fmt(r.f,2)+' Hz.</desc><g font-family="Arial" font-size="13" fill="#222">';
+  for(var v=Math.ceil(fmin*2)/2;v<=fmax+1e-9;v+=0.5){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#d5dde7"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v,1)+'</text>';}
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(60)+'" y2="'+y(60)+'" stroke="#5a6b80" stroke-dasharray="4 4"/><text x="'+(L+(W-L-R)*0.42)+'" y="'+(y(60)+16)+'" text-anchor="middle" fill="#5a6b80">60 Hz</text>';
+  if(p.pl>0){
+    s+='<line x1="'+x(0)+'" y1="'+y(g1(0))+'" x2="'+x(p.pl)+'" y2="'+y(g1(p.pl))+'" stroke="#1F3A5F" stroke-width="3"/>';
+    s+='<line x1="'+x(0)+'" y1="'+y(g2(0))+'" x2="'+x(p.pl)+'" y2="'+y(g2(p.pl))+'" stroke="#D85A30" stroke-width="3" stroke-dasharray="'+(p.d2===0?'8 4':'none')+'"/>';
+    s+='<text x="'+(x(0)+6)+'" y="'+(y(g1(0))-8)+'" font-weight="bold" fill="#1F3A5F">set 1 ('+(p.d1>0?fmt(100*p.d1,1)+' %':'isochronous')+')</text>';
+    s+='<text x="'+(x(p.pl)-6)+'" y="'+(y(g2(p.pl))-8)+'" text-anchor="end" font-weight="bold" fill="#1F3A5F">set 2 ('+(p.d2>0?fmt(100*p.d2,1)+' %':'isochronous')+')</text>';
+    var opx=x(clampX(r.P1));
+    s+='<line x1="'+opx+'" x2="'+opx+'" y1="'+y(r.f)+'" y2="'+B+'" stroke="#222" stroke-dasharray="3 3"/><circle cx="'+opx+'" cy="'+y(r.f)+'" r="6" fill="#D85A30" stroke="#fff" stroke-width="2"><title>Operating point</title></circle>';
+    s+='<text x="'+(opx+10)+'" y="'+(y(r.f)-10)+'" stroke="#fff" stroke-width="4" paint-order="stroke">'+fmt(r.f,2)+' Hz</text>';
+    s+='<text x="'+opx+'" y="'+(B+18)+'" text-anchor="middle">P1 = '+fmt(r.P1,1)+'</text>';
+  }
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+B+'" y2="'+B+'" stroke="#222"/><text x="'+L+'" y="'+(B+36)+'">0</text><text x="'+(W-R)+'" y="'+(B+36)+'" text-anchor="end">'+fmt(p.pl,1)+' kW</text>';
+  s+='<text x="'+(L+(W-L)/2)+'" y="'+(B+54)+'" text-anchor="middle">set 1 load from the left; set 2 load from the right (kW)</text>';
+  s+='<text x="14" y="'+(T+(B-T)/2)+'" transform="rotate(-90 14 '+(T+(B-T)/2)+')" text-anchor="middle">bus frequency (Hz)</text>';
+  return s+'</g></svg>';
+}
+function update(){
+  var q=read(); el('msg').textContent=q.bad.length?'Out of range: '+q.bad.join('; ')+'. Results show the last valid inputs.':'';
+  if(q.bad.length)return;
+  var p=q.p, r=solve(p);
+  var modeTxt={droop:'Both sets in droop: the two lines set the shares and the frequency.',
+    iso1:'Set 1 is isochronous: it holds '+fmt(p.f1,2)+' Hz and takes every load change. Set 2 carries the load where its droop line crosses that frequency.',
+    iso2:'Set 2 is isochronous: it holds '+fmt(p.f2,2)+' Hz and takes every load change. Set 1 carries the load where its droop line crosses that frequency.',
+    iso:'Both sets are isochronous. Woodward 26260: two isochronous units cannot share load without a load-sharing scheme, so the split is not determined and no shares, frequency, or ABS result are shown. Give at least one set some droop.'};
+  el('mode').textContent=modeTxt[r.mode];
+  if(r.mode==='iso'){
+    el('tOut').innerHTML=[1,2].map(function(i){return '<tr><td class="l">Set '+i+'</td><td>N/A</td><td>'+fmt(i===1?r.sh1:r.sh2,1)+'</td><td>N/A</td><td>N/A</td><td>N/A</td></tr>';}).join('');
+    setText('o_f','N/A');el('o_fnote').textContent='(not determined with two isochronous sets)';el('warn').innerHTML='';
+    el('plot').innerHTML='<p class="small">No operating point is drawn: two isochronous sets have no defined load split.</p>';return;
+  }
+  var na=!r.inRange;
+  var tb=el('tOut'); tb.innerHTML='';
+  [[1,r.P1,r.sh1,r.dev1,r.lim1,r.ok1],[2,r.P2,r.sh2,r.dev2,r.lim2,r.ok2]].forEach(function(a){var tr=document.createElement('tr');
+    tr.innerHTML='<td class="l">Set '+a[0]+'</td><td>'+fmt(a[1],1)+'</td><td>'+fmt(a[2],1)+'</td><td>'+fmt(Math.abs(a[3]),1)+'</td><td>'+fmt(a[4],1)+'</td>'+(na?'<td>Not applicable</td>':'<td class="'+(a[5]?'pass':'fail')+'">'+(a[5]?'Pass':'Fail')+'</td>');tb.appendChild(tr);});
+  setText('o_f',fmt(r.f,2));
+  var fdev=100*(r.f-60)/60;
+  el('o_fnote').textContent='('+(fdev>=0?'+':'')+fmt(fdev,2)+' % from 60 Hz; ABS 4-8-3/1.9 permanent band is plus or minus 5 %'+(Math.abs(fdev)>5?': outside the band)':')');
+  var w=[];
+  if(r.P1>p.pr1+1e-9)w.push('Set 1 is above its rated '+fmt(p.pr1,1)+' kW: overloaded.');
+  if(r.P2>p.pr2+1e-9)w.push('Set 2 is above its rated '+fmt(p.pr2,1)+' kW: overloaded.');
+  if(r.P1<-1e-9)w.push('Set 1 load is below zero: reverse power (it is being motored).');
+  if(r.P2<-1e-9)w.push('Set 2 load is below zero: reverse power (it is being motored).');
+  if(!r.inRange)w.push('The ABS sharing check (4-8-3/3.13.3) applies between 20 and 100 % of the combined rated load; this load is '+fmt(100*r.frac,0)+' %, so no Pass or Fail is given.');
+  el('warn').innerHTML=w.map(function(t){return '<p>'+t+'</p>';}).join('');
+  el('plot').innerHTML=plot(p,r);
+}
+function setVals(v){Object.keys(v).forEach(function(k){el(k).value=v[k];});update();}
+var PRESET={pr1:'294.4',pr2:'294.4',d1:'4',d2:'3',f1:'62.40',f2:'61.80',pl:'353.3'};
+el('preset').addEventListener('click',function(){setVals(PRESET);});
+el('equal').addEventListener('click',function(){setVals({pr1:'294.4',pr2:'294.4',d1:'3',d2:'3',f1:'61.80',f2:'61.80',pl:'353.3'});});
+['pr1','pr2','d1','d2','f1','f2','pl'].forEach(function(k){el(k).addEventListener('input',update);});
+setVals(PRESET);
+// Hidden self-test against the M06-DEMO1 brief and M06-WE4 (m6_numbers.py)
+(function(){
+  var Pr=368*0.8, PL=1.2*Pr;
+  var a=solve({pr1:Pr,pr2:Pr,d1:0.04,d2:0.03,f1:62.40,f2:61.80,pl:PL});
+  var eq=1;[0,50,100,200,353.3,500].forEach(function(l){var e=solve({pr1:Pr,pr2:Pr,d1:0.03,d2:0.03,f1:61.8,f2:61.8,pl:l});if(Math.abs(e.P1-e.P2)>1e-9)eq=0;});
+  var iso=1;[200,300,353.3,500].forEach(function(l){var e=solve({pr1:Pr,pr2:Pr,d1:0,d2:0.03,f1:60.00,f2:61.08,pl:l});if(Math.abs(e.P2-176.6)>0.1||Math.abs(e.f-60)>1e-9)iso=0;});
+  var e=el('d1'),old=e.value;e.value='9';var rej=read().bad.length>0;e.value=old;read();
+  var keep={};['pr1','pr2','d1','d2','f1','f2','pl'].forEach(function(k){keep[k]=el(k).value;});
+  setVals({pr1:'294.4',pr2:'294.4',d1:'0',d2:'0',f1:'60.00',f2:'60.00',pl:'353.3'});
+  var z=solve({pr1:Pr,pr2:Pr,d1:0,d2:0,f1:60,f2:60,pl:PL});
+  var twoIso=(isNaN(z.P1)&&isNaN(z.P2)&&el('tOut').textContent.indexOf('N/A')>=0&&!/Pass|Fail/.test(el('tOut').textContent)&&el('o_f').textContent==='N/A'&&!el('plot').querySelector('circle'))?1:0;
+  setVals({pr1:'294.4',pr2:'294.4',d1:'4',d2:'3',f1:'62.40',f2:'61.80',pl:'100'});
+  var lowNA=(/Not applicable/.test(el('tOut').textContent)&&!/Pass|Fail/.test(el('tOut').textContent))?1:0;
+  setVals(keep);
+  var u=solve({pr1:400,pr2:200,d1:0.03,d2:0.03,f1:61.8,f2:61.8,pl:300});
+  var prop=(Math.abs(u.P1-200)<1e-6&&Math.abs(u.P2-100)<1e-6)?1:0;
+  var cd=document.querySelector('.badge');
+  selfTest('M06-DEMO1',[
+   ['P1',a.P1,193.5,0.2,'193.5',1],['P2',a.P2,159.8,0.2,'159.8',1],['f',a.f,60.82,0.01,'60.82',2],['dev',Math.abs(a.dev1),16.8,0.2,'16.8',1],['limit',a.lim1,44.2,0.1,'44.2',1],
+   ['passes',a.ok1&&a.ok2?1:0,1,0],['s1',a.s1,0.00815,0.00001,'0.00815',5],['s2',a.s2,0.00611,0.00001,'0.00611',5],
+   ['Equal droops and settings share equally',eq,1,0],['Iso set 1 at 60.00: set 2 carries 176.6 kW',iso,1,0],
+   ['Two isochronous sets: no split shown',twoIso,1,0],['Below 20 % load: ABS result not applicable',lowNA,1,0],['Unequal ratings share in proportion',prop,1,0],
+   ['Droop above 8 % rejected',rej?1:0,1,0],['Course data label on preset',cd&&/course data/.test(cd.textContent)?1:0,1,0]
+  ]);
+})();
+
+</script>
+</body>
+</html>

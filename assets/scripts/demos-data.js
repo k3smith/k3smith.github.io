@@ -334,6 +334,52 @@ const DEMO_COURSES = [
     ]
   },
   {
+    id: 'met476',
+    name: 'MET 476: Marine Engineering II',
+    term: 'ODU',
+    index: '/demos/met476/index.html',
+    modules: [
+      {
+        number: 5,
+        title: 'Shipboard Electrical Machines and Power',
+        demos: [
+          {
+            file: 'M05-DEMO1-LoadAnalysisCalculator.html',
+            name: 'Load Analysis Calculator',
+            description: 'Edit load factors, generator size, and the loading limit to see sets running and loading in each operating condition.',
+          },
+          {
+            file: 'M05-DEMO2-MotorStartDipExplorer.html',
+            name: 'Motor Start Dip Explorer',
+            description: 'Change the starter, sets on line, and generator reactance to see the voltage dip against the 15 % limit.',
+          },
+        ],
+      },
+      {
+        number: 6,
+        title: 'Steering Gear, Actuators, and Governors',
+        demos: [
+          {
+            file: 'M06-DEMO1-DroopLoadSharing.html',
+            name: 'Droop Load Sharing Explorer',
+            description: 'Set droop, speed settings, and load for two generator sets and see the load split, bus frequency, and ABS check.',
+          },
+        ],
+      },
+      {
+        number: 7,
+        title: 'Marine Piping and Pump Systems',
+        demos: [
+          {
+            file: 'M07-DEMO1-OperatingPointExplorer.html',
+            name: 'Operating Point Explorer',
+            description: 'Move the system and pump curves with throttling, parallel pumps, speed, and draft, and check the NPSH margin.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'mfet410',
     name: 'MFET 410: Computer Numerical Control in Production',
     term: 'ODU',

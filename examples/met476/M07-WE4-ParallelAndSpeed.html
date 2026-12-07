@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worked Example 7.4: Parallel Pumps and Speed Change | MET 476</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#fff;line-height:1.5;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px 24px}
+.banner{background:#1F3A5F;color:#fff;padding:14px 18px;border-bottom:4px solid #D85A30;margin:0 0 12px}
+.banner p{margin:0;font-size:.95em}
+h1{font-size:1.45em;margin:2px 0 4px;line-height:1.25}
+h2{font-size:1.2em;color:#1F3A5F;border-bottom:2px solid #D85A30;padding-bottom:2px;margin:18px 0 8px}
+h3{font-size:1.05em;color:#1F3A5F;margin:14px 0 6px}
+.panel{background:#E7EDF4;border-left:4px solid #1F3A5F;padding:10px 14px;margin:12px 0;border-radius:4px}
+.result{background:#E7EDF4;border-left:6px solid #D85A30;padding:10px 14px;margin:12px 0;border-radius:4px}
+.badge{display:inline-block;background:#fff;color:#1F3A5F;border:2px solid #D85A30;padding:1px 8px;border-radius:12px;font-weight:bold;font-size:.85em}
+button,select,input{font:inherit}
+button{background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;padding:8px 14px;border-radius:4px;cursor:pointer;min-height:44px;margin:2px 4px 2px 0}
+button.secondary{background:#fff;color:#1F3A5F}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #D85A30;outline-offset:2px}
+input[type=number]{width:5.2em;padding:4px;border:1px solid #5a6b80;border-radius:3px}
+input[aria-invalid=true]{border:2px solid #9B2C0F;background:#fdeeea}
+select{padding:6px;border:1px solid #5a6b80;border-radius:3px;max-width:100%}
+.scroll{overflow-x:auto;margin:8px 0}
+.scroll.tall{max-height:420px;overflow-y:auto;border:1px solid #b8c4d3}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th,td{border:1px solid #b8c4d3;padding:5px 7px;text-align:right;vertical-align:top}
+th{background:#1F3A5F;color:#fff;font-weight:bold}
+.tall th{position:sticky;top:0}
+td.l,th.l{text-align:left}
+tr.total td{font-weight:bold;background:#E7EDF4}
+tr.sel td{background:#fbe6dd}
+.eq{text-align:center;font-size:1.08em;margin:8px 0;overflow-x:auto}
+.pass{color:#1E6B34;font-weight:bold}
+.fail{color:#9B2C0F;font-weight:bold}
+.err{color:#9B2C0F;font-weight:bold}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid #b8c4d3;z-index:2}
+.nav .ind{margin-left:auto;font-weight:bold;color:#1F3A5F}
+.step{margin-bottom:8px}
+.step h2:focus{outline:3px solid #D85A30}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+.small{font-size:.9em}
+.sources li{margin-bottom:4px}
+dl.terms dt{font-weight:bold;color:#1F3A5F}
+dl.terms dd{margin:0 0 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px}
+.field label{display:block;font-weight:bold;color:#1F3A5F}
+.field .hint{font-size:.85em;display:block}
+@media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
+@media print{.nav{display:none}.step[hidden]{display:block !important}}
+</style>
+</head>
+<body>
+<header class="banner">
+<p>MET 476 Marine Engineering II &middot; Module 7, Topic 5 &middot; M07-WE4</p>
+<h1>Worked Example 7.4: Parallel Pumps and Speed Change</h1>
+<p>Time: about 20 minutes</p>
+</header>
+<main class="wrap">
+<div class="panel">
+<p><strong>Outcome:</strong> MLO7.2, pumps in parallel and the affinity laws. <strong>Goes with:</strong> Module 7, Topic 5. <strong>Time:</strong> about 20 minutes.</p>
+<p><strong>Vessel:</strong> the worked vessel (WV) main seawater cooling system. Pump curves and efficiency are <strong>course data</strong>.</p>
+<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>. Try each step yourself before you reveal the next one.</p>
+</div><details class="panel"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>System curve</dt><dd>The head the system needs at each flow: H = H<sub>static</sub> + k Q&sup2; (DOE <em>Improving Pumping System Performance</em> sourcebook).</dd><dt>Pump curve; BEP</dt><dd>Head the pump makes at each flow; BEP is the best efficiency point (DOE sourcebook; Hydraulic Institute).</dd><dt>Affinity laws</dt><dd>For one pump at a new speed n: Q &prop; n, H &prop; n&sup2;, P &prop; n&sup3; (Hydraulic Institute Data Tool, Eq. 1.B.6a to c).</dd></dl></details>
+<nav class="nav" aria-label="Step navigation">
+<button type="button" id="btnBack">Back</button>
+<button type="button" id="btnNext">Next</button>
+<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
+<span class="ind" id="stepInd" aria-live="polite"></span>
+</nav>
+<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
+<p>For the worked vessel's seawater cooling system with the 1,780 rpm pump, find the operating point with one pump and with two identical pumps in parallel, and the speed that delivers exactly 110 m&sup3;/h at design draft.</p>
+</section>
+<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<ul>
+<li>The 1,780 rpm pump of Worked Example 7.3: H = 40.15 &minus; 0.000774 Q&sup2;; efficiency &eta; = 0.78 [1 &minus; ((Q &minus; 120)/120)&sup2;] (course data).</li>
+<li>System at design draft: H<sub>sys</sub> = <span id="g_Hs"></span> + <span id="g_k"></span> Q&sup2; (Worked Example 7.2).</li>
+<li>Rated speed 1,780 rpm; &rho; = 1,025 kg/m&sup3;.</li>
+</ul>
+<p><strong>Find:</strong> one pump's operating point and power; two identical pumps in parallel; the speed that gives exactly 110 m&sup3;/h, its efficiency and power.</p>
+</section>
+<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<ul>
+<li>Identical pumps in parallel share the flow equally at the same head: the combined curve is H = H<sub>0</sub> &minus; a (Q/2)&sup2;.</li>
+<li>Affinity laws for a speed ratio r = n / n<sub>rated</sub>: the curve becomes H = r&sup2; H<sub>0</sub> &minus; a Q&sup2;, and efficiency follows the flow Q / r on the rated curve (HI Eq. 1.B.6a to c).</li>
+<li>The system curve does not change.</li>
+</ul>
+<p>Sketch: the plot in step 5 shows one pump, two pumps, the slowed pump, and the system curve.</p>
+</section>
+<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
+<p class="eq">P = &rho; g Q H / &eta;</p>
+<p class="eq">Two in parallel: Q = &radic;[(H<sub>0</sub> &minus; H<sub>static</sub>) / (a/4 + k)]</p>
+<p class="eq">Speed for Q<sub>target</sub>: r&sup2; H<sub>0</sub> &minus; a Q<sub>target</sub>&sup2; = H<sub>sys</sub>(Q<sub>target</sub>) &nbsp;&#8594;&nbsp; r = &radic;[(H<sub>sys</sub> + a Q<sub>target</sub>&sup2;) / H<sub>0</sub>]</p>
+<p class="small">(Hydraulic Institute Data Tool, Eq. 1.B.6a to c; DOE sourcebook)</p>
+</section>
+<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<p>One pump: <strong><span id="c_Q1"></span> m&sup3;/h at <span id="c_H1"></span> m</strong>, &eta; = <span id="c_e1"></span>, P = 1,025 &times; 9.81 &times; (<span id="c_Q1b"></span>/3600) &times; <span id="c_H1b"></span> / <span id="c_e1b"></span> = <strong><span id="c_P1"></span> kW</strong>.</p>
+<p>Two in parallel: Q = &radic;[(40.15 &minus; <span id="c_Hs"></span>) / (0.000774/4 + <span id="c_k"></span>)] = <strong><span id="c_Q2"></span> m&sup3;/h at <span id="c_H2"></span> m</strong>, <span id="c_more"></span> % more flow than one pump.</p>
+<p>Speed for 110 m&sup3;/h: H needed = <strong><span id="c_Hn"></span> m</strong>; r = &radic;[(<span id="c_Hn2"></span> + 0.000774 &times; 110&sup2;) / 40.15] = <strong><span id="c_r"></span></strong>; n = <strong><span id="c_n"></span> rpm</strong>; &eta; at 110 / <span id="c_r2"></span> = <span id="c_Qe"></span> m&sup3;/h on the rated curve = <strong><span id="c_e3"></span></strong>; P = <strong><span id="c_P3"></span> kW</strong>.</p>
+<div id="plot"></div>
+</section>
+<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<ul>
+<li>Two pumps do not double the flow (<span id="k_Q2"></span> against 2 &times; <span id="k_Q1"></span> m&sup3;/h): the extra flow must climb the steeper part of the system curve.</li>
+<li>Slowing to r = <span id="k_r"></span> cuts power from <span id="k_P1"></span> to <span id="k_P3"></span> kW. The affinity cube law with the speed ratio gives <span id="k_P1b"></span> &times; <span id="k_r2"></span>&sup3; = <span id="k_cube"></span> kW, close to the calculated <span id="k_P3b"></span> kW. The two differ a little because the affinity laws link points on one parabola through the origin, and the system curve with static head is not that parabola, so the slowed pump runs at a different point on its curve (&eta; <span id="k_e1"></span> becomes <span id="k_e3"></span>).</li>
+<li>Do not use the flow ratio in the cube law here. Flow falls to 110 / <span id="k_Q1b"></span> = <span id="k_qr"></span> of its value while speed falls only to <span id="k_r3"></span>, because the static head does not fall with speed. The flow ratio cubed would give <span id="k_cubeq"></span> kW and overstate the saving. Flow ratio equals speed ratio only when there is no static head.</li>
+</ul>
+</section>
+<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<div class="result"><p><strong>One 1,780 rpm pump: <span id="r_Q1"></span> m&sup3;/h at <span id="r_H1"></span> m, <span id="r_P1"></span> kW. Two in parallel: <span id="r_Q2"></span> m&sup3;/h. Slowed to <span id="r_n"></span> rpm, one pump gives exactly 110 m&sup3;/h for <span id="r_P3"></span> kW.</strong></p></div>
+<p>Try other combinations in Demo 7.1, the operating point explorer.</p>
+</section><h2>Sources</h2><ul class="sources small"><li>Hydraulic Institute, Pump Data Tool, affinity relations Eq. 1.B.6a to c. Free to use.</li><li>U.S. DOE, <em>Improving Pumping System Performance: A Sourcebook for Industry</em> (parallel pumps, speed control). Free to read.</li><li>Pump curve and efficiency curve: course data.</li></ul>
+</main>
+<script>
+
+function fmt(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+function selfTest(id,checks){
+  // Hidden self-test: each check is [label, computed value, expected value, tolerance, expected display (optional), display digits]
+  var fails=0;
+  checks.forEach(function(c){
+    var ok=Math.abs(c[1]-c[2])<=c[3]+1e-9;
+    if(c[4]!==undefined){ok=ok&&(fmt(c[1],c[5])===c[4]);}
+    if(!ok){fails++;console.error(id+' self-test FAIL: '+c[0]+' computed '+c[1]+' expected '+c[2]+(c[4]!==undefined?' ('+c[4]+')':''));}
+  });
+  if(fails===0){console.info(id+' self-test: all '+checks.length+' checks passed');}
+  else{console.error(id+' self-test: '+fails+' of '+checks.length+' checks FAILED');}
+  window.__selfTest={id:id,checks:checks.length,fails:fails};
+  document.documentElement.setAttribute('data-selftest',fails===0?'pass '+checks.length:'FAIL '+fails+'/'+checks.length);
+  return fails;
+}
+
+
+var G=9.81, RHO=1025, NU=1.19e-6, PATM=101.325, PVAP=4.76, EPS=4.6e-5;
+var SCH40=[['2-1/2',0.06271],['3',0.07793],['4',0.10226],['5',0.12819],['6',0.15405],['8',0.20272]];
+var LED={gate:8,butterfly:45,globe:340,check:100,elbow:30,tee_branch:60,tee_run:20};
+function fT(D){return 0.25/Math.pow(Math.log10(1/(3.7*D/EPS)),2);}
+function fSJ(Re,D){return 0.25/Math.pow(Math.log10(EPS/(3.7*D)+5.74/Math.pow(Re,0.9)),2);}
+function pickSize(Q,vmax){for(var i=0;i<SCH40.length;i++){var D=SCH40[i][1];if(Q/(Math.PI*D*D/4)<=vmax)return SCH40[i];}return null;}
+function lineLoss(Q,D,L,fit,extraK){var A=Math.PI*D*D/4,V=Q/A,Re=V*D/NU,f=fSJ(Re,D),ft=fT(D),led=0;
+  Object.keys(fit).forEach(function(k){led+=LED[k]*fit[k];});var K=led*ft+extraK,hv=V*V/(2*G);
+  return {D:D,V:V,Re:Re,f:f,fT:ft,LeD:led,K:K,hv:hv,hf:f*L/D*hv,hm:K*hv,hL:(f*L/D+K)*hv};}
+var WV={Q:110,z:4.0,pEnd:150,Ls:8,fs:{butterfly:1,elbow:2},Ld:45,fd:{butterfly:2,check:1,elbow:6,tee_run:2},Kcool:6.0,Kent:0.5,Kstr:2.0,Kexit:1.0,zsD:2.3,zsL:-1.6};
+var Qs=WV.Q/3600, SUC=pickSize(Qs,2.0), DIS=pickSize(Qs,3.0);
+var suc=lineLoss(Qs,SUC[1],WV.Ls,WV.fs,WV.Kent+WV.Kstr), dis=lineLoss(Qs,DIS[1],WV.Ld,WV.fd,WV.Kcool+WV.Kexit);
+var hp=WV.pEnd*1000/(RHO*G), HstD=WV.z-WV.zsD+hp, HstL=WV.z-WV.zsL+hp, hLtot=suc.hL+dis.hL, kSys=hLtot/(WV.Q*WV.Q);
+// Course-data pumps (m7_numbers.design_menu): H = H0 - a Q^2 through BEP 120 m3/h, 29 m
+var QB=120, HB=29, H0=1.25*HB+(HstL-HstD), A_=(H0-HB)/(QB*QB);
+var PUMPS={fast:{name:'3,560 rpm pump',rpm:3560,npshrB:6.0,etaB:0.72},slow:{name:'1,780 rpm pump',rpm:1780,npshrB:3.3,etaB:0.78}};
+function pumpH(Q,n,r){n=n||1;r=r||1;return H0*r*r-A_*Math.pow(Q/n,2);}
+function npshr(p,Q){return p.npshrB*(0.5+0.5*Math.pow(Q/QB,2));}
+function eta(p,Q){return Math.max(p.etaB*(1-Math.pow((Q-QB)/QB,2)),0.05);}
+function opQ(Hst,k,n,r){n=n||1;r=r||1;var h=H0*r*r;if(h<=Hst)return null;return Math.sqrt((h-Hst)/(A_/(n*n)+k));}
+function npsha(zs,Q){return (PATM-PVAP)*1000/(RHO*G)+zs-suc.hL*Math.pow(Q/WV.Q,2);}
+
+function plotCurves(id,o){
+  // o: {xmax, ymax, curves:[{label,color,dash,fn,width}], pts:[{x,y,label}], title, desc, xlabel, ylabel}
+  var W=620,H=330,L=58,R=20,T=20,B=270;
+  var x=function(v){return L+(W-L-R)*v/o.xmax;}, y=function(v){return B-(B-T)*v/o.ymax;};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-labelledby="'+id+'T '+id+'D"><title id="'+id+'T">'+o.title+'</title><desc id="'+id+'D">'+o.desc+'</desc><g font-family="Arial" font-size="13" fill="#222">';
+  var yst=o.ystep||10, xst=o.xstep||25;
+  for(var v=0;v<=o.ymax+1e-9;v+=yst){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#d5dde7"/><text x="'+(L-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v,0)+'</text>';}
+  for(var u=0;u<=o.xmax+1e-9;u+=xst){s+='<text x="'+x(u)+'" y="'+(B+18)+'" text-anchor="middle">'+fmt(u,0)+'</text>';}
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+B+'" y2="'+B+'" stroke="#222"/><line x1="'+L+'" x2="'+L+'" y1="'+T+'" y2="'+B+'" stroke="#222"/>';
+  s+='<defs><clipPath id="'+id+'C"><rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B-T)+'"/></clipPath></defs><g clip-path="url(#'+id+'C)">';
+  o.curves.forEach(function(c){var d='';for(var i=0;i<=120;i++){var q=o.xmax*i/120,h=c.fn(q);if(h===null||!isFinite(h))continue;d+=(d?'L':'M')+x(q).toFixed(1)+' '+y(h).toFixed(1)+' ';}
+    s+='<path d="'+d+'" fill="none" stroke="'+c.color+'" stroke-width="'+(c.width||3)+'"'+(c.dash?' stroke-dasharray="'+c.dash+'"':'')+'/>';});
+  s+='</g>';
+  (o.pts||[]).forEach(function(p){s+='<circle cx="'+x(p.x)+'" cy="'+y(p.y)+'" r="6" fill="#D85A30" stroke="#fff" stroke-width="2"><title>'+p.label+'</title></circle><text x="'+(x(p.x)+(p.dx||8))+'" y="'+(y(p.y)+(p.dy||-10))+'" stroke="#fff" stroke-width="4" paint-order="stroke"'+(p.anchor?' text-anchor="'+p.anchor+'"':'')+'>'+p.label+'</text>';});
+  s+='<text x="'+(L+(W-L)/2)+'" y="'+(B+40)+'" text-anchor="middle">'+o.xlabel+'</text>';
+  s+='<text x="14" y="'+(T+(B-T)/2)+'" transform="rotate(-90 14 '+(T+(B-T)/2)+')" text-anchor="middle">'+o.ylabel+'</text>';
+  s+='</g></svg>';
+  var lg='<p class="small">'+o.curves.filter(function(c){return c.label;}).map(function(c){return '<svg width="34" height="12" aria-hidden="true" style="display:inline;margin:0 4px 0 10px;vertical-align:middle"><line x1="2" x2="32" y1="6" y2="6" stroke="'+c.color+'" stroke-width="3"'+(c.dash?' stroke-dasharray="'+c.dash+'"':'')+'/></svg>'+c.label;}).join('')+'</p>';
+  document.getElementById(id).innerHTML=s+lg;
+}
+
+var P=PUMPS.slow, Q1=opQ(HstD,kSys), H1=pumpH(Q1), e1=eta(P,Q1), P1=RHO*G*Q1/3600*H1/e1/1000;
+var Q2=opQ(HstD,kSys,2), H2=pumpH(Q2,2);
+var Hn=HstD+kSys*110*110, r=Math.sqrt((Hn+A_*110*110)/H0), n=1780*r, Qe=110/r, e3=eta(P,Qe), P3=RHO*G*110/3600*Hn/e3/1000;
+setText('g_Hs',fmt(HstD,2));setText('g_k',fmt(kSys,6));
+setText('c_Q1',fmt(Q1,1));setText('c_H1',fmt(H1,1));setText('c_e1',fmt(e1,2));setText('c_Q1b',fmt(Q1,1));setText('c_H1b',fmt(H1,1));setText('c_e1b',fmt(e1,2));setText('c_P1',fmt(P1,1));
+setText('c_Hs',fmt(HstD,2));setText('c_k',fmt(kSys,6));setText('c_Q2',fmt(Q2,1));setText('c_H2',fmt(H2,1));setText('c_more',fmt(100*(Q2/Q1-1),0));
+setText('c_Hn',fmt(Hn,2));setText('c_Hn2',fmt(Hn,2));setText('c_r',fmt(r,3));setText('c_r2',fmt(r,3));setText('c_n',fmt(n,0));setText('c_Qe',fmt(Qe,1));setText('c_e3',fmt(e3,2));setText('c_P3',fmt(P3,1));
+setText('k_Q2',fmt(Q2,1));setText('k_Q1',fmt(Q1,1));setText('k_r',fmt(r,3));setText('k_P1',fmt(P1,1));setText('k_P3',fmt(P3,1));setText('k_cube',fmt(P1*Math.pow(r,3),1));setText('k_cubeq',fmt(P1*Math.pow(110/Q1,3),1));setText('k_P1b',fmt(P1,1));setText('k_r2',fmt(r,3));setText('k_r3',fmt(r,3));setText('k_P3b',fmt(P3,1));setText('k_Q1b',fmt(Q1,1));setText('k_qr',fmt(110/Q1,3));setText('k_e1',fmt(e1,2));setText('k_e3',fmt(e3,2));
+setText('r_Q1',fmt(Q1,1));setText('r_H1',fmt(H1,1));setText('r_P1',fmt(P1,1));setText('r_Q2',fmt(Q2,1));setText('r_n',fmt(n,0));setText('r_P3',fmt(P3,1));
+plotCurves('plot',{xmax:250,ymax:50,xstep:50,ystep:10,title:'One pump, two pumps in parallel, slowed pump, and the system curve',
+ desc:'System curve from '+fmt(HstD,1)+' m. One pump meets it at '+fmt(Q1,1)+' m3/h; two pumps at '+fmt(Q2,1)+' m3/h; the pump slowed to '+fmt(n,0)+' rpm at 110 m3/h.',
+ xlabel:'flow Q (m&sup3;/h)',ylabel:'head H (m)',
+ curves:[{label:'one pump, 1,780 rpm',color:'#1F3A5F',fn:function(q){return pumpH(q);}},{label:'two in parallel',color:'#1F3A5F',dash:'7 5',fn:function(q){return pumpH(q,2);}},
+  {label:'one pump at '+fmt(n,0)+' rpm',color:'#5a6b80',dash:'2 4',fn:function(q){return pumpH(q,1,r);}},{label:'system, design draft',color:'#D85A30',fn:function(q){return HstD+kSys*q*q;}}],
+ pts:[{x:Q1,y:H1,label:fmt(Q1,1),dx:8,dy:20},{x:Q2,y:H2,label:fmt(Q2,1),dx:8,dy:-10},{x:110,y:Hn,label:'110',anchor:'end',dx:-10,dy:-8}]});
+selfTest('M07-WE4',[
+ ['Q one',Q1,134.9,0.1,'134.9',1],['H one',H1,26.1,0.05,'26.1',1],['eta one',e1,0.77,0.005,'0.77',2],['P one',P1,12.8,0.05,'12.8',1],
+ ['Q two',Q2,181.8,0.1,'181.8',1],['H two',H2,33.8,0.05,'33.8',1],['35 % more',100*(Q2/Q1-1),35,0.5,'35',0],
+ ['H needed',Hn,22.89,0.005,'22.89',2],['r',r,0.896,0.0005,'0.896',3],['n rpm',n,1596,0.5,'1,596',0],['eta slowed',e3,0.78,0.005,'0.78',2],['P slowed',P3,9.0,0.05,'9.0',1],['Cube law with speed ratio kW',P1*Math.pow(r,3),9.2,0.05,'9.2',1],
+ ['not double',Q2<2*Q1?1:0,1,0]
+]);
+
+(function(){
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var cur=0, all=(location.hash==='#all');
+  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
+      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  function render(focus){
+    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
+    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
+    sall.textContent=all?'Show one step at a time':'Show all steps';
+    sall.setAttribute('aria-pressed',all?'true':'false');
+    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
+    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+  }
+  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
+  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
+  sall.addEventListener('click',function(){all=!all;render(false);});
+  document.addEventListener('keydown',function(e){
+    if(all||e.target.closest('input,select,textarea'))return;
+    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
+    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+  });
+  render(false);
+})();
+
+</script>
+</body>
+</html>

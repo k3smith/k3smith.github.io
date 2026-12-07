@@ -319,6 +319,87 @@ const EXAMPLE_COURSES = [
     ],
   },
   {
+    id: 'met476',
+    name: 'MET 476: Marine Engineering II',
+    term: 'ODU',
+    index: '/examples/met476/index.html',
+    modules: [
+      {
+        number: 5,
+        title: 'Shipboard Electrical Machines and Power',
+        examples: [
+          {
+            file: 'M05-WE1-LightingTransformer.html',
+            name: 'Worked Example 5.1: Lighting Transformer',
+            description: 'Seven-step solution: size a 480 V to 208Y/120 V transformer for 120 V loads and find its primary and secondary currents.',
+          },
+          {
+            file: 'M05-WE2-LoadAnalysis.html',
+            name: 'Worked Example 5.2: Electrical Load Analysis and Generator Selection',
+            description: 'Seven-step solution: design load by operating condition, generator sets running, and sets installed under 46 CFR 111.10-4.',
+          },
+          {
+            file: 'M05-WE3-MotorStart.html',
+            name: 'Worked Example 5.3: Starting the Bow Thruster Motor',
+            description: 'Seven-step solution: starting kVA and voltage dip for four starters, checked against the ABS 15 % limit.',
+          },
+        ],
+      },
+      {
+        number: 6,
+        title: 'Steering Gear, Actuators, and Governors',
+        examples: [
+          {
+            file: 'M06-WE1-RudderTorque.html',
+            name: 'Worked Example 6.1: Rudder Torque',
+            description: 'Seven-step solution: IACS UR S10 rudder force and torque ahead and astern, a Tupper check, and stock diameter.',
+          },
+          {
+            file: 'M06-WE2-SteeringGear.html',
+            name: 'Worked Example 6.2: Steering Gear and Pump Sizing',
+            description: 'Seven-step solution: rotary vane gear, working pressure, pump flow for the 28 s rule, and motor size.',
+          },
+          {
+            file: 'M06-WE3-ValveActuator.html',
+            name: 'Worked Example 6.3: Pneumatic Valve Actuator',
+            description: 'Seven-step solution: diaphragm forces, spring rate and preload, and the fail-closed check.',
+          },
+          {
+            file: 'M06-WE4-DroopLoadSharing.html',
+            name: 'Worked Example 6.4: Droop Load Sharing',
+            description: 'Seven-step solution: load split and bus frequency for two sets in droop, the ABS check, and corrected speed settings.',
+          },
+        ],
+      },
+      {
+        number: 7,
+        title: 'Marine Piping and Pump Systems',
+        examples: [
+          {
+            file: 'M07-WE1-PipeLosses.html',
+            name: 'Worked Example 7.1: Pipe Sizing and Losses',
+            description: 'Seven-step solution: size suction and discharge lines and find friction and minor losses.',
+          },
+          {
+            file: 'M07-WE2-OperatingPoint.html',
+            name: 'Worked Example 7.2: System Curve and Operating Point',
+            description: 'Seven-step solution: static head, system curve, and pump operating point at design and light draft.',
+          },
+          {
+            file: 'M07-WE3-NPSH.html',
+            name: 'Worked Example 7.3: NPSH at Design and Light Draft',
+            description: 'Seven-step solution: NPSH available against 1.25 NPSH required for two pumps at two drafts.',
+          },
+          {
+            file: 'M07-WE4-ParallelAndSpeed.html',
+            name: 'Worked Example 7.4: Parallel Pumps and Speed Change',
+            description: 'Seven-step solution: one pump, two in parallel, and the speed that gives the design flow.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'mfet410',
     name: 'MFET 410: Computer Numerical Control in Production',
     term: 'ODU',
