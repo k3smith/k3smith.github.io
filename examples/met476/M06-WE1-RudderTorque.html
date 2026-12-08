@@ -51,30 +51,46 @@ dl.terms dd{margin:0 0 6px 0}
 .field .hint{font-size:.85em;display:block}
 @media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
 @media print{.nav{display:none}.step[hidden]{display:block !important}}
+
+.we{max-width:860px;margin:0 auto;padding:16px}
+.we h1{color:#1F3A5F;font-size:1.3rem;margin:0 0 6px}
+.we h2{font-size:1.05rem}
+.statement{margin:0 0 16px;color:#333;line-height:1.6;background:#f5f8fc;border-left:4px solid #1F3A5F;padding:10px 14px;border-radius:0 4px 4px 0}
+.statement p{margin:0 0 6px}.statement p:last-child{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#1F3A5F;background:#eef3f9;border:1px solid #cfe0f2;border-radius:16px;padding:4px 10px;cursor:pointer;min-height:0;margin:0}
+.chip .num{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:#cfe0f2;color:#1F3A5F;border-radius:50%;font-size:.72rem;font-weight:bold}
+.chip.done{color:#33628f}
+.chip.active{background:#1F3A5F;color:#fff}
+.chip.active .num{background:#fff;color:#1F3A5F}
+.card{border:1px solid #1F3A5F;border-radius:8px;overflow:hidden;min-height:280px}
+.card-head{background:#1F3A5F;color:#fff;padding:10px 16px;font-size:1.05rem;font-weight:bold}
+.card-body{padding:16px;font-size:.97rem;line-height:1.6}
+.card-body p{margin:0 0 10px}
+.card .sh{display:none;color:#1F3A5F;border-bottom:2px solid #D85A30;margin:14px 0 8px}
+.card.all .sh{display:block}.card.all .card-head{display:none}
+.calcstep .eq{background:#f5f8fc;border:1px solid #dbe6f2;border-radius:6px;padding:8px 12px;margin:8px 0}
+.controls{display:flex;align-items:center;gap:8px;margin-top:14px}
+.controls button{min-height:0;margin:0;padding:8px 14px;font-size:.9rem;border-width:1px}
+.controls button.ghost{background:#fff;color:#1F3A5F}
+.stepcount{font-size:.85rem;color:#5a6b80;margin-left:auto}
+.refs{margin-top:22px}
+.refs li{margin-bottom:4px}
+.about{font-size:.86rem;color:#5a6b80;margin-top:12px}
+@media print{.chips,.controls,.card-head{display:none}.card .sh{display:block}.stepbody[hidden]{display:block !important}.card{border:none}}
 </style>
 </head>
 <body>
-<header class="banner">
-<p>MET 476 Marine Engineering II &middot; Module 6, Topic 2 &middot; M06-WE1</p>
+<main class="we">
 <h1>Worked Example 6.1: Rudder Torque</h1>
-<p>Time: about 20 minutes</p>
-</header>
-<main class="wrap">
-<div class="panel">
-<p><strong>Outcome:</strong> MLO6.2, rudder forces and torque; size the steering gear. <strong>Goes with:</strong> Module 6, Topic 2. <strong>Time:</strong> about 20 minutes.</p>
-<p><strong>Vessel:</strong> the worked vessel (WV). Its length, draft, and speed are from the vessel library; rudder area fraction, aspect ratio, and balance are <strong>course data</strong>: realistic, but not from a real ship.</p>
-<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>. Try each step yourself before you reveal the next one.</p>
-</div><details class="panel"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>Rudder stock</dt><dd>The vertical shaft that carries the rudder and transmits the steering gear's torque to it (Tupper, chapter Manoeuvring).</dd><dt>Rudder area, A</dt><dd>The projected side area of the rudder blade, m&sup2;.</dd><dt>Height b, mean chord c, aspect ratio &Lambda;</dt><dd>b is the rudder's height and c its mean breadth fore and aft; &Lambda; = b&sup2; / A (IACS UR S10).</dd><dt>Semi-balanced rudder; balance k</dt><dd>A rudder with part of its area forward of the stock axis, which lowers the torque. k is that forward area as a fraction of A (course data here).</dd><dt>Rudder force C<sub>R</sub></dt><dd>The design force on the rudder from IACS UR S10.2.1.1, in N.</dd><dt>Centre of pressure, &alpha;</dt><dd>Where the force acts, as a fraction of chord from the leading edge: 0.33 ahead, 0.66 astern (IACS UR S10.2.1.2).</dd><dt>Rudder torque Q<sub>R</sub></dt><dd>Force times its lever arm r about the stock axis (IACS UR S10.2.1.2).</dd><dt>K1, K2, K3</dt><dd>IACS factors for aspect ratio, profile type (NACA-00 here), and whether the rudder is behind a propeller (IACS UR S10, Table 1).</dd><dt>Allowable shear stress, q</dt><dd>The working shear stress used to size the stock in torsion; 70 MN/m&sup2; as in Tupper's example.</dd></dl></details>
-<nav class="nav" aria-label="Step navigation">
-<button type="button" id="btnBack">Back</button>
-<button type="button" id="btnNext">Next</button>
-<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
-<span class="ind" id="stepInd" aria-live="polite"></span>
-</nav>
-<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
-<p>Find the design torque on the worked vessel's rudder stock by IACS UR S10, ahead and astern; check the rudder force with Tupper's formula; and estimate the stock diameter.</p>
+<div class="statement"><p>Find the design torque on the worked vessel's rudder stock by IACS UR S10, ahead and astern; check the rudder force with Tupper's formula; and estimate the stock diameter.</p><p><strong>Vessel:</strong> the worked vessel (WV). Its length, draft, and speed are from the vessel library; rudder area fraction, aspect ratio, and balance are <strong>course data</strong>: realistic, but not from a real ship.</p></div>
+<nav class="chips" aria-label="Steps"><button type="button" class="chip"><span class="num">1</span>Restate</button><button type="button" class="chip"><span class="num">2</span>Given/Find</button><button type="button" class="chip"><span class="num">3</span>Sketch</button><button type="button" class="chip"><span class="num">4</span>Equations</button><button type="button" class="chip"><span class="num">5</span>Calculate</button><button type="button" class="chip"><span class="num">6</span>Check</button><button type="button" class="chip"><span class="num">7</span>Result</button></nav>
+<div class="card" id="card"><div class="card-head" id="card-head" tabindex="-1"><span id="s-num"></span>. <span id="s-title"></span></div>
+<div class="card-body">
+<section class="stepbody" data-title="Restate the problem" aria-labelledby="h1"><h2 class="sh" id="h1">1. Restate the problem</h2>
+<p>Water flowing past the rudder pushes on it, and that force acts at a distance from the stock axis, so it twists the stock. We must find that twisting moment for ahead and astern running using the class rule, confirm the force with the textbook formula, and size a stock to carry it.</p>
 </section>
-<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<section class="stepbody" data-title="Given / Find" aria-labelledby="h2"><h2 class="sh" id="h2">2. Given / Find</h2>
 <div class="scroll"><table><caption class="small">Givens and their sources</caption>
 <thead><tr><th class="l" scope="col">Quantity</th><th scope="col">Value</th><th class="l" scope="col">Source</th></tr></thead><tbody>
 <tr><td class="l">Length L; draft T</td><td>100 m; 6.0 m</td><td class="l">Vessel library (WV)</td></tr>
@@ -91,7 +107,7 @@ dl.terms dd{margin:0 0 6px 0}
 </tbody></table></div>
 <p><strong>Find:</strong> A, b, c; C<sub>R</sub> and Q<sub>R</sub> ahead and astern; the governing Q<sub>R</sub>; Tupper's force F as a check; the stock diameter d.</p>
 </section>
-<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<section class="stepbody" data-title="Assumptions and sketch" aria-labelledby="h3"><h2 class="sh" id="h3">3. Assumptions and sketch</h2>
 <ul>
 <li>The rudder is treated as one rectangle-equivalent area of height b and mean chord c. Class rules split a semi-balanced rudder into two parts above and below the horn; this example keeps one part to show the method.</li>
 <li>The stock axis sits at k c from the leading edge, so the area forward of the stock is k A.</li>
@@ -118,18 +134,15 @@ dl.terms dd{margin:0 0 6px 0}
 <line x1="470" y1="60" x2="470" y2="260" stroke="#222"/><text x="480" y="165">b</text>
 </g></svg>
 </section>
-<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
+<section class="stepbody" data-title="Equations" aria-labelledby="h4"><h2 class="sh" id="h4">4. Equations</h2>
 <p class="eq">A = L T / 65 &nbsp;&nbsp; b = &radic;(&Lambda; A) &nbsp;&nbsp; c = A / b &nbsp;&nbsp; K1 = (&Lambda; + 2) / 3</p>
-<p class="small">(IACS UR S10.2.1.1; &Lambda; is capped at 2)</p>
+<p class="small">&Lambda; is capped at 2.</p>
 <p class="eq">C<sub>R</sub> = 132 K1 K2 K3 A V&sup2; &nbsp;&nbsp; (N, with V in knots)</p>
 <p class="eq">r = c (&alpha; &minus; k), and r &ge; 0.1 c ahead &nbsp;&nbsp; Q<sub>R</sub> = C<sub>R</sub> r</p>
-<p class="small">(IACS UR S10.2.1.2)</p>
 <p class="eq">F = 577 A (1.3 V)&sup2; sin 35&deg; &nbsp;&nbsp; (N, with V in m/s; 1.3 for a rudder behind a propeller)</p>
-<p class="small">(Tupper, chapter Manoeuvring)</p>
 <p class="eq">d = 2 [ 2 Q<sub>R</sub> / (&pi; q) ]<sup>1/3</sup></p>
-<p class="small">(torsion of a solid round shaft, Tupper, chapter Manoeuvring)</p>
 </section>
-<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<section class="stepbody calcstep" data-title="Calculations" aria-labelledby="h5"><h2 class="sh" id="h5">5. Calculations</h2>
 <p class="eq">A = 100 &times; 6.0 / 65 = <strong><span id="c_A"></span> m&sup2;</strong></p>
 <p class="eq">b = &radic;(2.0 &times; <span id="c_A2"></span>) = <strong><span id="c_b"></span> m</strong> &nbsp;&nbsp; c = <span id="c_A3"></span> / <span id="c_b2"></span> = <strong><span id="c_c"></span> m</strong> &nbsp;&nbsp; K1 = (2.0 + 2) / 3 = <strong><span id="c_K1"></span></strong></p>
 <div class="scroll"><table><caption class="small">Rule force and torque, ahead and astern</caption>
@@ -144,7 +157,7 @@ dl.terms dd{margin:0 0 6px 0}
 <p class="eq">F = 577 &times; <span id="c_A4"></span> &times; (1.3 &times; 13.0 &times; 0.5144)&sup2; &times; sin 35&deg; = <strong><span id="c_F"></span> kN</strong></p>
 <p class="eq">d = 2 &times; [2 &times; <span id="c_QRN"></span> / (&pi; &times; 70 &times; 10<sup>6</sup>)]<sup>1/3</sup> = <strong><span id="c_d"></span> mm</strong></p>
 </section>
-<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<section class="stepbody" data-title="Check" aria-labelledby="h6"><h2 class="sh" id="h6">6. Check</h2>
 <ul>
 <li>Tupper's force (<span id="k_F"></span> kN) is the same order as the rule force (<span id="k_CR"></span> kN) and lower, as expected: the class rule is a design rule with margin built in.</li>
 <li>The ahead lever <span id="k_r"></span> m is above the IACS minimum 0.1 c = <span id="k_rmin"></span> m, so the minimum does not apply.</li>
@@ -152,12 +165,27 @@ dl.terms dd{margin:0 0 6px 0}
 <li>Units: N &times; m = N&middot;m; N&middot;m / Pa = m&sup3;, so d comes out in m.</li>
 </ul>
 </section>
-<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<section class="stepbody" data-title="Result" aria-labelledby="h7"><h2 class="sh" id="h7">7. Result</h2>
 <div class="result">
 <p><strong>Design rudder torque Q<sub>R</sub> = <span id="r_QR"></span> kN&middot;m (ahead governs). Stock diameter about <span id="r_d"></span> mm.</strong></p>
 <p>The stock is over 120 mm, so the main steering gear must be power-operated (46 CFR 58.25-10(c)). Worked Example 6.2 picks the gear.</p>
 </div>
-</section><h2>Sources</h2><ul class="sources small"><li>IACS, Unified Requirement S10, <em>Rudders, sole pieces and rudder horns</em>, Rev. 6 (S10.2.1.1 rudder force, S10.2.1.2 rudder torque, Table 1). Free to read at iacs.org.uk.</li><li>Tupper, <em>Introduction to Naval Architecture</em>, 5th ed., chapter Manoeuvring (rudder force formula, rudder area range, stock sizing). Course text.</li><li>46 CFR 58.25-10, Main and auxiliary steering gear (eCFR). Free to read.</li><li>Rudder area fraction, aspect ratio, balance, and profile for the WV: course data.</li></ul>
+</section>
+</div></div>
+<div class="controls">
+<button class="ghost" id="prev" type="button">Prev</button>
+<button id="play" type="button">Play</button>
+<button class="ghost" id="next" type="button">Next</button>
+<span class="stepcount" id="count" aria-live="polite"></span>
+</div>
+
+<details class="panel terms-box"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>Rudder stock</dt><dd>The vertical shaft that carries the rudder and transmits the steering gear's torque to it (Tupper, chapter Manoeuvring).</dd><dt>Rudder area, A</dt><dd>The projected side area of the rudder blade, m&sup2;.</dd><dt>Height b, mean chord c, aspect ratio &Lambda;</dt><dd>b is the rudder's height and c its mean breadth fore and aft; &Lambda; = b&sup2; / A (IACS UR S10).</dd><dt>Semi-balanced rudder; balance k</dt><dd>A rudder with part of its area forward of the stock axis, which lowers the torque. k is that forward area as a fraction of A (course data here).</dd><dt>Rudder force C<sub>R</sub></dt><dd>The design force on the rudder from IACS UR S10.2.1.1, in N.</dd><dt>Centre of pressure, &alpha;</dt><dd>Where the force acts, as a fraction of chord from the leading edge: 0.33 ahead, 0.66 astern (IACS UR S10.2.1.2).</dd><dt>Rudder torque Q<sub>R</sub></dt><dd>Force times its lever arm r about the stock axis (IACS UR S10.2.1.2).</dd><dt>K1, K2, K3</dt><dd>IACS factors for aspect ratio, profile type (NACA-00 here), and whether the rudder is behind a propeller (IACS UR S10, Table 1).</dd><dt>Allowable shear stress, q</dt><dd>The working shear stress used to size the stock in torsion; 70 MN/m&sup2; as in Tupper's example.</dd></dl></details>
+<section class="refs" aria-labelledby="refsH">
+<h2 id="refsH">References</h2>
+<ul class="sources small"><li>IACS, Unified Requirement S10, <em>Rudders, sole pieces and rudder horns</em>, Rev. 6 (S10.2.1.1 rudder force, S10.2.1.2 rudder torque, Table 1). Free to read at iacs.org.uk.</li><li>Tupper, <em>Introduction to Naval Architecture</em>, 5th ed., chapter Manoeuvring (rudder force formula, rudder area range, stock sizing). Course text.</li><li>46 CFR 58.25-10, Main and auxiliary steering gear (eCFR). Free to read.</li><li>Rudder area fraction, aspect ratio, balance, and profile for the WV: course data.</li></ul>
+<details class="small"><summary>Where each step uses these references</summary><ul class="sources"><li>Step 4 (Equations): IACS UR S10.2.1.1</li><li>Step 4 (Equations): IACS UR S10.2.1.2</li><li>Step 4 (Equations): Tupper, chapter Manoeuvring</li><li>Step 4 (Equations): torsion of a solid round shaft, Tupper, chapter Manoeuvring</li></ul></details>
+</section>
+<p class="about">MET 476 Marine Engineering II &middot; Module 6, Topic 2 &middot; M06-WE1 &middot; <strong>Outcome:</strong> MLO6.2, rudder forces and torque; size the steering gear. <strong>Goes with:</strong> Module 6, Topic 2. <strong>Time:</strong> about 20 minutes.</p>
 </main>
 <script>
 
@@ -200,25 +228,31 @@ selfTest('M06-WE1',[
 ]);
 
 (function(){
-  var steps=[].slice.call(document.querySelectorAll('.step'));
-  var cur=0, all=(location.hash==='#all');
-  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
-      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  // Worked-example player in the format of the other examples on the site:
+  // step chips, one card, Prev / Play / Next. All steps stay in the page so values and the self-test work.
+  var steps=[].slice.call(document.querySelectorAll('.stepbody')), chips=[].slice.call(document.querySelectorAll('.chip'));
+  var card=document.getElementById('card'), sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), head=document.getElementById('card-head');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play'), count=document.getElementById('count');
+  var i=0, timer=null, all=(location.hash==='#all');
   function render(focus){
-    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
-    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
-    sall.textContent=all?'Show one step at a time':'Show all steps';
-    sall.setAttribute('aria-pressed',all?'true':'false');
-    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
-    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+    card.classList.toggle('all',all);
+    steps.forEach(function(s,n){s.hidden=!(all||n===i);});
+    chips.forEach(function(c,n){c.classList.toggle('active',!all&&n===i);c.classList.toggle('done',!all&&n<i);if(!all&&n===i)c.setAttribute('aria-current','step');else c.removeAttribute('aria-current');});
+    sNum.textContent=(i+1); sTitle.textContent=steps[i].getAttribute('data-title');
+    count.textContent=all?'All '+steps.length+' steps shown':'Step '+(i+1)+' of '+steps.length;
+    prev.disabled=all||i===0; next.disabled=all||i===steps.length-1; play.disabled=all;
+    if(focus&&!all)head.focus();
   }
-  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
-  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
-  sall.addEventListener('click',function(){all=!all;render(false);});
+  function go(n,focus){i=Math.max(0,Math.min(steps.length-1,n));render(focus);}
+  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='Play';}}
+  chips.forEach(function(c,n){c.addEventListener('click',function(){stop();all=false;go(n,true);});});
+  prev.addEventListener('click',function(){stop();go(i-1,true);});
+  next.addEventListener('click',function(){stop();go(i+1,true);});
+  play.addEventListener('click',function(){if(timer){stop();return;}play.textContent='Pause';timer=setInterval(function(){if(i>=steps.length-1){stop();return;}go(i+1,false);},7000);});
   document.addEventListener('keydown',function(e){
     if(all||e.target.closest('input,select,textarea'))return;
-    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
-    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+    if(e.key==='ArrowRight'&&i<steps.length-1){stop();go(i+1,true);}
+    if(e.key==='ArrowLeft'&&i>0){stop();go(i-1,true);}
   });
   render(false);
 })();

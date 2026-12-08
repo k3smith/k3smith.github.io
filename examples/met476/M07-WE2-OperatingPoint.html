@@ -51,30 +51,46 @@ dl.terms dd{margin:0 0 6px 0}
 .field .hint{font-size:.85em;display:block}
 @media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
 @media print{.nav{display:none}.step[hidden]{display:block !important}}
+
+.we{max-width:860px;margin:0 auto;padding:16px}
+.we h1{color:#1F3A5F;font-size:1.3rem;margin:0 0 6px}
+.we h2{font-size:1.05rem}
+.statement{margin:0 0 16px;color:#333;line-height:1.6;background:#f5f8fc;border-left:4px solid #1F3A5F;padding:10px 14px;border-radius:0 4px 4px 0}
+.statement p{margin:0 0 6px}.statement p:last-child{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#1F3A5F;background:#eef3f9;border:1px solid #cfe0f2;border-radius:16px;padding:4px 10px;cursor:pointer;min-height:0;margin:0}
+.chip .num{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:#cfe0f2;color:#1F3A5F;border-radius:50%;font-size:.72rem;font-weight:bold}
+.chip.done{color:#33628f}
+.chip.active{background:#1F3A5F;color:#fff}
+.chip.active .num{background:#fff;color:#1F3A5F}
+.card{border:1px solid #1F3A5F;border-radius:8px;overflow:hidden;min-height:280px}
+.card-head{background:#1F3A5F;color:#fff;padding:10px 16px;font-size:1.05rem;font-weight:bold}
+.card-body{padding:16px;font-size:.97rem;line-height:1.6}
+.card-body p{margin:0 0 10px}
+.card .sh{display:none;color:#1F3A5F;border-bottom:2px solid #D85A30;margin:14px 0 8px}
+.card.all .sh{display:block}.card.all .card-head{display:none}
+.calcstep .eq{background:#f5f8fc;border:1px solid #dbe6f2;border-radius:6px;padding:8px 12px;margin:8px 0}
+.controls{display:flex;align-items:center;gap:8px;margin-top:14px}
+.controls button{min-height:0;margin:0;padding:8px 14px;font-size:.9rem;border-width:1px}
+.controls button.ghost{background:#fff;color:#1F3A5F}
+.stepcount{font-size:.85rem;color:#5a6b80;margin-left:auto}
+.refs{margin-top:22px}
+.refs li{margin-bottom:4px}
+.about{font-size:.86rem;color:#5a6b80;margin-top:12px}
+@media print{.chips,.controls,.card-head{display:none}.card .sh{display:block}.stepbody[hidden]{display:block !important}.card{border:none}}
 </style>
 </head>
 <body>
-<header class="banner">
-<p>MET 476 Marine Engineering II &middot; Module 7, Topic 3 &middot; M07-WE2</p>
+<main class="we">
 <h1>Worked Example 7.2: System Curve and Operating Point</h1>
-<p>Time: about 20 minutes</p>
-</header>
-<main class="wrap">
-<div class="panel">
-<p><strong>Outcome:</strong> MLO7.2, system curve and pump operating point. <strong>Goes with:</strong> Module 7, Topic 3. <strong>Time:</strong> about 20 minutes.</p>
-<p><strong>Vessel:</strong> the worked vessel (WV) main seawater cooling system. The pump curve, heights, and the 150 kPa delivery pressure are <strong>course data</strong>.</p>
-<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>. Try each step yourself before you reveal the next one.</p>
-</div><details class="panel"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>System curve</dt><dd>The head the system needs at each flow: H = H<sub>static</sub> + k Q&sup2; (DOE <em>Improving Pumping System Performance</em> sourcebook).</dd><dt>Pump curve; BEP</dt><dd>Head the pump makes at each flow; BEP is the best efficiency point (DOE sourcebook; Hydraulic Institute).</dd><dt>Operating point</dt><dd>Where the pump curve crosses the system curve (DOE sourcebook; Grundfos ECADEMY).</dd><dt>Delivery point; pressure-sustaining valve</dt><dd>The system curve ends at the inlet of the overboard pressure-sustaining valve, a valve that holds a set pressure upstream of itself (Cla-Val 50-01 data sheet). Here it holds 150 kPa gauge (course data).</dd></dl></details>
-<nav class="nav" aria-label="Step navigation">
-<button type="button" id="btnBack">Back</button>
-<button type="button" id="btnNext">Next</button>
-<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
-<span class="ind" id="stepInd" aria-live="polite"></span>
-</nav>
-<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
-<p>Build the system curve for the worked vessel's main seawater cooling system and find where a course-data pump operates on it, at design and at light draft.</p>
+<div class="statement"><p>Build the system curve for the worked vessel's main seawater cooling system and find where a course-data pump operates on it, at design and at light draft.</p><p><strong>Vessel:</strong> the worked vessel (WV) main seawater cooling system. The pump curve, heights, and the 150 kPa delivery pressure are <strong>course data</strong>.</p></div>
+<nav class="chips" aria-label="Steps"><button type="button" class="chip"><span class="num">1</span>Restate</button><button type="button" class="chip"><span class="num">2</span>Given/Find</button><button type="button" class="chip"><span class="num">3</span>Sketch</button><button type="button" class="chip"><span class="num">4</span>Equations</button><button type="button" class="chip"><span class="num">5</span>Calculate</button><button type="button" class="chip"><span class="num">6</span>Check</button><button type="button" class="chip"><span class="num">7</span>Result</button></nav>
+<div class="card" id="card"><div class="card-head" id="card-head" tabindex="-1"><span id="s-num"></span>. <span id="s-title"></span></div>
+<div class="card-body">
+<section class="stepbody" data-title="Restate the problem" aria-labelledby="h1"><h2 class="sh" id="h1">1. Restate the problem</h2>
+<p>A pump runs where the head it makes equals the head the system needs. We must write the system's head as a function of flow, at both drafts, and find where the pump curve crosses it.</p>
 </section>
-<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<section class="stepbody" data-title="Given / Find" aria-labelledby="h2"><h2 class="sh" id="h2">2. Given / Find</h2>
 <ul>
 <li>Total loss h<sub>L</sub> = 6.28 m at 110 m&sup3;/h (Worked Example 7.1).</li>
 <li>Delivery point: the inlet of the overboard pressure-sustaining valve, 4.0 m above the pump centreline. The valve holds 150 kPa gauge there so the coolers stay full (course data). Downstream of the valve the water goes overboard; that part is outside the system curve.</li>
@@ -84,22 +100,21 @@ dl.terms dd{margin:0 0 6px 0}
 </ul>
 <p><strong>Find:</strong> static head at design and light draft; k; H<sub>sys</sub> at 110 m&sup3;/h; the operating point at both drafts.</p>
 </section>
-<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<section class="stepbody" data-title="Assumptions and sketch" aria-labelledby="h3"><h2 class="sh" id="h3">3. Assumptions and sketch</h2>
 <ul>
-<li>Losses scale with Q&sup2; (fully turbulent flow), so H<sub>sys</sub> = H<sub>static</sub> + k Q&sup2; (DOE sourcebook).</li>
-<li>Static head = delivery height &minus; sea surface height + the pressure head held at the delivery point. The 150 kPa belongs in the static head because the pressure-sustaining valve holds it at every flow (Cla-Val 50-01: the valve maintains a constant upstream pressure).</li>
+<li>Losses scale with Q&sup2; (fully turbulent flow), so H<sub>sys</sub> = H<sub>static</sub> + k Q&sup2;.</li>
+<li>Static head = delivery height &minus; sea surface height + the pressure head held at the delivery point. The 150 kPa belongs in the static head because the pressure-sustaining valve holds it at every flow.</li>
 <li>Draft changes only the static head; the losses are the same.</li>
 </ul>
 <p>Sketch: the plot in step 5 shows the pump curve and both system curves.</p>
 </section>
-<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
+<section class="stepbody" data-title="Equations" aria-labelledby="h4"><h2 class="sh" id="h4">4. Equations</h2>
 <p class="eq">pressure head = p / (&rho; g)</p>
 <p class="eq">H<sub>static</sub> = z<sub>delivery</sub> &minus; z<sub>sea</sub> + p / (&rho; g) &nbsp;&nbsp; k = h<sub>L</sub> / Q<sub>design</sub>&sup2;</p>
 <p class="eq">H<sub>sys</sub> = H<sub>static</sub> + k Q&sup2;</p>
 <p class="eq">Operating point: H<sub>0</sub> &minus; a Q&sup2; = H<sub>static</sub> + k Q&sup2; &nbsp;&#8594;&nbsp; Q = &radic;[(H<sub>0</sub> &minus; H<sub>static</sub>) / (a + k)]</p>
-<p class="small">(DOE <em>Improving Pumping System Performance</em> sourcebook and Tip Sheet 2; Grundfos ECADEMY)</p>
 </section>
-<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<section class="stepbody calcstep" data-title="Calculations" aria-labelledby="h5"><h2 class="sh" id="h5">5. Calculations</h2>
 <p class="eq">p / (&rho; g) = 150,000 / (1,025 &times; 9.81) = <strong><span id="c_hp"></span> m</strong></p>
 <p class="eq">H<sub>static</sub>, design = 4.0 &minus; 2.3 + <span id="c_hp2"></span> = <strong><span id="c_HsD"></span> m</strong> &nbsp;&nbsp; light = 4.0 + 1.6 + <span id="c_hp3"></span> = <strong><span id="c_HsL"></span> m</strong></p>
 <p class="eq">k = <span id="c_hL"></span> / 110&sup2; = <strong><span id="c_k"></span> m/(m&sup3;/h)&sup2;</strong> &nbsp;&nbsp; H<sub>sys</sub>(110) = <span id="c_HsD2"></span> + <span id="c_hL2"></span> = <strong><span id="c_Hsys"></span> m</strong></p>
@@ -107,17 +122,32 @@ dl.terms dd{margin:0 0 6px 0}
 <p class="eq">Light: Q = &radic;[(40.15 &minus; <span id="c_HsL2"></span>) / (0.000774 + <span id="c_k3"></span>)] = <strong><span id="c_QL"></span> m&sup3;/h</strong> at <span id="c_HL"></span> m</p>
 <div id="plot"></div>
 </section>
-<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<section class="stepbody" data-title="Check" aria-labelledby="h6"><h2 class="sh" id="h6">6. Check</h2>
 <ul>
 <li>Both flows (<span id="k_QD"></span> and <span id="k_QL"></span> m&sup3;/h) exceed the 110 m&sup3;/h design flow, so the cooler gets enough water at either draft.</li>
 <li>The design operating point is <span id="k_bep"></span> % from the BEP flow of 120 m&sup3;/h, within about 15 %.</li>
 <li>At the operating point the pump head and the system head agree: <span id="k_Hp"></span> m and <span id="k_Hs"></span> m.</li>
 </ul>
 </section>
-<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<section class="stepbody" data-title="Result" aria-labelledby="h7"><h2 class="sh" id="h7">7. Result</h2>
 <div class="result"><p><strong>Operating point at design draft: <span id="r_QD"></span> m&sup3;/h at <span id="r_HD"></span> m. At light draft the system curve rises by 3.9 m and the flow falls to <span id="r_QL"></span> m&sup3;/h.</strong></p></div>
 <p>Worked Example 7.3 checks whether the pump cavitates at these points.</p>
-</section><h2>Sources</h2><ul class="sources small"><li>U.S. DOE, <em>Improving Pumping System Performance: A Sourcebook for Industry</em>, and Pumping Systems Tip Sheet 2 (system curves, operating point). Free to read.</li><li>Grundfos ECADEMY, system curve and operating point articles. Free to read.</li><li>Hydraulic Institute, Pump Data Tool. Free to use.</li><li>Mott and Untener, <em>Applied Fluid Mechanics</em>, 8th ed. MET 330 text.</li><li>Cla-Val, 50-01 Pressure Relief and Sustaining Valve data sheet (constant upstream pressure). Public reference sheet.</li><li>Pump curve, heights, 150 kPa delivery pressure, drafts: course data.</li></ul>
+</section>
+</div></div>
+<div class="controls">
+<button class="ghost" id="prev" type="button">Prev</button>
+<button id="play" type="button">Play</button>
+<button class="ghost" id="next" type="button">Next</button>
+<span class="stepcount" id="count" aria-live="polite"></span>
+</div>
+
+<details class="panel terms-box"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>System curve</dt><dd>The head the system needs at each flow: H = H<sub>static</sub> + k Q&sup2; (DOE <em>Improving Pumping System Performance</em> sourcebook).</dd><dt>Pump curve; BEP</dt><dd>Head the pump makes at each flow; BEP is the best efficiency point (DOE sourcebook; Hydraulic Institute).</dd><dt>Operating point</dt><dd>Where the pump curve crosses the system curve (DOE sourcebook; Grundfos ECADEMY).</dd><dt>Delivery point; pressure-sustaining valve</dt><dd>The system curve ends at the inlet of the overboard pressure-sustaining valve, a valve that holds a set pressure upstream of itself (Cla-Val 50-01 data sheet). Here it holds 150 kPa gauge (course data).</dd></dl></details>
+<section class="refs" aria-labelledby="refsH">
+<h2 id="refsH">References</h2>
+<ul class="sources small"><li>U.S. DOE, <em>Improving Pumping System Performance: A Sourcebook for Industry</em>, and Pumping Systems Tip Sheet 2 (system curves, operating point). Free to read.</li><li>Grundfos ECADEMY, system curve and operating point articles. Free to read.</li><li>Hydraulic Institute, Pump Data Tool. Free to use.</li><li>Mott and Untener, <em>Applied Fluid Mechanics</em>, 8th ed. MET 330 text.</li><li>Cla-Val, 50-01 Pressure Relief and Sustaining Valve data sheet (constant upstream pressure). Public reference sheet.</li><li>Pump curve, heights, 150 kPa delivery pressure, drafts: course data.</li></ul>
+<details class="small"><summary>Where each step uses these references</summary><ul class="sources"><li>Step 3 (Assumptions and sketch): DOE sourcebook</li><li>Step 3 (Assumptions and sketch): Cla-Val 50-01: the valve maintains a constant upstream pressure</li><li>Step 4 (Equations): DOE <em>Improving Pumping System Performance</em> sourcebook and Tip Sheet 2; Grundfos ECADEMY</li></ul></details>
+</section>
+<p class="about">MET 476 Marine Engineering II &middot; Module 7, Topic 3 &middot; M07-WE2 &middot; <strong>Outcome:</strong> MLO7.2, system curve and pump operating point. <strong>Goes with:</strong> Module 7, Topic 3. <strong>Time:</strong> about 20 minutes.</p>
 </main>
 <script>
 
@@ -200,25 +230,31 @@ selfTest('M07-WE2',[
 ]);
 
 (function(){
-  var steps=[].slice.call(document.querySelectorAll('.step'));
-  var cur=0, all=(location.hash==='#all');
-  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
-      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  // Worked-example player in the format of the other examples on the site:
+  // step chips, one card, Prev / Play / Next. All steps stay in the page so values and the self-test work.
+  var steps=[].slice.call(document.querySelectorAll('.stepbody')), chips=[].slice.call(document.querySelectorAll('.chip'));
+  var card=document.getElementById('card'), sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), head=document.getElementById('card-head');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play'), count=document.getElementById('count');
+  var i=0, timer=null, all=(location.hash==='#all');
   function render(focus){
-    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
-    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
-    sall.textContent=all?'Show one step at a time':'Show all steps';
-    sall.setAttribute('aria-pressed',all?'true':'false');
-    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
-    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+    card.classList.toggle('all',all);
+    steps.forEach(function(s,n){s.hidden=!(all||n===i);});
+    chips.forEach(function(c,n){c.classList.toggle('active',!all&&n===i);c.classList.toggle('done',!all&&n<i);if(!all&&n===i)c.setAttribute('aria-current','step');else c.removeAttribute('aria-current');});
+    sNum.textContent=(i+1); sTitle.textContent=steps[i].getAttribute('data-title');
+    count.textContent=all?'All '+steps.length+' steps shown':'Step '+(i+1)+' of '+steps.length;
+    prev.disabled=all||i===0; next.disabled=all||i===steps.length-1; play.disabled=all;
+    if(focus&&!all)head.focus();
   }
-  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
-  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
-  sall.addEventListener('click',function(){all=!all;render(false);});
+  function go(n,focus){i=Math.max(0,Math.min(steps.length-1,n));render(focus);}
+  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='Play';}}
+  chips.forEach(function(c,n){c.addEventListener('click',function(){stop();all=false;go(n,true);});});
+  prev.addEventListener('click',function(){stop();go(i-1,true);});
+  next.addEventListener('click',function(){stop();go(i+1,true);});
+  play.addEventListener('click',function(){if(timer){stop();return;}play.textContent='Pause';timer=setInterval(function(){if(i>=steps.length-1){stop();return;}go(i+1,false);},7000);});
   document.addEventListener('keydown',function(e){
     if(all||e.target.closest('input,select,textarea'))return;
-    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
-    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+    if(e.key==='ArrowRight'&&i<steps.length-1){stop();go(i+1,true);}
+    if(e.key==='ArrowLeft'&&i>0){stop();go(i-1,true);}
   });
   render(false);
 })();

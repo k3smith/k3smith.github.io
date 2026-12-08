@@ -51,40 +51,46 @@ dl.terms dd{margin:0 0 6px 0}
 .field .hint{font-size:.85em;display:block}
 @media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
 @media print{.nav{display:none}.step[hidden]{display:block !important}}
+
+.we{max-width:860px;margin:0 auto;padding:16px}
+.we h1{color:#1F3A5F;font-size:1.3rem;margin:0 0 6px}
+.we h2{font-size:1.05rem}
+.statement{margin:0 0 16px;color:#333;line-height:1.6;background:#f5f8fc;border-left:4px solid #1F3A5F;padding:10px 14px;border-radius:0 4px 4px 0}
+.statement p{margin:0 0 6px}.statement p:last-child{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#1F3A5F;background:#eef3f9;border:1px solid #cfe0f2;border-radius:16px;padding:4px 10px;cursor:pointer;min-height:0;margin:0}
+.chip .num{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:#cfe0f2;color:#1F3A5F;border-radius:50%;font-size:.72rem;font-weight:bold}
+.chip.done{color:#33628f}
+.chip.active{background:#1F3A5F;color:#fff}
+.chip.active .num{background:#fff;color:#1F3A5F}
+.card{border:1px solid #1F3A5F;border-radius:8px;overflow:hidden;min-height:280px}
+.card-head{background:#1F3A5F;color:#fff;padding:10px 16px;font-size:1.05rem;font-weight:bold}
+.card-body{padding:16px;font-size:.97rem;line-height:1.6}
+.card-body p{margin:0 0 10px}
+.card .sh{display:none;color:#1F3A5F;border-bottom:2px solid #D85A30;margin:14px 0 8px}
+.card.all .sh{display:block}.card.all .card-head{display:none}
+.calcstep .eq{background:#f5f8fc;border:1px solid #dbe6f2;border-radius:6px;padding:8px 12px;margin:8px 0}
+.controls{display:flex;align-items:center;gap:8px;margin-top:14px}
+.controls button{min-height:0;margin:0;padding:8px 14px;font-size:.9rem;border-width:1px}
+.controls button.ghost{background:#fff;color:#1F3A5F}
+.stepcount{font-size:.85rem;color:#5a6b80;margin-left:auto}
+.refs{margin-top:22px}
+.refs li{margin-bottom:4px}
+.about{font-size:.86rem;color:#5a6b80;margin-top:12px}
+@media print{.chips,.controls,.card-head{display:none}.card .sh{display:block}.stepbody[hidden]{display:block !important}.card{border:none}}
 </style>
 </head>
 <body>
-<header class="banner">
-<p>MET 476 Marine Engineering II &middot; Module 5, Topic 5 &middot; M05-WE2</p>
+<main class="we">
 <h1>Worked Example 5.2: Electrical Load Analysis and Generator Selection</h1>
-<p>Time: about 25 minutes</p>
-</header>
-<main class="wrap">
-<div class="panel">
-<p><strong>Outcome:</strong> MLO5.5, electrical load analysis by operating condition; size generators (CLO3, CLO4). <strong>Goes with:</strong> Module 5, Topic 5. <strong>Time:</strong> about 25 minutes.</p>
-<p><strong>Vessel:</strong> the worked vessel (WV). Its load list and load factors are <strong>course data</strong>: realistic, but not from a real ship. To see a real load analysis, read the MARAD NSMV electrical load analysis.</p>
-<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>.</p>
-</div>
-<details class="panel"><summary><strong>Terms used on this page</strong></summary>
-<dl class="terms">
-<dt>Connected kW</dt><dd>The nameplate rating of one consumer as listed in the load list: shaft kW for a motor, input kW for a heater or lighting. It is not the motor's electrical input, which is shaft kW divided by motor efficiency.</dd>
-<dt>Load factor</dt><dd>The fraction of connected kW drawn in a given operating condition. It combines how hard the consumer works and whether it runs at the same time as the others (MARAD NSMV electrical load analysis method).</dd>
-<dt>Operating condition</dt><dd>A way the ship is used, each with its own load: at sea, maneuvering, in port (cargo), emergency.</dd>
-<dt>Network losses and design margin</dt><dd>2 % for losses in cables and transformers, and 15 % for growth and uncertainty, both as in the MARAD NSMV electrical load analysis.</dd>
-<dt>Ship's service generator set</dt><dd>A diesel engine and generator that supply the ship's normal (non-propulsion) electrical load. Here, the Baudouin 6M21.3 IMO III marine set, 368 kVA at 60 Hz.</dd>
-<dt>Loading per set</dt><dd>Design load divided by the total rated kW of the sets running.</dd>
-<dt>Emergency generator</dt><dd>A separate generator that supplies emergency loads when ship's service power is lost (46 CFR 112.05-5).</dd>
-</dl></details>
-<nav class="nav" aria-label="Step navigation">
-<button type="button" id="btnBack">Back</button>
-<button type="button" id="btnNext">Next</button>
-<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
-<span class="ind" id="stepInd" aria-live="polite"></span>
-</nav>
-<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
-<p>Find the worked vessel's design electrical load in each operating condition, the number of 368 kVA generator sets that must run in each, and the number of ship's service sets to install.</p>
+<div class="statement"><p>Find the worked vessel's design electrical load in each operating condition, the number of 368 kVA generator sets that must run in each, and the number of ship's service sets to install.</p><p><strong>Vessel:</strong> the worked vessel (WV). Its load list and load factors are <strong>course data</strong>: realistic, but not from a real ship. To see a real load analysis, read the MARAD NSMV electrical load analysis.</p></div>
+<nav class="chips" aria-label="Steps"><button type="button" class="chip"><span class="num">1</span>Restate</button><button type="button" class="chip"><span class="num">2</span>Given/Find</button><button type="button" class="chip"><span class="num">3</span>Sketch</button><button type="button" class="chip"><span class="num">4</span>Equations</button><button type="button" class="chip"><span class="num">5</span>Calculate</button><button type="button" class="chip"><span class="num">6</span>Check</button><button type="button" class="chip"><span class="num">7</span>Result</button></nav>
+<div class="card" id="card"><div class="card-head" id="card-head" tabindex="-1"><span id="s-num"></span>. <span id="s-title"></span></div>
+<div class="card-body">
+<section class="stepbody" data-title="Restate the problem" aria-labelledby="h1"><h2 class="sh" id="h1">1. Restate the problem</h2>
+<p>We have a list of every electrical consumer and how hard each one works in four operating conditions. We must total the load for each condition, add losses and margin, and decide how many identical generator sets run in each condition and how many the ship must carry.</p>
 </section>
-<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<section class="stepbody" data-title="Given / Find" aria-labelledby="h2"><h2 class="sh" id="h2">2. Given / Find</h2>
 <p>WV load list (course data). Load factors for each condition:</p>
 <div class="scroll tall" tabindex="0" role="region" aria-label="WV load list, scrollable">
 <table><caption class="small">WV electrical load list, course data</caption>
@@ -98,10 +104,10 @@ dl.terms dd{margin:0 0 6px 0}
 </ul>
 <p><strong>Find:</strong> design load in each condition (kW), the number of sets running and the loading per set, and the number of ship's service sets installed.</p>
 </section>
-<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<section class="stepbody" data-title="Assumptions and sketch" aria-labelledby="h3"><h2 class="sh" id="h3">3. Assumptions and sketch</h2>
 <ul>
 <li>Connected kW is the nameplate rating: shaft kW for motors, input kW for heaters and lighting. Like the course load list, this analysis sums those ratings as electrical demand and leaves out motor efficiency. That is a course simplification; a full load analysis divides each motor's shaft kW by its efficiency to get electrical input kW, which would raise the motor loads by a few percent.</li>
-<li>The load factors already combine duty and simultaneity (MARAD NSMV method), so the condition load is a simple sum.</li>
+<li>The load factors already combine duty and simultaneity, so the condition load is a simple sum.</li>
 <li>Propulsion is not on this list: this is the ship's service load only, as in the NSMV analysis.</li>
 <li>All sets are identical and share load equally.</li>
 <li>The emergency condition is carried by the emergency generator, sized separately (46 CFR 112.05-5).</li>
@@ -127,8 +133,8 @@ dl.terms dd{margin:0 0 6px 0}
 <line x1="520" y1="150" x2="590" y2="150" stroke="#D85A30" stroke-width="2"/><circle cx="606" cy="150" r="16" fill="#fff" stroke="#D85A30" stroke-width="2"/><text x="606" y="155" text-anchor="middle">EG</text>
 </g></svg>
 </section>
-<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
-<p>Condition load (MARAD NSMV method):</p>
+<section class="stepbody" data-title="Equations" aria-labelledby="h4"><h2 class="sh" id="h4">4. Equations</h2>
+<p>Condition load:</p>
 <p class="eq">P<sub>sum</sub> = &Sigma; (kW &times; qty &times; load factor)</p>
 <p>Design load, with 2 % network losses and 15 % design margin:</p>
 <p class="eq">P<sub>design</sub> = P<sub>sum</sub> &times; 1.02 &times; 1.15</p>
@@ -138,7 +144,7 @@ dl.terms dd{margin:0 0 6px 0}
 <p>Sets installed, so that the largest can be stopped (46 CFR 111.10-4(b)):</p>
 <p class="eq">installed = (largest n over the ship's service conditions) + 1</p>
 </section>
-<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<section class="stepbody calcstep" data-title="Calculations" aria-labelledby="h5"><h2 class="sh" id="h5">5. Calculations</h2>
 <p>kW drawn by each consumer (kW &times; qty &times; load factor):</p>
 <div class="scroll tall" tabindex="0" role="region" aria-label="Load by consumer and condition, scrollable">
 <table><caption class="small">Demand by consumer, kW</caption>
@@ -150,7 +156,7 @@ dl.terms dd{margin:0 0 6px 0}
 <tbody id="tCond"></tbody></table></div>
 <p>Installed: largest n is <span id="c_nmax"></span> (maneuvering), so <strong><span id="c_inst"></span> sets installed</strong>.</p>
 </section>
-<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<section class="stepbody" data-title="Check" aria-labelledby="h6"><h2 class="sh" id="h6">6. Check</h2>
 <ul>
 <li>Maneuvering governs because the bow thruster runs: it alone adds <span id="k_bt"></span> kW.</li>
 <li>No running set is above 85 %: the highest loading is <span id="k_max"></span> %.</li>
@@ -158,13 +164,34 @@ dl.terms dd{margin:0 0 6px 0}
 <li>Emergency load (<span id="k_em"></span> kW design) is far below one set, and it goes on the emergency generator anyway.</li>
 </ul>
 </section>
-<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<section class="stepbody" data-title="Result" aria-labelledby="h7"><h2 class="sh" id="h7">7. Result</h2>
 <div class="result">
 <p><strong>Install four 368 kVA ship's service sets; up to three run (maneuvering).</strong></p>
 <p>At sea 2 sets at <span id="r_sea"></span> %, maneuvering 3 sets at <span id="r_man"></span> %, in port 2 sets at <span id="r_port"></span> %. The emergency generator is sized separately (46 CFR 112.05-5).</p>
 </div>
 <p>Try other load factors or generator sizes in Demo 5.1, the load analysis calculator.</p>
-</section><h2>Sources</h2>
+</section>
+</div></div>
+<div class="controls">
+<button class="ghost" id="prev" type="button">Prev</button>
+<button id="play" type="button">Play</button>
+<button class="ghost" id="next" type="button">Next</button>
+<span class="stepcount" id="count" aria-live="polite"></span>
+</div>
+
+<details class="panel terms-box"><summary><strong>Terms used on this page</strong></summary>
+<dl class="terms">
+<dt>Connected kW</dt><dd>The nameplate rating of one consumer as listed in the load list: shaft kW for a motor, input kW for a heater or lighting. It is not the motor's electrical input, which is shaft kW divided by motor efficiency.</dd>
+<dt>Load factor</dt><dd>The fraction of connected kW drawn in a given operating condition. It combines how hard the consumer works and whether it runs at the same time as the others (MARAD NSMV electrical load analysis method).</dd>
+<dt>Operating condition</dt><dd>A way the ship is used, each with its own load: at sea, maneuvering, in port (cargo), emergency.</dd>
+<dt>Network losses and design margin</dt><dd>2 % for losses in cables and transformers, and 15 % for growth and uncertainty, both as in the MARAD NSMV electrical load analysis.</dd>
+<dt>Ship's service generator set</dt><dd>A diesel engine and generator that supply the ship's normal (non-propulsion) electrical load. Here, the Baudouin 6M21.3 IMO III marine set, 368 kVA at 60 Hz.</dd>
+<dt>Loading per set</dt><dd>Design load divided by the total rated kW of the sets running.</dd>
+<dt>Emergency generator</dt><dd>A separate generator that supplies emergency loads when ship's service power is lost (46 CFR 112.05-5).</dd>
+</dl></details>
+<section class="refs" aria-labelledby="refsH">
+<h2 id="refsH">References</h2>
+
 <ul class="sources small">
 <li>U.S. MARAD and Herbert Engineering, <em>NSMV Phase 3 Design: Electrical Load Analysis</em> (method, 2 % network losses, 15 % design margin). Free to read.</li>
 <li>Baudouin, 6M21.3 IMO III marine generator set datasheet (368 kVA at 60 Hz). Public reference sheet.</li>
@@ -172,6 +199,9 @@ dl.terms dd{margin:0 0 6px 0}
 <li>46 CFR 111.10-4(b), power requirements, generating sources; 46 CFR 112.05-5, emergency power source (eCFR). Free to read.</li>
 <li>Loading limit of 85 %: course rule. WV load list: course data.</li>
 </ul>
+<details class="small"><summary>Where each step uses these references</summary><ul class="sources"><li>Step 3 (Assumptions and sketch): MARAD NSMV method</li><li>Step 4 (Equations): MARAD NSMV method</li></ul></details>
+</section>
+<p class="about">MET 476 Marine Engineering II &middot; Module 5, Topic 5 &middot; M05-WE2 &middot; <strong>Outcome:</strong> MLO5.5, electrical load analysis by operating condition; size generators (CLO3, CLO4). <strong>Goes with:</strong> Module 5, Topic 5. <strong>Time:</strong> about 25 minutes.</p>
 </main>
 <script>
 
@@ -240,25 +270,31 @@ selfTest('M05-WE2',[
 ]);
 
 (function(){
-  var steps=[].slice.call(document.querySelectorAll('.step'));
-  var cur=0, all=(location.hash==='#all');
-  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
-      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  // Worked-example player in the format of the other examples on the site:
+  // step chips, one card, Prev / Play / Next. All steps stay in the page so values and the self-test work.
+  var steps=[].slice.call(document.querySelectorAll('.stepbody')), chips=[].slice.call(document.querySelectorAll('.chip'));
+  var card=document.getElementById('card'), sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), head=document.getElementById('card-head');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play'), count=document.getElementById('count');
+  var i=0, timer=null, all=(location.hash==='#all');
   function render(focus){
-    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
-    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
-    sall.textContent=all?'Show one step at a time':'Show all steps';
-    sall.setAttribute('aria-pressed',all?'true':'false');
-    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
-    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+    card.classList.toggle('all',all);
+    steps.forEach(function(s,n){s.hidden=!(all||n===i);});
+    chips.forEach(function(c,n){c.classList.toggle('active',!all&&n===i);c.classList.toggle('done',!all&&n<i);if(!all&&n===i)c.setAttribute('aria-current','step');else c.removeAttribute('aria-current');});
+    sNum.textContent=(i+1); sTitle.textContent=steps[i].getAttribute('data-title');
+    count.textContent=all?'All '+steps.length+' steps shown':'Step '+(i+1)+' of '+steps.length;
+    prev.disabled=all||i===0; next.disabled=all||i===steps.length-1; play.disabled=all;
+    if(focus&&!all)head.focus();
   }
-  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
-  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
-  sall.addEventListener('click',function(){all=!all;render(false);});
+  function go(n,focus){i=Math.max(0,Math.min(steps.length-1,n));render(focus);}
+  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='Play';}}
+  chips.forEach(function(c,n){c.addEventListener('click',function(){stop();all=false;go(n,true);});});
+  prev.addEventListener('click',function(){stop();go(i-1,true);});
+  next.addEventListener('click',function(){stop();go(i+1,true);});
+  play.addEventListener('click',function(){if(timer){stop();return;}play.textContent='Pause';timer=setInterval(function(){if(i>=steps.length-1){stop();return;}go(i+1,false);},7000);});
   document.addEventListener('keydown',function(e){
     if(all||e.target.closest('input,select,textarea'))return;
-    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
-    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+    if(e.key==='ArrowRight'&&i<steps.length-1){stop();go(i+1,true);}
+    if(e.key==='ArrowLeft'&&i>0){stop();go(i-1,true);}
   });
   render(false);
 })();

@@ -51,30 +51,46 @@ dl.terms dd{margin:0 0 6px 0}
 .field .hint{font-size:.85em;display:block}
 @media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
 @media print{.nav{display:none}.step[hidden]{display:block !important}}
+
+.we{max-width:860px;margin:0 auto;padding:16px}
+.we h1{color:#1F3A5F;font-size:1.3rem;margin:0 0 6px}
+.we h2{font-size:1.05rem}
+.statement{margin:0 0 16px;color:#333;line-height:1.6;background:#f5f8fc;border-left:4px solid #1F3A5F;padding:10px 14px;border-radius:0 4px 4px 0}
+.statement p{margin:0 0 6px}.statement p:last-child{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#1F3A5F;background:#eef3f9;border:1px solid #cfe0f2;border-radius:16px;padding:4px 10px;cursor:pointer;min-height:0;margin:0}
+.chip .num{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:#cfe0f2;color:#1F3A5F;border-radius:50%;font-size:.72rem;font-weight:bold}
+.chip.done{color:#33628f}
+.chip.active{background:#1F3A5F;color:#fff}
+.chip.active .num{background:#fff;color:#1F3A5F}
+.card{border:1px solid #1F3A5F;border-radius:8px;overflow:hidden;min-height:280px}
+.card-head{background:#1F3A5F;color:#fff;padding:10px 16px;font-size:1.05rem;font-weight:bold}
+.card-body{padding:16px;font-size:.97rem;line-height:1.6}
+.card-body p{margin:0 0 10px}
+.card .sh{display:none;color:#1F3A5F;border-bottom:2px solid #D85A30;margin:14px 0 8px}
+.card.all .sh{display:block}.card.all .card-head{display:none}
+.calcstep .eq{background:#f5f8fc;border:1px solid #dbe6f2;border-radius:6px;padding:8px 12px;margin:8px 0}
+.controls{display:flex;align-items:center;gap:8px;margin-top:14px}
+.controls button{min-height:0;margin:0;padding:8px 14px;font-size:.9rem;border-width:1px}
+.controls button.ghost{background:#fff;color:#1F3A5F}
+.stepcount{font-size:.85rem;color:#5a6b80;margin-left:auto}
+.refs{margin-top:22px}
+.refs li{margin-bottom:4px}
+.about{font-size:.86rem;color:#5a6b80;margin-top:12px}
+@media print{.chips,.controls,.card-head{display:none}.card .sh{display:block}.stepbody[hidden]{display:block !important}.card{border:none}}
 </style>
 </head>
 <body>
-<header class="banner">
-<p>MET 476 Marine Engineering II &middot; Module 6, Topic 3 &middot; M06-WE2</p>
+<main class="we">
 <h1>Worked Example 6.2: Steering Gear and Pump Sizing</h1>
-<p>Time: about 20 minutes</p>
-</header>
-<main class="wrap">
-<div class="panel">
-<p><strong>Outcome:</strong> MLO6.2, select a steering gear and size its hydraulic power unit. <strong>Goes with:</strong> Module 6, Topic 3. <strong>Time:</strong> about 20 minutes.</p>
-<p><strong>Vessel:</strong> the worked vessel (WV). The gear rating is from a public maker's sheet; its pressure and the pump efficiencies are <strong>course data</strong>.</p>
-<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>. Try each step yourself before you reveal the next one.</p>
-</div><details class="panel"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>Rotary vane steering gear</dt><dd>A hydraulic actuator whose vanes, fixed to a rotor keyed to the rudder stock, turn when oil pressure acts on them (Becker and Kongsberg product sheets).</dd><dt>Rated torque</dt><dd>The working torque the maker lists for the gear: 160 kN&middot;m for the Becker BMS 160-2.</dd><dt>Displacement V<sub>s</sub></dt><dd>Oil volume per radian of rotation, m&sup3;/rad. For an ideal vane actuator T = P V<sub>s</sub> (Parker HY03-1800/US, T = L W P r).</dd><dt>Flow Q</dt><dd>Oil volume per unit time, m&sup3;/s; Q = V / t (Parker HY03-1800/US).</dd><dt>Volumetric efficiency &eta;<sub>v</sub></dt><dd>Delivered flow divided by the pump's theoretical flow (displacement per revolution times speed); the rest leaks back inside the pump (Mott, positive-displacement pump performance).</dd><dt>Overall efficiency &eta;<sub>o</sub></dt><dd>Hydraulic power out divided by shaft power in (Mott, pump power).</dd><dt>28 s rule</dt><dd>The main steering gear must put the rudder from 35&deg; on one side to 30&deg; on the other in 28 s or less, at the deepest draft and maximum ahead service speed (46 CFR 58.25-10(c)(2)).</dd><dt>Relief valve; storage tank</dt><dd>Required parts of a hydraulic steering gear: a relief valve to limit pressure and a fixed storage tank to refill the system (46 CFR 58.25-20).</dd></dl></details>
-<nav class="nav" aria-label="Step navigation">
-<button type="button" id="btnBack">Back</button>
-<button type="button" id="btnNext">Next</button>
-<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
-<span class="ind" id="stepInd" aria-live="polite"></span>
-</nav>
-<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
-<p>Choose a rotary vane steering gear for the design rudder torque from Worked Example 6.1, and size its pump and motor so the gear meets the 28 s rule.</p>
+<div class="statement"><p>Choose a rotary vane steering gear for the design rudder torque from Worked Example 6.1, and size its pump and motor so the gear meets the 28 s rule.</p><p><strong>Vessel:</strong> the worked vessel (WV). The gear rating is from a public maker's sheet; its pressure and the pump efficiencies are <strong>course data</strong>.</p></div>
+<nav class="chips" aria-label="Steps"><button type="button" class="chip"><span class="num">1</span>Restate</button><button type="button" class="chip"><span class="num">2</span>Given/Find</button><button type="button" class="chip"><span class="num">3</span>Sketch</button><button type="button" class="chip"><span class="num">4</span>Equations</button><button type="button" class="chip"><span class="num">5</span>Calculate</button><button type="button" class="chip"><span class="num">6</span>Check</button><button type="button" class="chip"><span class="num">7</span>Result</button></nav>
+<div class="card" id="card"><div class="card-head" id="card-head" tabindex="-1"><span id="s-num"></span>. <span id="s-title"></span></div>
+<div class="card-body">
+<section class="stepbody" data-title="Restate the problem" aria-labelledby="h1"><h2 class="sh" id="h1">1. Restate the problem</h2>
+<p>The steering gear must supply at least the design rudder torque and swing the rudder through 65 degrees in 28 s. We must pick a gear with enough rated torque, then find the oil flow, pump size, and motor power needed to meet the time.</p>
 </section>
-<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<section class="stepbody" data-title="Given / Find" aria-labelledby="h2"><h2 class="sh" id="h2">2. Given / Find</h2>
 <div class="scroll"><table><caption class="small">Givens and their sources</caption>
 <thead><tr><th class="l" scope="col">Quantity</th><th scope="col">Value</th><th class="l" scope="col">Source</th></tr></thead><tbody>
 <tr><td class="l">Design rudder torque Q<sub>R</sub></td><td>84.3 kN&middot;m</td><td class="l">Worked Example 6.1</td></tr>
@@ -86,7 +102,7 @@ dl.terms dd{margin:0 0 6px 0}
 </tbody></table></div>
 <p><strong>Find:</strong> displacement V<sub>s</sub>; working pressure at Q<sub>R</sub>; actuator flow; the pump's theoretical (displacement) flow; hydraulic power; motor input and motor size.</p>
 </section>
-<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<section class="stepbody" data-title="Assumptions and sketch" aria-labelledby="h3"><h2 class="sh" id="h3">3. Assumptions and sketch</h2>
 <ul>
 <li>Ideal vane actuator: no internal leakage or friction, so T = P V<sub>s</sub>.</li>
 <li>The pump delivers a constant flow over the whole sweep, and all of the delivered flow reaches the actuator.</li>
@@ -114,15 +130,13 @@ dl.terms dd{margin:0 0 6px 0}
 <rect x="540" y="10" width="70" height="40" fill="#fff" stroke="#1F3A5F" stroke-width="2"/><text x="575" y="28" text-anchor="middle" font-size="12">storage</text><text x="575" y="43" text-anchor="middle" font-size="12">tank</text>
 </g></svg>
 </section>
-<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
+<section class="stepbody" data-title="Equations" aria-labelledby="h4"><h2 class="sh" id="h4">4. Equations</h2>
 <p class="eq">V<sub>s</sub> = T<sub>rated</sub> / P<sub>max</sub> &nbsp;&nbsp; P = Q<sub>R</sub> / V<sub>s</sub></p>
-<p class="small">(vane actuator T = P V<sub>s</sub>, Parker HY03-1800/US; force from pressure F = P A, NAVEDTRA 14105A eq. 2-1)</p>
 <p class="eq">Q = V<sub>s</sub> &theta; / t &nbsp;&nbsp; Q<sub>th</sub> = Q / &eta;<sub>v</sub></p>
-<p class="small">(Q = V / t, Parker HY03-1800/US. Q is the flow the pump must deliver to the actuator. Q<sub>th</sub> is the theoretical flow the pump must be sized for, larger than Q because of internal leakage.)</p>
+<p class="small">Q is the flow the pump must deliver to the actuator. Q<sub>th</sub> is the theoretical flow the pump must be sized for, larger than Q because of internal leakage.</p>
 <p class="eq">P<sub>hyd</sub> = &Delta;p Q &nbsp;&nbsp; P<sub>motor</sub> = P<sub>hyd</sub> / &eta;<sub>o</sub></p>
-<p class="small">(pump power, Mott, <em>Applied Fluid Mechanics</em>)</p>
 </section>
-<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<section class="stepbody calcstep" data-title="Calculations" aria-labelledby="h5"><h2 class="sh" id="h5">5. Calculations</h2>
 <p class="eq">V<sub>s</sub> = 160,000 N&middot;m / (80 &times; 10<sup>5</sup> Pa) = <strong><span id="c_Vs"></span> m&sup3;/rad</strong></p>
 <p class="eq">P = 84,300 / <span id="c_Vs2"></span> = <strong><span id="c_p"></span> bar</strong></p>
 <p class="eq">&theta; = 65&deg; &times; &pi; / 180 = <strong><span id="c_th"></span> rad</strong></p>
@@ -132,7 +146,7 @@ dl.terms dd{margin:0 0 6px 0}
 <p class="eq">P<sub>hyd</sub> = 80 &times; 10<sup>5</sup> &times; <span id="c_Q3"></span> &times; 10<sup>&minus;4</sup> = <strong><span id="c_Ph"></span> kW</strong></p>
 <p class="eq">P<sub>motor</sub> = <span id="c_Ph2"></span> / 0.80 = <strong><span id="c_Pm"></span> kW</strong> &nbsp;&#8594;&nbsp; select <strong><span id="c_mot"></span> kW</strong> (7.5 kW is too small)</p>
 </section>
-<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<section class="stepbody" data-title="Check" aria-labelledby="h6"><h2 class="sh" id="h6">6. Check</h2>
 <ul>
 <li>The working pressure at the design torque, <span id="k_p"></span> bar, is below the 80 bar rating, so the BMS 160-2 has margin.</li>
 <li>The WV load list in Module 5 already carries two 11 kW steering gear pumps, so the load analysis stands.</li>
@@ -140,13 +154,28 @@ dl.terms dd{margin:0 0 6px 0}
 <li>Units: N&middot;m / Pa = m&sup3;; m&sup3;/rad &times; rad / s = m&sup3;/s; Pa &times; m&sup3;/s = W.</li>
 </ul>
 </section>
-<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<section class="stepbody" data-title="Result" aria-labelledby="h7"><h2 class="sh" id="h7">7. Result</h2>
 <div class="result">
 <p><strong>Becker BMS 160-2 rotary vane gear with two identical <span id="r_mot"></span> kW pump units, each delivering about <span id="r_QL"></span> L/min to the actuator.</strong></p>
 <p>Each pump needs a theoretical (displacement) flow of about <span id="r_Lpm"></span> L/min to deliver that at a volumetric efficiency of 0.90.</p>
 <p>Working pressure <span id="r_p"></span> bar at the design torque. Two identical power units is one of the 46 CFR 58.25-10(f) options. Fit relief valves and a storage tank (46 CFR 58.25-20).</p>
 </div>
-</section><h2>Sources</h2><ul class="sources small"><li>Parker Hannifin, <em>Fluid power formulas</em>, HY03-1800/US (torque of a vane actuator T = L W P r; flow Q = V / t). Public reference sheet.</li><li>U.S. Navy, <em>Fluid Power</em>, NAVEDTRA 14105A, chapter 2 (F = P A, eq. 2-1). Free to read.</li><li>Becker Marine Systems, rotary vane steering gear brochure (BMS 160-2, 160 kN&middot;m). Public reference sheet.</li><li>Kongsberg, rotary vane steering gear table (80 bar working pressure). Public reference sheet.</li><li>46 CFR 58.25-10 and 58.25-20 (eCFR). Free to read.</li><li>Mott and Untener, <em>Applied Fluid Mechanics</em>, 8th ed. (pump power and efficiency). MET 330 text.</li><li>Gear pressure at rated torque, pump efficiencies: course data.</li></ul>
+</section>
+</div></div>
+<div class="controls">
+<button class="ghost" id="prev" type="button">Prev</button>
+<button id="play" type="button">Play</button>
+<button class="ghost" id="next" type="button">Next</button>
+<span class="stepcount" id="count" aria-live="polite"></span>
+</div>
+
+<details class="panel terms-box"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>Rotary vane steering gear</dt><dd>A hydraulic actuator whose vanes, fixed to a rotor keyed to the rudder stock, turn when oil pressure acts on them (Becker and Kongsberg product sheets).</dd><dt>Rated torque</dt><dd>The working torque the maker lists for the gear: 160 kN&middot;m for the Becker BMS 160-2.</dd><dt>Displacement V<sub>s</sub></dt><dd>Oil volume per radian of rotation, m&sup3;/rad. For an ideal vane actuator T = P V<sub>s</sub> (Parker HY03-1800/US, T = L W P r).</dd><dt>Flow Q</dt><dd>Oil volume per unit time, m&sup3;/s; Q = V / t (Parker HY03-1800/US).</dd><dt>Volumetric efficiency &eta;<sub>v</sub></dt><dd>Delivered flow divided by the pump's theoretical flow (displacement per revolution times speed); the rest leaks back inside the pump (Mott, positive-displacement pump performance).</dd><dt>Overall efficiency &eta;<sub>o</sub></dt><dd>Hydraulic power out divided by shaft power in (Mott, pump power).</dd><dt>28 s rule</dt><dd>The main steering gear must put the rudder from 35&deg; on one side to 30&deg; on the other in 28 s or less, at the deepest draft and maximum ahead service speed (46 CFR 58.25-10(c)(2)).</dd><dt>Relief valve; storage tank</dt><dd>Required parts of a hydraulic steering gear: a relief valve to limit pressure and a fixed storage tank to refill the system (46 CFR 58.25-20).</dd></dl></details>
+<section class="refs" aria-labelledby="refsH">
+<h2 id="refsH">References</h2>
+<ul class="sources small"><li>Parker Hannifin, <em>Fluid power formulas</em>, HY03-1800/US (torque of a vane actuator T = L W P r; flow Q = V / t). Public reference sheet.</li><li>U.S. Navy, <em>Fluid Power</em>, NAVEDTRA 14105A, chapter 2 (F = P A, eq. 2-1). Free to read.</li><li>Becker Marine Systems, rotary vane steering gear brochure (BMS 160-2, 160 kN&middot;m). Public reference sheet.</li><li>Kongsberg, rotary vane steering gear table (80 bar working pressure). Public reference sheet.</li><li>46 CFR 58.25-10 and 58.25-20 (eCFR). Free to read.</li><li>Mott and Untener, <em>Applied Fluid Mechanics</em>, 8th ed. (pump power and efficiency). MET 330 text.</li><li>Gear pressure at rated torque, pump efficiencies: course data.</li></ul>
+<details class="small"><summary>Where each step uses these references</summary><ul class="sources"><li>Step 4 (Equations): vane actuator T = P V<sub>s</sub>, Parker HY03-1800/US; force from pressure F = P A, NAVEDTRA 14105A eq. 2-1</li><li>Step 4 (Equations): Q = V / t, Parker HY03-1800/US</li><li>Step 4 (Equations): pump power, Mott, <em>Applied Fluid Mechanics</em></li></ul></details>
+</section>
+<p class="about">MET 476 Marine Engineering II &middot; Module 6, Topic 3 &middot; M06-WE2 &middot; <strong>Outcome:</strong> MLO6.2, select a steering gear and size its hydraulic power unit. <strong>Goes with:</strong> Module 6, Topic 3. <strong>Time:</strong> about 20 minutes.</p>
 </main>
 <script>
 
@@ -180,25 +209,31 @@ selfTest('M06-WE2',[
 ]);
 
 (function(){
-  var steps=[].slice.call(document.querySelectorAll('.step'));
-  var cur=0, all=(location.hash==='#all');
-  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
-      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  // Worked-example player in the format of the other examples on the site:
+  // step chips, one card, Prev / Play / Next. All steps stay in the page so values and the self-test work.
+  var steps=[].slice.call(document.querySelectorAll('.stepbody')), chips=[].slice.call(document.querySelectorAll('.chip'));
+  var card=document.getElementById('card'), sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), head=document.getElementById('card-head');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play'), count=document.getElementById('count');
+  var i=0, timer=null, all=(location.hash==='#all');
   function render(focus){
-    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
-    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
-    sall.textContent=all?'Show one step at a time':'Show all steps';
-    sall.setAttribute('aria-pressed',all?'true':'false');
-    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
-    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+    card.classList.toggle('all',all);
+    steps.forEach(function(s,n){s.hidden=!(all||n===i);});
+    chips.forEach(function(c,n){c.classList.toggle('active',!all&&n===i);c.classList.toggle('done',!all&&n<i);if(!all&&n===i)c.setAttribute('aria-current','step');else c.removeAttribute('aria-current');});
+    sNum.textContent=(i+1); sTitle.textContent=steps[i].getAttribute('data-title');
+    count.textContent=all?'All '+steps.length+' steps shown':'Step '+(i+1)+' of '+steps.length;
+    prev.disabled=all||i===0; next.disabled=all||i===steps.length-1; play.disabled=all;
+    if(focus&&!all)head.focus();
   }
-  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
-  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
-  sall.addEventListener('click',function(){all=!all;render(false);});
+  function go(n,focus){i=Math.max(0,Math.min(steps.length-1,n));render(focus);}
+  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='Play';}}
+  chips.forEach(function(c,n){c.addEventListener('click',function(){stop();all=false;go(n,true);});});
+  prev.addEventListener('click',function(){stop();go(i-1,true);});
+  next.addEventListener('click',function(){stop();go(i+1,true);});
+  play.addEventListener('click',function(){if(timer){stop();return;}play.textContent='Pause';timer=setInterval(function(){if(i>=steps.length-1){stop();return;}go(i+1,false);},7000);});
   document.addEventListener('keydown',function(e){
     if(all||e.target.closest('input,select,textarea'))return;
-    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
-    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+    if(e.key==='ArrowRight'&&i<steps.length-1){stop();go(i+1,true);}
+    if(e.key==='ArrowLeft'&&i>0){stop();go(i-1,true);}
   });
   render(false);
 })();

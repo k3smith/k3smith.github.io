@@ -51,30 +51,46 @@ dl.terms dd{margin:0 0 6px 0}
 .field .hint{font-size:.85em;display:block}
 @media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
 @media print{.nav{display:none}.step[hidden]{display:block !important}}
+
+.we{max-width:860px;margin:0 auto;padding:16px}
+.we h1{color:#1F3A5F;font-size:1.3rem;margin:0 0 6px}
+.we h2{font-size:1.05rem}
+.statement{margin:0 0 16px;color:#333;line-height:1.6;background:#f5f8fc;border-left:4px solid #1F3A5F;padding:10px 14px;border-radius:0 4px 4px 0}
+.statement p{margin:0 0 6px}.statement p:last-child{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#1F3A5F;background:#eef3f9;border:1px solid #cfe0f2;border-radius:16px;padding:4px 10px;cursor:pointer;min-height:0;margin:0}
+.chip .num{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:#cfe0f2;color:#1F3A5F;border-radius:50%;font-size:.72rem;font-weight:bold}
+.chip.done{color:#33628f}
+.chip.active{background:#1F3A5F;color:#fff}
+.chip.active .num{background:#fff;color:#1F3A5F}
+.card{border:1px solid #1F3A5F;border-radius:8px;overflow:hidden;min-height:280px}
+.card-head{background:#1F3A5F;color:#fff;padding:10px 16px;font-size:1.05rem;font-weight:bold}
+.card-body{padding:16px;font-size:.97rem;line-height:1.6}
+.card-body p{margin:0 0 10px}
+.card .sh{display:none;color:#1F3A5F;border-bottom:2px solid #D85A30;margin:14px 0 8px}
+.card.all .sh{display:block}.card.all .card-head{display:none}
+.calcstep .eq{background:#f5f8fc;border:1px solid #dbe6f2;border-radius:6px;padding:8px 12px;margin:8px 0}
+.controls{display:flex;align-items:center;gap:8px;margin-top:14px}
+.controls button{min-height:0;margin:0;padding:8px 14px;font-size:.9rem;border-width:1px}
+.controls button.ghost{background:#fff;color:#1F3A5F}
+.stepcount{font-size:.85rem;color:#5a6b80;margin-left:auto}
+.refs{margin-top:22px}
+.refs li{margin-bottom:4px}
+.about{font-size:.86rem;color:#5a6b80;margin-top:12px}
+@media print{.chips,.controls,.card-head{display:none}.card .sh{display:block}.stepbody[hidden]{display:block !important}.card{border:none}}
 </style>
 </head>
 <body>
-<header class="banner">
-<p>MET 476 Marine Engineering II &middot; Module 6, Topic 5 &middot; M06-WE4</p>
+<main class="we">
 <h1>Worked Example 6.4: Droop Load Sharing</h1>
-<p>Time: about 20 minutes</p>
-</header>
-<main class="wrap">
-<div class="panel">
-<p><strong>Outcome:</strong> MLO6.4, governors and generator load sharing. <strong>Goes with:</strong> Module 6, Topic 5. <strong>Time:</strong> about 20 minutes.</p>
-<p><strong>Vessel:</strong> the worked vessel (WV) generator sets from Module 5. The load and droop settings are <strong>course data</strong>.</p>
-<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>. Try each step yourself before you reveal the next one.</p>
-</div><details class="panel"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>Governor</dt><dd>The speed control of a prime mover: it senses speed and moves the fuel rack to hold it (Woodward 26260, chapter 3).</dd><dt>Isochronous</dt><dd>A governor mode that holds the same speed at every load (Woodward 26260).</dd><dt>Speed droop</dt><dd>A mode in which speed falls as load rises. % droop = (no-load speed &minus; full-load speed) / full-load speed &times; 100 (Woodward 26260).</dd><dt>No-load frequency f<sub>NL</sub> (speed setting)</dt><dd>Where a set's droop line meets zero load. Raising it moves the whole line up and makes the set take more load.</dd><dt>Droop slope s</dt><dd>Frequency fall per kW: s = droop &times; 60 Hz / P<sub>rated</sub>.</dd><dt>Load sharing</dt><dd>How the bus load divides among generators running in parallel. All sets on one bus run at one frequency (NEETS Module 5, parallel operation).</dd><dt>ABS load sharing limit</dt><dd>Between 20 and 100 % load, each set's kW must be within 15 % of the largest set's rated kW or 25 % of its own rating, whichever is less, of its proportional share (ABS MVR 4-8-3/3.13.3).</dd></dl></details>
-<nav class="nav" aria-label="Step navigation">
-<button type="button" id="btnBack">Back</button>
-<button type="button" id="btnNext">Next</button>
-<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
-<span class="ind" id="stepInd" aria-live="polite"></span>
-</nav>
-<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
-<p>Two of the worked vessel's generator sets, with different governor droop, share a load. Find each set's load and the bus frequency, check the sharing against ABS, and find the speed settings that restore 60 Hz with equal shares.</p>
+<div class="statement"><p>Two of the worked vessel's generator sets, with different governor droop, share a load. Find each set's load and the bus frequency, check the sharing against ABS, and find the speed settings that restore 60 Hz with equal shares.</p><p><strong>Vessel:</strong> the worked vessel (WV) generator sets from Module 5. The load and droop settings are <strong>course data</strong>.</p></div>
+<nav class="chips" aria-label="Steps"><button type="button" class="chip"><span class="num">1</span>Restate</button><button type="button" class="chip"><span class="num">2</span>Given/Find</button><button type="button" class="chip"><span class="num">3</span>Sketch</button><button type="button" class="chip"><span class="num">4</span>Equations</button><button type="button" class="chip"><span class="num">5</span>Calculate</button><button type="button" class="chip"><span class="num">6</span>Check</button><button type="button" class="chip"><span class="num">7</span>Result</button></nav>
+<div class="card" id="card"><div class="card-head" id="card-head" tabindex="-1"><span id="s-num"></span>. <span id="s-title"></span></div>
+<div class="card-body">
+<section class="stepbody" data-title="Restate the problem" aria-labelledby="h1"><h2 class="sh" id="h1">1. Restate the problem</h2>
+<p>Two generators on one bus must run at one frequency, so their droop lines fix how the load divides. We must find each set's share and the frequency, judge the split against the ABS limit, and then find settings that bring the bus back to 60 Hz with equal shares.</p>
 </section>
-<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<section class="stepbody" data-title="Given / Find" aria-labelledby="h2"><h2 class="sh" id="h2">2. Given / Find</h2>
 <div class="scroll"><table><caption class="small">Givens and their sources</caption>
 <thead><tr><th class="l" scope="col">Quantity</th><th scope="col">Value</th><th class="l" scope="col">Source</th></tr></thead><tbody>
 <tr><td class="l">Two generator sets, rated</td><td><span id="g_Pr"></span> kW each</td><td class="l">Module 5 (Baudouin 6M21.3, 368 kVA at pf 0.8)</td></tr>
@@ -85,7 +101,7 @@ dl.terms dd{margin:0 0 6px 0}
 </tbody></table></div>
 <p><strong>Find:</strong> P<sub>1</sub>, P<sub>2</sub>, bus frequency f; deviation from equal shares and the ABS limit; the speed settings that give 60 Hz with equal shares.</p>
 </section>
-<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<section class="stepbody" data-title="Assumptions and sketch" aria-labelledby="h3"><h2 class="sh" id="h3">3. Assumptions and sketch</h2>
 <ul>
 <li>Each droop line is straight from f<sub>NL</sub> at zero load to 60 Hz at rated load.</li>
 <li>Both sets run at one bus frequency, and P<sub>1</sub> + P<sub>2</sub> = P<sub>L</sub>.</li>
@@ -93,16 +109,14 @@ dl.terms dd{margin:0 0 6px 0}
 </ul>
 <div id="plot1"></div>
 </section>
-<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
+<section class="stepbody" data-title="Equations" aria-labelledby="h4"><h2 class="sh" id="h4">4. Equations</h2>
 <p class="eq">% droop = (NL &minus; FL) / FL &times; 100 &nbsp;&nbsp;&#8594;&nbsp;&nbsp; f<sub>NL</sub> = 60 (1 + droop)</p>
-<p class="small">(Woodward 26260)</p>
 <p class="eq">f = f<sub>NL</sub> &minus; s P, &nbsp; s = droop &times; 60 / P<sub>rated</sub></p>
 <p class="eq">f<sub>NL1</sub> &minus; s<sub>1</sub> P<sub>1</sub> = f<sub>NL2</sub> &minus; s<sub>2</sub> (P<sub>L</sub> &minus; P<sub>1</sub>) &nbsp;&#8594;&nbsp; P<sub>1</sub> = (f<sub>NL1</sub> &minus; f<sub>NL2</sub> + s<sub>2</sub> P<sub>L</sub>) / (s<sub>1</sub> + s<sub>2</sub>)</p>
 <p class="eq">ABS limit = min(0.15 P<sub>rated, largest</sub>, 0.25 P<sub>rated</sub>) &nbsp; (equal sets: 0.15 P<sub>rated</sub>)</p>
-<p class="small">(ABS MVR 4-8-3/3.13.3)</p>
 <p class="eq">For 60 Hz with equal shares: f<sub>NL,i</sub> = 60 + s<sub>i</sub> P<sub>L</sub> / 2</p>
 </section>
-<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<section class="stepbody calcstep" data-title="Calculations" aria-labelledby="h5"><h2 class="sh" id="h5">5. Calculations</h2>
 <p class="eq">f<sub>NL1</sub> = 60 &times; 1.04 = <strong><span id="c_f1"></span> Hz</strong> &nbsp;&nbsp; f<sub>NL2</sub> = 60 &times; 1.03 = <strong><span id="c_f2"></span> Hz</strong></p>
 <p class="eq">s<sub>1</sub> = 0.04 &times; 60 / <span id="c_Pr"></span> = <strong><span id="c_s1"></span> Hz/kW</strong> &nbsp;&nbsp; s<sub>2</sub> = 0.03 &times; 60 / <span id="c_Pr2"></span> = <strong><span id="c_s2"></span> Hz/kW</strong></p>
 <p class="eq">P<sub>1</sub> = (<span id="c_f1b"></span> &minus; <span id="c_f2b"></span> + <span id="c_s2b"></span> &times; <span id="c_PL"></span>) / (<span id="c_s1b"></span> + <span id="c_s2c"></span>) = <strong><span id="c_P1"></span> kW</strong></p>
@@ -111,7 +125,7 @@ dl.terms dd{margin:0 0 6px 0}
 <p class="eq">corrected f<sub>NL1</sub> = 60 + <span id="c_s1d"></span> &times; <span id="c_half"></span> = <strong><span id="c_n1"></span> Hz</strong> &nbsp;&nbsp; f<sub>NL2</sub> = 60 + <span id="c_s2d"></span> &times; <span id="c_half2"></span> = <strong><span id="c_n2"></span> Hz</strong></p>
 <div id="plot2"></div>
 </section>
-<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<section class="stepbody" data-title="Check" aria-labelledby="h6"><h2 class="sh" id="h6">6. Check</h2>
 <ul>
 <li>P<sub>1</sub> + P<sub>2</sub> = <span id="k_sum"></span> kW = P<sub>L</sub>.</li>
 <li>Both lines give the same frequency: set 1, <span id="k_fa"></span> Hz; set 2, <span id="k_fb"></span> Hz.</li>
@@ -119,13 +133,28 @@ dl.terms dd{margin:0 0 6px 0}
 <li>With the corrected settings each set carries <span id="k_eq"></span> kW at 60.00 Hz.</li>
 </ul>
 </section>
-<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<section class="stepbody" data-title="Result" aria-labelledby="h7"><h2 class="sh" id="h7">7. Result</h2>
 <div class="result">
 <p><strong>Set 1 carries <span id="r_P1"></span> kW and set 2 <span id="r_P2"></span> kW at <span id="r_f"></span> Hz.</strong></p>
 <p>The deviation from equal shares, <span id="r_dev"></span> kW, is within the ABS 4-8-3/3.13.3 limit of <span id="r_lim"></span> kW, so the sharing passes. The bus is above 60 Hz but within the ABS 4-8-3/1.9 permanent band of &plusmn; 5 %. Lower the speed settings to <span id="r_n1"></span> and <span id="r_n2"></span> Hz to run at 60 Hz with equal shares.</p>
 </div>
 <p>Try other droops, settings, and loads in Demo 6.1, the droop load sharing explorer.</p>
-</section><h2>Sources</h2><ul class="sources small"><li>Woodward, <em>Governing Fundamentals and Power Management</em>, manual 26260, chapters 3 (droop, isochronous) and 6 (paralleling). Free to read.</li><li>ABS, <em>Marine Vessel Rules</em>, 4-8-3/3.13.3 (parallel load sharing) and 4-8-3/1.9 (frequency variation). Free at eagle.org.</li><li>U.S. Navy, NEETS Module 5, <em>Introduction to Generators and Motors</em> (parallel operation of alternators). Free to read.</li><li>Bus load and droop settings: course data.</li></ul>
+</section>
+</div></div>
+<div class="controls">
+<button class="ghost" id="prev" type="button">Prev</button>
+<button id="play" type="button">Play</button>
+<button class="ghost" id="next" type="button">Next</button>
+<span class="stepcount" id="count" aria-live="polite"></span>
+</div>
+
+<details class="panel terms-box"><summary><strong>Terms used on this page</strong></summary><dl class="terms"><dt>Governor</dt><dd>The speed control of a prime mover: it senses speed and moves the fuel rack to hold it (Woodward 26260, chapter 3).</dd><dt>Isochronous</dt><dd>A governor mode that holds the same speed at every load (Woodward 26260).</dd><dt>Speed droop</dt><dd>A mode in which speed falls as load rises. % droop = (no-load speed &minus; full-load speed) / full-load speed &times; 100 (Woodward 26260).</dd><dt>No-load frequency f<sub>NL</sub> (speed setting)</dt><dd>Where a set's droop line meets zero load. Raising it moves the whole line up and makes the set take more load.</dd><dt>Droop slope s</dt><dd>Frequency fall per kW: s = droop &times; 60 Hz / P<sub>rated</sub>.</dd><dt>Load sharing</dt><dd>How the bus load divides among generators running in parallel. All sets on one bus run at one frequency (NEETS Module 5, parallel operation).</dd><dt>ABS load sharing limit</dt><dd>Between 20 and 100 % load, each set's kW must be within 15 % of the largest set's rated kW or 25 % of its own rating, whichever is less, of its proportional share (ABS MVR 4-8-3/3.13.3).</dd></dl></details>
+<section class="refs" aria-labelledby="refsH">
+<h2 id="refsH">References</h2>
+<ul class="sources small"><li>Woodward, <em>Governing Fundamentals and Power Management</em>, manual 26260, chapters 3 (droop, isochronous) and 6 (paralleling). Free to read.</li><li>ABS, <em>Marine Vessel Rules</em>, 4-8-3/3.13.3 (parallel load sharing) and 4-8-3/1.9 (frequency variation). Free at eagle.org.</li><li>U.S. Navy, NEETS Module 5, <em>Introduction to Generators and Motors</em> (parallel operation of alternators). Free to read.</li><li>Bus load and droop settings: course data.</li></ul>
+<details class="small"><summary>Where each step uses these references</summary><ul class="sources"><li>Step 4 (Equations): Woodward 26260</li><li>Step 4 (Equations): ABS MVR 4-8-3/3.13.3</li></ul></details>
+</section>
+<p class="about">MET 476 Marine Engineering II &middot; Module 6, Topic 5 &middot; M06-WE4 &middot; <strong>Outcome:</strong> MLO6.4, governors and generator load sharing. <strong>Goes with:</strong> Module 6, Topic 5. <strong>Time:</strong> about 20 minutes.</p>
 </main>
 <script>
 
@@ -190,25 +219,31 @@ selfTest('M06-WE4',[
 ]);
 
 (function(){
-  var steps=[].slice.call(document.querySelectorAll('.step'));
-  var cur=0, all=(location.hash==='#all');
-  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
-      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  // Worked-example player in the format of the other examples on the site:
+  // step chips, one card, Prev / Play / Next. All steps stay in the page so values and the self-test work.
+  var steps=[].slice.call(document.querySelectorAll('.stepbody')), chips=[].slice.call(document.querySelectorAll('.chip'));
+  var card=document.getElementById('card'), sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), head=document.getElementById('card-head');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play'), count=document.getElementById('count');
+  var i=0, timer=null, all=(location.hash==='#all');
   function render(focus){
-    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
-    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
-    sall.textContent=all?'Show one step at a time':'Show all steps';
-    sall.setAttribute('aria-pressed',all?'true':'false');
-    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
-    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+    card.classList.toggle('all',all);
+    steps.forEach(function(s,n){s.hidden=!(all||n===i);});
+    chips.forEach(function(c,n){c.classList.toggle('active',!all&&n===i);c.classList.toggle('done',!all&&n<i);if(!all&&n===i)c.setAttribute('aria-current','step');else c.removeAttribute('aria-current');});
+    sNum.textContent=(i+1); sTitle.textContent=steps[i].getAttribute('data-title');
+    count.textContent=all?'All '+steps.length+' steps shown':'Step '+(i+1)+' of '+steps.length;
+    prev.disabled=all||i===0; next.disabled=all||i===steps.length-1; play.disabled=all;
+    if(focus&&!all)head.focus();
   }
-  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
-  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
-  sall.addEventListener('click',function(){all=!all;render(false);});
+  function go(n,focus){i=Math.max(0,Math.min(steps.length-1,n));render(focus);}
+  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='Play';}}
+  chips.forEach(function(c,n){c.addEventListener('click',function(){stop();all=false;go(n,true);});});
+  prev.addEventListener('click',function(){stop();go(i-1,true);});
+  next.addEventListener('click',function(){stop();go(i+1,true);});
+  play.addEventListener('click',function(){if(timer){stop();return;}play.textContent='Pause';timer=setInterval(function(){if(i>=steps.length-1){stop();return;}go(i+1,false);},7000);});
   document.addEventListener('keydown',function(e){
     if(all||e.target.closest('input,select,textarea'))return;
-    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
-    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+    if(e.key==='ArrowRight'&&i<steps.length-1){stop();go(i+1,true);}
+    if(e.key==='ArrowLeft'&&i>0){stop();go(i-1,true);}
   });
   render(false);
 })();

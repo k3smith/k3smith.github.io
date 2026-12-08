@@ -51,43 +51,46 @@ dl.terms dd{margin:0 0 6px 0}
 .field .hint{font-size:.85em;display:block}
 @media (max-width:480px){body{font-size:15px}.banner{padding:10px 12px}th,td{padding:4px}h1{font-size:1.25em}}
 @media print{.nav{display:none}.step[hidden]{display:block !important}}
+
+.we{max-width:860px;margin:0 auto;padding:16px}
+.we h1{color:#1F3A5F;font-size:1.3rem;margin:0 0 6px}
+.we h2{font-size:1.05rem}
+.statement{margin:0 0 16px;color:#333;line-height:1.6;background:#f5f8fc;border-left:4px solid #1F3A5F;padding:10px 14px;border-radius:0 4px 4px 0}
+.statement p{margin:0 0 6px}.statement p:last-child{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#1F3A5F;background:#eef3f9;border:1px solid #cfe0f2;border-radius:16px;padding:4px 10px;cursor:pointer;min-height:0;margin:0}
+.chip .num{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:#cfe0f2;color:#1F3A5F;border-radius:50%;font-size:.72rem;font-weight:bold}
+.chip.done{color:#33628f}
+.chip.active{background:#1F3A5F;color:#fff}
+.chip.active .num{background:#fff;color:#1F3A5F}
+.card{border:1px solid #1F3A5F;border-radius:8px;overflow:hidden;min-height:280px}
+.card-head{background:#1F3A5F;color:#fff;padding:10px 16px;font-size:1.05rem;font-weight:bold}
+.card-body{padding:16px;font-size:.97rem;line-height:1.6}
+.card-body p{margin:0 0 10px}
+.card .sh{display:none;color:#1F3A5F;border-bottom:2px solid #D85A30;margin:14px 0 8px}
+.card.all .sh{display:block}.card.all .card-head{display:none}
+.calcstep .eq{background:#f5f8fc;border:1px solid #dbe6f2;border-radius:6px;padding:8px 12px;margin:8px 0}
+.controls{display:flex;align-items:center;gap:8px;margin-top:14px}
+.controls button{min-height:0;margin:0;padding:8px 14px;font-size:.9rem;border-width:1px}
+.controls button.ghost{background:#fff;color:#1F3A5F}
+.stepcount{font-size:.85rem;color:#5a6b80;margin-left:auto}
+.refs{margin-top:22px}
+.refs li{margin-bottom:4px}
+.about{font-size:.86rem;color:#5a6b80;margin-top:12px}
+@media print{.chips,.controls,.card-head{display:none}.card .sh{display:block}.stepbody[hidden]{display:block !important}.card{border:none}}
 </style>
 </head>
 <body>
-<header class="banner">
-<p>MET 476 Marine Engineering II &middot; Module 5, Topic 1 &middot; M05-WE1</p>
+<main class="we">
 <h1>Worked Example 5.1: Lighting Transformer</h1>
-<p>Time: about 15 minutes</p>
-</header>
-<main class="wrap">
-<div class="panel">
-<p><strong>Outcome:</strong> MLO5.1, magnetic circuits, ideal transformer relations, three-phase connections and kVA ratings (CLO3). <strong>Goes with:</strong> Module 5, Topic 1. <strong>Time:</strong> about 15 minutes.</p>
-<p><strong>Vessel:</strong> the worked vessel (WV). Its loads, load factors, and power factor are <strong>course data</strong>: realistic, but not from a real ship.</p>
-<p>Use <strong>Next</strong> and <strong>Back</strong> (or the arrow keys) to reveal one step at a time, or <strong>Show all steps</strong>. Try each step yourself before you reveal the next one.</p>
-</div>
-<details class="panel"><summary><strong>Terms used on this page</strong></summary>
-<dl class="terms">
-<dt>Real power, P (kW)</dt><dd>The power that does work or makes heat (Kuphaldt, <em>Lessons in Electric Circuits Vol. II</em>, power factor chapter).</dd>
-<dt>Apparent power, S (kVA)</dt><dd>Voltage times current, the quantity a transformer or generator is rated in. S = P / pf.</dd>
-<dt>Power factor, pf</dt><dd>The ratio P / S, from 0 to 1 (Kuphaldt Vol. II).</dd>
-<dt>Load factor</dt><dd>The fraction of a consumer's connected kW that it draws in a given operating condition (MARAD NSMV electrical load analysis method; see Topic 5).</dd>
-<dt>Design margin</dt><dd>An allowance added to the calculated load for growth and uncertainty; 15 % in the MARAD NSMV electrical load analysis.</dd>
-<dt>Line voltage and phase voltage</dt><dd>Line voltage is measured between two lines; in a wye connection the phase (line-to-neutral) voltage is the line voltage divided by &radic;3 (Kuphaldt, Three-phase AC circuits).</dd>
-<dt>Delta and wye</dt><dd>The two ways to connect three windings: in a triangle (delta) or to a common neutral point (wye). "208Y/120 V" means a wye secondary with 208 V line to line and 120 V line to neutral.</dd>
-<dt>Dry-type transformer</dt><dd>A transformer cooled by air rather than oil (Eaton, <em>Dry-type transformer design guide</em>, CA009002EN).</dd>
-<dt>Ideal transformer</dt><dd>A transformer with no losses: power in equals power out, and the voltage ratio across each pair of windings equals their turns ratio N<sub>P</sub> / N<sub>S</sub> (OpenStax, <em>University Physics Volume 2</em>, 15.6 Transformers).</dd>
-<dt>Line-voltage ratio and turns ratio</dt><dd>The line-voltage ratio compares line-to-line voltages on the two sides (480 / 208). The turns ratio compares the voltages across one primary winding and one secondary winding. They are equal only when both sides are connected the same way. In a delta-wye transformer each primary winding sees the full line voltage (480 V) and each secondary winding sees the phase voltage (120 V), so the turns ratio is &radic;3 times the line-voltage ratio (Kuphaldt, Three-phase transformer circuits).</dd>
-</dl></details>
-<nav class="nav" aria-label="Step navigation">
-<button type="button" id="btnBack">Back</button>
-<button type="button" id="btnNext">Next</button>
-<button type="button" id="btnAll" class="secondary" aria-pressed="false">Show all steps</button>
-<span class="ind" id="stepInd" aria-live="polite"></span>
-</nav>
-<section class="step" aria-labelledby="h1"><h2 id="h1" tabindex="-1">Step 1: Restate the problem</h2>
-<p>Choose a 480 V to 208Y/120 V three-phase dry-type transformer for the worked vessel's 120 V loads in port, and find its full-load primary and secondary currents.</p>
+<div class="statement"><p>Choose a 480 V to 208Y/120 V three-phase dry-type transformer for the worked vessel's 120 V loads in port, and find its full-load primary and secondary currents.</p><p><strong>Vessel:</strong> the worked vessel (WV). Its loads, load factors, and power factor are <strong>course data</strong>: realistic, but not from a real ship.</p></div>
+<nav class="chips" aria-label="Steps"><button type="button" class="chip"><span class="num">1</span>Restate</button><button type="button" class="chip"><span class="num">2</span>Given/Find</button><button type="button" class="chip"><span class="num">3</span>Sketch</button><button type="button" class="chip"><span class="num">4</span>Equations</button><button type="button" class="chip"><span class="num">5</span>Calculate</button><button type="button" class="chip"><span class="num">6</span>Check</button><button type="button" class="chip"><span class="num">7</span>Result</button></nav>
+<div class="card" id="card"><div class="card-head" id="card-head" tabindex="-1"><span id="s-num"></span>. <span id="s-title"></span></div>
+<div class="card-body">
+<section class="stepbody" data-title="Restate the problem" aria-labelledby="h1"><h2 class="sh" id="h1">1. Restate the problem</h2>
+<p>The ship's 120 V lighting and navigation loads must be fed from the 480 V bus. We need the smallest standard transformer that carries their in-port load with margin, and the line currents on each side at full rated load, so that cables and breakers can be chosen later.</p>
 </section>
-<section class="step" aria-labelledby="h2"><h2 id="h2" tabindex="-1">Step 2: Given / Find</h2>
+<section class="stepbody" data-title="Given / Find" aria-labelledby="h2"><h2 class="sh" id="h2">2. Given / Find</h2>
 <p>The 120 V consumers in the WV load list, in the in-port (cargo) condition (course data; the full list is in Worked Example 5.2):</p>
 <div class="scroll"><table>
 <caption class="small">120 V loads in port (course data, WV load list)</caption>
@@ -105,9 +108,9 @@ dl.terms dd{margin:0 0 6px 0}
 </ul>
 <p><strong>Find:</strong> the transformer rating S<sub>rated</sub> (kVA); the full-load primary current I<sub>P</sub> and secondary current I<sub>S</sub> (A); the line-voltage ratio a and the winding turns ratio N<sub>P</sub> / N<sub>S</sub>.</p>
 </section>
-<section class="step" aria-labelledby="h3"><h2 id="h3" tabindex="-1">Step 3: Assumptions and sketch</h2>
+<section class="stepbody" data-title="Assumptions and sketch" aria-labelledby="h3"><h2 class="sh" id="h3">3. Assumptions and sketch</h2>
 <ul>
-<li>Ideal transformer: no losses, so power in equals power out (OpenStax UP2, 15.6).</li>
+<li>Ideal transformer: no losses, so power in equals power out.</li>
 <li>Balanced three-phase load, so the three-phase power formula applies to the total.</li>
 <li>Delta primary on the 480 V bus; wye secondary with a neutral, giving 208 V line to line and 208 / &radic;3 = 120 V line to neutral for the 120 V circuits.</li>
 <li>The load factors already account for which loads run at the same time in port.</li>
@@ -151,20 +154,20 @@ dl.terms dd{margin:0 0 6px 0}
 <text x="600" y="152" font-size="13" text-anchor="middle">panel</text>
 </g></svg>
 </section>
-<section class="step" aria-labelledby="h4"><h2 id="h4" tabindex="-1">Step 4: Equations</h2>
-<p>Load in the condition, from the load list (MARAD NSMV electrical load analysis method):</p>
+<section class="stepbody" data-title="Equations" aria-labelledby="h4"><h2 class="sh" id="h4">4. Equations</h2>
+<p>Load in the condition, from the load list:</p>
 <p class="eq">P = &Sigma; (connected kW &times; load factor)</p>
-<p>Required apparent power, with the design margin (S = P / pf, Kuphaldt Vol. II):</p>
+<p>Required apparent power, with the design margin:</p>
 <p class="eq">S<sub>req</sub> = (P / pf) &times; (1 + margin)</p>
-<p>Select the smallest standard rating S<sub>rated</sub> &ge; S<sub>req</sub> (Eaton CA009002EN).</p>
-<p>Three-phase line current at full rated load (Kuphaldt, Three-phase AC circuits):</p>
+<p>Select the smallest standard rating S<sub>rated</sub> &ge; S<sub>req</sub>.</p>
+<p>Three-phase line current at full rated load:</p>
 <p class="eq">I<sub>line</sub> = S<sub>rated</sub> / (&radic;3 &times; V<sub>line</sub>)</p>
-<p>Ideal transformer (OpenStax UP2, 15.6), written with line voltages and line currents:</p>
+<p>Ideal transformer, written with line voltages and line currents:</p>
 <p class="eq">a = V<sub>P,line</sub> / V<sub>S,line</sub> = I<sub>S</sub> / I<sub>P</sub></p>
-<p>Turns ratio, from the voltage across one winding on each side (OpenStax UP2, 15.6). In delta the winding sees the line voltage; in wye it sees the phase voltage (Kuphaldt, Three-phase transformer circuits):</p>
+<p>Turns ratio, from the voltage across one winding on each side. In delta the winding sees the line voltage; in wye it sees the phase voltage:</p>
 <p class="eq">N<sub>P</sub> / N<sub>S</sub> = V<sub>P,winding</sub> / V<sub>S,winding</sub> = V<sub>P,line</sub> / (V<sub>S,line</sub> / &radic;3)</p>
 </section>
-<section class="step" aria-labelledby="h5"><h2 id="h5" tabindex="-1">Step 5: Calculations</h2>
+<section class="stepbody calcstep" data-title="Calculations" aria-labelledby="h5"><h2 class="sh" id="h5">5. Calculations</h2>
 <p>Load in port:</p>
 <p class="eq">P = <span id="c_p0"></span> + <span id="c_p1"></span> + <span id="c_p2"></span> = <strong><span id="c_P"></span> kW</strong></p>
 <p>Required apparent power:</p>
@@ -178,7 +181,7 @@ dl.terms dd{margin:0 0 6px 0}
 <p>Winding turns ratio (delta primary, wye secondary):</p>
 <p class="eq">N<sub>P</sub> / N<sub>S</sub> = 480 / (208 / &radic;3) = 480 / 120 = <strong><span id="c_n"></span></strong></p>
 </section>
-<section class="step" aria-labelledby="h6"><h2 id="h6" tabindex="-1">Step 6: Check</h2>
+<section class="stepbody" data-title="Check" aria-labelledby="h6"><h2 class="sh" id="h6">6. Check</h2>
 <ul>
 <li>Current ratio: I<sub>S</sub> / I<sub>P</sub> = <span id="k_Is"></span> / <span id="k_Ip"></span> = <span id="k_ratio"></span>, the same as the line-voltage ratio a = <span id="k_a"></span>, as an ideal transformer requires.</li>
 <li>Turns ratio: <span id="k_n"></span> = &radic;3 &times; <span id="k_a2"></span>. The turns ratio is not the line-voltage ratio here because the primary is delta and the secondary is wye.</li>
@@ -187,13 +190,37 @@ dl.terms dd{margin:0 0 6px 0}
 <li>Units: kW / pf gives kVA; VA / V gives A.</li>
 </ul>
 </section>
-<section class="step" aria-labelledby="h7"><h2 id="h7" tabindex="-1">Step 7: Result</h2>
+<section class="stepbody" data-title="Result" aria-labelledby="h7"><h2 class="sh" id="h7">7. Result</h2>
 <div class="result" aria-live="polite">
 <p><strong>Select a <span id="r_S"></span> kVA, 480 V delta to 208Y/120 V, three-phase dry-type transformer.</strong></p>
 <p>Full-load currents: primary <span id="r_Ip"></span> A at 480 V; secondary <span id="r_Is"></span> A at 208 V. Line-voltage ratio <span id="r_a"></span>; winding turns ratio <span id="r_n"></span> to 1.</p>
 </div>
 <p>Next: Worked Example 5.2 finds how many generators the same ship needs.</p>
-</section><h2>Sources</h2>
+</section>
+</div></div>
+<div class="controls">
+<button class="ghost" id="prev" type="button">Prev</button>
+<button id="play" type="button">Play</button>
+<button class="ghost" id="next" type="button">Next</button>
+<span class="stepcount" id="count" aria-live="polite"></span>
+</div>
+
+<details class="panel terms-box"><summary><strong>Terms used on this page</strong></summary>
+<dl class="terms">
+<dt>Real power, P (kW)</dt><dd>The power that does work or makes heat (Kuphaldt, <em>Lessons in Electric Circuits Vol. II</em>, power factor chapter).</dd>
+<dt>Apparent power, S (kVA)</dt><dd>Voltage times current, the quantity a transformer or generator is rated in. S = P / pf.</dd>
+<dt>Power factor, pf</dt><dd>The ratio P / S, from 0 to 1 (Kuphaldt Vol. II).</dd>
+<dt>Load factor</dt><dd>The fraction of a consumer's connected kW that it draws in a given operating condition (MARAD NSMV electrical load analysis method; see Topic 5).</dd>
+<dt>Design margin</dt><dd>An allowance added to the calculated load for growth and uncertainty; 15 % in the MARAD NSMV electrical load analysis.</dd>
+<dt>Line voltage and phase voltage</dt><dd>Line voltage is measured between two lines; in a wye connection the phase (line-to-neutral) voltage is the line voltage divided by &radic;3 (Kuphaldt, Three-phase AC circuits).</dd>
+<dt>Delta and wye</dt><dd>The two ways to connect three windings: in a triangle (delta) or to a common neutral point (wye). "208Y/120 V" means a wye secondary with 208 V line to line and 120 V line to neutral.</dd>
+<dt>Dry-type transformer</dt><dd>A transformer cooled by air rather than oil (Eaton, <em>Dry-type transformer design guide</em>, CA009002EN).</dd>
+<dt>Ideal transformer</dt><dd>A transformer with no losses: power in equals power out, and the voltage ratio across each pair of windings equals their turns ratio N<sub>P</sub> / N<sub>S</sub> (OpenStax, <em>University Physics Volume 2</em>, 15.6 Transformers).</dd>
+<dt>Line-voltage ratio and turns ratio</dt><dd>The line-voltage ratio compares line-to-line voltages on the two sides (480 / 208). The turns ratio compares the voltages across one primary winding and one secondary winding. They are equal only when both sides are connected the same way. In a delta-wye transformer each primary winding sees the full line voltage (480 V) and each secondary winding sees the phase voltage (120 V), so the turns ratio is &radic;3 times the line-voltage ratio (Kuphaldt, Three-phase transformer circuits).</dd>
+</dl></details>
+<section class="refs" aria-labelledby="refsH">
+<h2 id="refsH">References</h2>
+
 <ul class="sources small">
 <li>OpenStax, <em>University Physics Volume 2</em>, section 15.6 Transformers (ideal transformer relations). Free to read.</li>
 <li>Kuphaldt, <em>Lessons in Electric Circuits, Vol. II: AC</em>, polyphase AC (including three-phase transformer circuits) and power factor chapters, and Socratic Electronics "Three-phase AC circuits" (&radic;3 V I). Free to read.</li>
@@ -201,6 +228,9 @@ dl.terms dd{margin:0 0 6px 0}
 <li>U.S. MARAD and Herbert Engineering, <em>NSMV Phase 3 Design: Electrical Load Analysis</em> (15 % design margin). Free to read.</li>
 <li>Worked vessel load list and power factor: course data.</li>
 </ul>
+<details class="small"><summary>Where each step uses these references</summary><ul class="sources"><li>Step 3 (Assumptions and sketch): OpenStax UP2, 15.6</li><li>Step 4 (Equations): MARAD NSMV electrical load analysis method</li><li>Step 4 (Equations): S = P / pf, Kuphaldt Vol. II</li><li>Step 4 (Equations): Eaton CA009002EN</li><li>Step 4 (Equations): Kuphaldt, Three-phase AC circuits</li><li>Step 4 (Equations): OpenStax UP2, 15.6</li><li>Step 4 (Equations): Kuphaldt, Three-phase transformer circuits</li></ul></details>
+</section>
+<p class="about">MET 476 Marine Engineering II &middot; Module 5, Topic 1 &middot; M05-WE1 &middot; <strong>Outcome:</strong> MLO5.1, magnetic circuits, ideal transformer relations, three-phase connections and kVA ratings (CLO3). <strong>Goes with:</strong> Module 5, Topic 1. <strong>Time:</strong> about 15 minutes.</p>
 </main>
 <script>
 
@@ -255,25 +285,31 @@ selfTest('M05-WE1',[
 ]);
 
 (function(){
-  var steps=[].slice.call(document.querySelectorAll('.step'));
-  var cur=0, all=(location.hash==='#all');
-  var back=document.getElementById('btnBack'), next=document.getElementById('btnNext'),
-      sall=document.getElementById('btnAll'), ind=document.getElementById('stepInd');
+  // Worked-example player in the format of the other examples on the site:
+  // step chips, one card, Prev / Play / Next. All steps stay in the page so values and the self-test work.
+  var steps=[].slice.call(document.querySelectorAll('.stepbody')), chips=[].slice.call(document.querySelectorAll('.chip'));
+  var card=document.getElementById('card'), sNum=document.getElementById('s-num'), sTitle=document.getElementById('s-title'), head=document.getElementById('card-head');
+  var prev=document.getElementById('prev'), next=document.getElementById('next'), play=document.getElementById('play'), count=document.getElementById('count');
+  var i=0, timer=null, all=(location.hash==='#all');
   function render(focus){
-    steps.forEach(function(s,i){s.hidden=!(all||i===cur);});
-    back.disabled=all||cur===0; next.disabled=all||cur===steps.length-1;
-    sall.textContent=all?'Show one step at a time':'Show all steps';
-    sall.setAttribute('aria-pressed',all?'true':'false');
-    ind.textContent=all?'All 7 steps shown':'Step '+(cur+1)+' of '+steps.length;
-    if(focus&&!all){var h=steps[cur].querySelector('h2');h.focus();}
+    card.classList.toggle('all',all);
+    steps.forEach(function(s,n){s.hidden=!(all||n===i);});
+    chips.forEach(function(c,n){c.classList.toggle('active',!all&&n===i);c.classList.toggle('done',!all&&n<i);if(!all&&n===i)c.setAttribute('aria-current','step');else c.removeAttribute('aria-current');});
+    sNum.textContent=(i+1); sTitle.textContent=steps[i].getAttribute('data-title');
+    count.textContent=all?'All '+steps.length+' steps shown':'Step '+(i+1)+' of '+steps.length;
+    prev.disabled=all||i===0; next.disabled=all||i===steps.length-1; play.disabled=all;
+    if(focus&&!all)head.focus();
   }
-  back.addEventListener('click',function(){if(cur>0){cur--;render(true);}});
-  next.addEventListener('click',function(){if(cur<steps.length-1){cur++;render(true);}});
-  sall.addEventListener('click',function(){all=!all;render(false);});
+  function go(n,focus){i=Math.max(0,Math.min(steps.length-1,n));render(focus);}
+  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='Play';}}
+  chips.forEach(function(c,n){c.addEventListener('click',function(){stop();all=false;go(n,true);});});
+  prev.addEventListener('click',function(){stop();go(i-1,true);});
+  next.addEventListener('click',function(){stop();go(i+1,true);});
+  play.addEventListener('click',function(){if(timer){stop();return;}play.textContent='Pause';timer=setInterval(function(){if(i>=steps.length-1){stop();return;}go(i+1,false);},7000);});
   document.addEventListener('keydown',function(e){
     if(all||e.target.closest('input,select,textarea'))return;
-    if(e.key==='ArrowRight'&&cur<steps.length-1){cur++;render(true);}
-    if(e.key==='ArrowLeft'&&cur>0){cur--;render(true);}
+    if(e.key==='ArrowRight'&&i<steps.length-1){stop();go(i+1,true);}
+    if(e.key==='ArrowLeft'&&i>0){stop();go(i-1,true);}
   });
   render(false);
 })();
