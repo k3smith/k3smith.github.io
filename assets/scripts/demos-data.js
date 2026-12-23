@@ -340,6 +340,17 @@ const DEMO_COURSES = [
     index: '/demos/met476/index.html',
     modules: [
       {
+        number: 1,
+        title: 'Ship Geometry, Hydrostatics, and Flotation',
+        demos: [
+          {
+            file: 'MET476-HullTool.html',
+            name: 'Hull Hydrostatics and Stability Tool',
+            description: 'Load a course hull or your own offsets file to get hydrostatic tables, curves of form, KN cross curves, the GZ curve, and the general stability criteria.',
+          },
+        ]
+      },
+      {
         number: 5,
         title: 'Shipboard Electrical Machines and Power',
         demos: [
